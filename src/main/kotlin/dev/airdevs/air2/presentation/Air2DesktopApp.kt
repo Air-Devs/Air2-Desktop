@@ -74,6 +74,7 @@ import dev.airdevs.air2.presentation.screens.account.AccountScreen
 import dev.airdevs.air2.presentation.screens.download.DownloadScreen
 import dev.airdevs.air2.presentation.screens.home.Air2HomeScreen
 import dev.airdevs.air2.presentation.screens.multiplayer.MultiplayerScreen
+import dev.airdevs.air2.presentation.screens.plugins.PluginsScreen
 import dev.airdevs.air2.presentation.screens.settings.SettingsScreen
 import dev.airdevs.air2.presentation.screens.versions.VersionsScreen
 import dev.airdevs.air2.presentation.theme.A2Colors
@@ -207,6 +208,7 @@ private fun AppContent(
                             )
                             AppDestination.Multiplayer -> MultiplayerScreen()
                             AppDestination.Account -> AccountScreen()
+                            AppDestination.Plugins -> PluginsScreen()
                             AppDestination.Settings -> SettingsScreen(
                                 variant = variant,
                                 darkTheme = darkTheme,

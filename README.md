@@ -59,6 +59,12 @@ java -Xmx4G \
 - 本地：`./gradlew :packageDistributionForCurrentOS`（`build.sh` 同）
 - CI：GitHub Actions 矩阵在对应平台原生 runner 上打包（见 `.github/workflows/build.yml`），不在本机交叉构建
 
+## 插件
+
+插件系统的契约、24 项权限目录、D0 安装器与管理页设计见 [docs/PLUGIN-SYSTEM.md](docs/PLUGIN-SYSTEM.md)，
+目录分层与依赖规则见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+当前里程碑 D0：支持导入 `.air2plugin`、完整性与权限审查、逐项授权、高危三步确认、启停 / 回退 / 卸载；插件代码尚未加载。
+
 ## 规范
 
 设计规范见 [Air2-Spec](https://github.com/Air-Devs/Air2-Spec)

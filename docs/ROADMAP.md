@@ -38,6 +38,16 @@
 - [ ] macOS .app / .dmg
 - [ ] Linux AppImage / deb
 
+## 插件系统（分阶段，与主线并行）
+
+详见 [PLUGIN-SYSTEM.md](PLUGIN-SYSTEM.md)。
+
+- [x] D0 安装与授权：`.air2plugin` 校验、24 项权限目录、逐项授权与高危三步确认、注册表、升级/回退/卸载、插件管理页入口
+- [ ] D1 声明式插件：slot / theme token / v3 静态页面 / override 渲染，版本装饰与过滤，内建模块同接口
+- [ ] D2 JS 运行时：沙箱与双半部、动态页面、启动参数钩子、实例守卫、崩溃归因与安全模式
+- [ ] D3 深度集成：游戏文件门面、版本补丁、出站网络、下载源与插件下载
+- [ ] D4 原生模块：`native.module`（ABI `air2_plugin_abi_v1`）与 `ui.web` 隔离容器
+
 ## 总计
 
 约 3 个月（三平台共用一套代码）
