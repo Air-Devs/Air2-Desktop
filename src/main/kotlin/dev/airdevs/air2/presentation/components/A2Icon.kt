@@ -1,0 +1,49 @@
+package dev.airdevs.air2.presentation.components
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import dev.airdevs.air2.presentation.theme.A2Colors
+
+/** 使用 Air2-icons 里的 PNG（放在 src/main/resources/icons/<name>/<name>@3x.png）。 */
+@Composable
+fun A2Icon(
+    name: String,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null,
+) {
+    Image(
+        painter = painterResource("icons/$name/$name@3x.png"),
+        contentDescription = contentDescription,
+        modifier = modifier,
+    )
+}
+
+/** 图标放在带语义色的圆角容器内（MD3 规范要求，禁止裸放图标）。 */
+@Composable
+fun A2IconTile(
+    name: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+    containerColor: Color? = null,
+    contentDescription: String? = null,
+) {
+    val bg = containerColor ?: A2Colors.current.surfaceHigh
+    Box(
+        modifier = modifier
+            .size(size)
+            .background(bg, RoundedCornerShape(12.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        A2Icon(name, Modifier.size(size * 0.62f), contentDescription)
+    }
+}
