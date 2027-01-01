@@ -1,6 +1,9 @@
 package dev.airdevs.air2.presentation.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,13 +27,17 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.airdevs.air2.presentation.theme.A2Colors
+import dev.airdevs.air2.presentation.theme.A2Motion
 import dev.airdevs.air2.presentation.theme.A2Radius
 
 /** MD3 Filled Card：默认无描边、无阴影，只用 tonal surface 分层。 */
@@ -102,10 +109,14 @@ fun A2PrimaryButton(
     loading: Boolean = false,
 ) {
     val colors = A2Colors.current
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, A2Motion.pressSpring(), label = "primaryPress")
     Button(
         onClick = onClick,
-        modifier = modifier.height(48.dp),
+        modifier = modifier.height(48.dp).graphicsLayer { scaleX = scale; scaleY = scale },
         enabled = enabled && !loading,
+        interactionSource = interaction,
         shape = RoundedCornerShape(999.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = colors.primary,
@@ -135,10 +146,14 @@ fun A2TonalButton(
     enabled: Boolean = true,
 ) {
     val colors = A2Colors.current
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, A2Motion.pressSpring(), label = "tonalPress")
     Button(
         onClick = onClick,
-        modifier = modifier.height(48.dp),
+        modifier = modifier.height(48.dp).graphicsLayer { scaleX = scale; scaleY = scale },
         enabled = enabled,
+        interactionSource = interaction,
         shape = RoundedCornerShape(999.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = colors.secondaryContainer,
@@ -158,10 +173,14 @@ fun A2OutlinedButton(
     enabled: Boolean = true,
 ) {
     val colors = A2Colors.current
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, A2Motion.pressSpring(), label = "outlinedPress")
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(48.dp),
+        modifier = modifier.height(48.dp).graphicsLayer { scaleX = scale; scaleY = scale },
         enabled = enabled,
+        interactionSource = interaction,
         shape = RoundedCornerShape(999.dp),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.onSurface),
         contentPadding = PaddingValues(horizontal = 20.dp),

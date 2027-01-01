@@ -1,5 +1,7 @@
 package dev.airdevs.air2.presentation.screens.home
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,6 +45,7 @@ import dev.airdevs.air2.presentation.components.A2PrimaryButton
 import dev.airdevs.air2.presentation.components.A2SectionTitle
 import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.theme.A2Colors
+import dev.airdevs.air2.presentation.theme.A2Motion
 import dev.airdevs.air2.presentation.theme.A2Radius
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -74,6 +79,8 @@ fun Air2HomeScreen(
     var runtimeTitle by remember { mutableStateOf("运行环境就绪") }
     var runtimeSub by remember { mutableStateOf("已检测到 Java 21 · 内存可用 12.4 GB") }
     var currentVersion by remember { mutableStateOf("$versionName 原版") }
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
 
     fun startLaunch() {
         if (launching) return
@@ -116,10 +123,11 @@ fun Air2HomeScreen(
                 A2SectionTitle("最近游玩", action = { Text("全部实例 →", style = MaterialTheme.typography.labelMedium, color = colors.primary, modifier = Modifier.clickable { onOpenVersions() }) })
                 Spacer(Modifier.height(10.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    recentItems.chunked(2).forEach { rowItems ->
+                    recentItems.chunked(2).forEachIndexed { rowIndex, rowItems ->
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            rowItems.forEach { item ->
-                                RecentCard(item, Modifier.weight(1f)) {
+                            rowItems.forEachIndexed { colIndex, item ->
+                                val order = rowIndex * 2 + colIndex
+                                RecentCard(item, Modifier.weight(1f), entered = entered, order = order) {
                                     currentVersion = item.name
                                     toast("已切换实例：${item.name}")
                                     onOpenVersions()
@@ -134,15 +142,23 @@ fun Air2HomeScreen(
                 A2SectionTitle("快捷入口")
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    QuickEntry("下载游戏", "原版 / 加载器", "minecraft", Modifier.weight(1f)) { onOpenDownloads() }
-                    QuickEntry("整合包", "浏览与导入", "modpack", Modifier.weight(1f)) { onOpenDownloads() }
-                    QuickEntry("Mod 管理", "启用 / 禁用", "mod", Modifier.weight(1f)) { onOpenVersions() }
-                    QuickEntry("启动设置", "内存 / Java / 主题", Icons.Outlined.Tune, Modifier.weight(1f)) { onOpenSettings() }
+                    QuickEntry("下载游戏", "原版 / 加载器", "minecraft", Modifier.weight(1f), entered, 0) { onOpenDownloads() }
+                    QuickEntry("整合包", "浏览与导入", "modpack", Modifier.weight(1f), entered, 1) { onOpenDownloads() }
+                    QuickEntry("Mod 管理", "启用 / 禁用", "mod", Modifier.weight(1f), entered, 2) { onOpenVersions() }
+                    QuickEntry("启动设置", "内存 / Java / 主题", Icons.Outlined.Tune, Modifier.weight(1f), entered, 3) { onOpenSettings() }
                 }
             }
         }
 
-        Column(Modifier.width(360.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        val sideAlpha by animateFloatAsState(if (entered) 1f else 0f, A2Motion.enterTween(320, delayMillis = 120), label = "sideAlpha")
+        val sideOffset by animateDpAsState(if (entered) 0.dp else 18.dp, A2Motion.enterTween(320, delayMillis = 120), label = "sideOffset")
+        Column(
+            Modifier.width(360.dp).graphicsLayer {
+                alpha = sideAlpha
+                translationY = sideOffset.toPx()
+            },
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
             Surface(
                 color = colors.surfaceContainer.copy(alpha = 0.78f),
                 shape = RoundedCornerShape(A2Radius.XL),
@@ -225,10 +241,16 @@ fun Air2HomeScreen(
 }
 
 @Composable
-private fun RecentCard(item: RecentItem, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun RecentCard(item: RecentItem, modifier: Modifier = Modifier, entered: Boolean = true, order: Int = 0, onClick: () -> Unit) {
     val colors = A2Colors.current
+    val alpha by animateFloatAsState(if (entered) 1f else 0f, A2Motion.enterTween(260, delayMillis = order * 45), label = "recentAlpha")
+    val offset by animateDpAsState(if (entered) 0.dp else 14.dp, A2Motion.enterTween(260, delayMillis = order * 45), label = "recentOffset")
     Column(
         modifier
+            .graphicsLayer {
+                this.alpha = alpha
+                translationY = offset.toPx()
+            }
             .background(colors.surfaceContainer, RoundedCornerShape(A2Radius.L))
             .clickable(onClick = onClick)
             .padding(14.dp),
@@ -251,10 +273,16 @@ private fun RecentCard(item: RecentItem, modifier: Modifier = Modifier, onClick:
 }
 
 @Composable
-private fun QuickEntry(title: String, subtitle: String, icon: Any, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun QuickEntry(title: String, subtitle: String, icon: Any, modifier: Modifier = Modifier, entered: Boolean = true, order: Int = 0, onClick: () -> Unit) {
     val colors = A2Colors.current
+    val alpha by animateFloatAsState(if (entered) 1f else 0f, A2Motion.enterTween(260, delayMillis = 160 + order * 40), label = "quickAlpha")
+    val offset by animateDpAsState(if (entered) 0.dp else 12.dp, A2Motion.enterTween(260, delayMillis = 160 + order * 40), label = "quickOffset")
     Column(
         modifier
+            .graphicsLayer {
+                this.alpha = alpha
+                translationY = offset.toPx()
+            }
             .background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M))
             .clickable(onClick = onClick)
             .padding(12.dp),

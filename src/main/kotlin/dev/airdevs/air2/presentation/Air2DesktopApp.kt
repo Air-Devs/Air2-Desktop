@@ -1,5 +1,17 @@
 package dev.airdevs.air2.presentation
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,6 +70,7 @@ import dev.airdevs.air2.presentation.screens.multiplayer.MultiplayerScreen
 import dev.airdevs.air2.presentation.screens.settings.SettingsScreen
 import dev.airdevs.air2.presentation.screens.versions.VersionsScreen
 import dev.airdevs.air2.presentation.theme.A2Colors
+import dev.airdevs.air2.presentation.theme.A2Motion
 import dev.airdevs.air2.presentation.theme.A2Radius
 import dev.airdevs.air2.presentation.theme.A2Theme
 import dev.airdevs.air2.presentation.theme.A2ThemeVariant
@@ -95,6 +109,7 @@ private fun AppContent(
     var destination by remember { mutableStateOf(AppDestination.Home) }
     var taskDrawerOpen by remember { mutableStateOf(false) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
+    var shownToast by remember { mutableStateOf("") }
     var nextTaskId by remember { mutableStateOf(4) }
     val tasks = remember {
         mutableStateListOf(
@@ -107,7 +122,9 @@ private fun AppContent(
     val toast: (String) -> Unit = { toastMessage = it }
 
     LaunchedEffect(toastMessage) {
-        if (toastMessage != null) {
+        val message = toastMessage
+        if (message != null) {
+            shownToast = message
             delay(2200)
             toastMessage = null
         }
@@ -130,8 +147,20 @@ private fun AppContent(
                         onOpenAccount = { destination = AppDestination.Account },
                         onToast = toast,
                     )
-                    Box(Modifier.fillMaxSize()) {
-                        when (destination) {
+                    AnimatedContent(
+                        targetState = destination,
+                        transitionSpec = {
+                            (fadeIn(tween(200, easing = A2Motion.EaseOut)) +
+                                slideInHorizontally(animationSpec = tween(260, easing = A2Motion.EaseOut), initialOffsetX = { it / 16 }))
+                                .togetherWith(
+                                    fadeOut(tween(120, easing = A2Motion.EaseInOut)) +
+                                        slideOutHorizontally(animationSpec = tween(180, easing = A2Motion.EaseInOut), targetOffsetX = { -it / 24 }),
+                                )
+                        },
+                        label = "pageTransition",
+                        modifier = Modifier.fillMaxSize(),
+                    ) { dest ->
+                        when (dest) {
                             AppDestination.Home -> Air2HomeScreen(
                                 versionName = "1.21.1",
                                 versionType = "原版 · 隔离 · 关闭",
@@ -163,12 +192,23 @@ private fun AppContent(
                 }
             }
 
-            if (taskDrawerOpen) {
+            AnimatedVisibility(
+                visible = taskDrawerOpen,
+                enter = fadeIn(tween(180, easing = A2Motion.EaseOut)),
+                exit = fadeOut(tween(140, easing = A2Motion.EaseInOut)),
+            ) {
                 Box(
                     Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable { taskDrawerOpen = false },
                 )
+            }
+            AnimatedVisibility(
+                visible = taskDrawerOpen,
+                modifier = Modifier.align(Alignment.CenterEnd),
+                enter = slideInHorizontally(animationSpec = A2Motion.drawerTween(), initialOffsetX = { it }),
+                exit = slideOutHorizontally(animationSpec = A2Motion.moveTween(220), targetOffsetX = { it }),
+            ) {
                 Surface(
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(380.dp),
+                    modifier = Modifier.fillMaxHeight().width(380.dp),
                     color = colors.surfaceContainerHigh,
                     shape = RoundedCornerShape(topStart = A2Radius.XL, bottomStart = A2Radius.XL),
                     tonalElevation = 0.dp,
@@ -215,16 +255,22 @@ private fun AppContent(
                 }
             }
 
-            if (toastMessage != null) {
+            AnimatedVisibility(
+                visible = toastMessage != null,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp),
+                enter = fadeIn(tween(180, easing = A2Motion.EaseOut)) +
+                    slideInVertically(animationSpec = tween(220, easing = A2Motion.EaseOut), initialOffsetY = { it / 2 }),
+                exit = fadeOut(tween(150, easing = A2Motion.EaseInOut)) +
+                    slideOutVertically(animationSpec = tween(160, easing = A2Motion.EaseInOut), targetOffsetY = { it / 2 }),
+            ) {
                 Surface(
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp),
                     color = colors.surfaceContainerHighest,
                     shape = RoundedCornerShape(A2Radius.M),
                     tonalElevation = 0.dp,
                     shadowElevation = 8.dp,
                 ) {
                     Text(
-                        toastMessage!!,
+                        shownToast,
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurface,
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
@@ -238,6 +284,7 @@ private fun AppContent(
 @Composable
 private fun TaskCard(task: TaskItem, onAction: (String) -> Unit) {
     val colors = A2Colors.current
+    val animatedProgress by animateFloatAsState(task.progress.coerceIn(0f, 1f), A2Motion.enterTween(300), label = "taskProgress")
     Column(
         Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -253,7 +300,7 @@ private fun TaskCard(task: TaskItem, onAction: (String) -> Unit) {
         }
         Text(task.desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         Box(Modifier.fillMaxWidth().height(5.dp).background(colors.surfaceContainerHighest, RoundedCornerShape(999.dp))) {
-            Box(Modifier.fillMaxWidth(task.progress.coerceIn(0f, 1f)).height(5.dp).background(if (task.status == "done") colors.tertiary else colors.primary, RoundedCornerShape(999.dp)))
+            Box(Modifier.fillMaxWidth(animatedProgress).height(5.dp).background(if (task.status == "done") colors.tertiary else colors.primary, RoundedCornerShape(999.dp)))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (task.status == "running") A2TextButton("暂停", onClick = { onAction("pause") })
@@ -292,15 +339,21 @@ private fun AppNavRail(
         Spacer(Modifier.height(14.dp))
         AppDestination.entries.forEach { item ->
             val selected = item == current
-            val contentColor = if (selected) colors.primary else colors.onSurfaceVariant
+            val bg by animateColorAsState(
+                targetValue = if (selected) colors.primaryContainer.copy(alpha = 0.35f) else Color.Transparent,
+                animationSpec = tween(A2Motion.NORMAL_MS, easing = A2Motion.EaseOut),
+                label = "navBg",
+            )
+            val contentColor by animateColorAsState(
+                targetValue = if (selected) colors.primary else colors.onSurfaceVariant,
+                animationSpec = tween(A2Motion.NORMAL_MS, easing = A2Motion.EaseOut),
+                label = "navFg",
+            )
             Column(
                 modifier = Modifier
                     .width(76.dp)
                     .padding(vertical = 3.dp)
-                    .background(
-                        color = if (selected) colors.primaryContainer.copy(alpha = 0.35f) else Color.Transparent,
-                        shape = RoundedCornerShape(16.dp),
-                    )
+                    .background(color = bg, shape = RoundedCornerShape(16.dp))
                     .clickable { onSelect(item) }
                     .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
