@@ -34,6 +34,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.airdevs.air2.presentation.components.A2Card
+import dev.airdevs.air2.presentation.components.A2Dialog
+import dev.airdevs.air2.presentation.components.A2Switch
+import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.components.A2Chip
 import dev.airdevs.air2.presentation.components.A2IconTile
 import dev.airdevs.air2.presentation.components.A2OutlinedButton
@@ -66,6 +69,7 @@ private val demoData = mapOf(
         DownloadItem("minecraft", "Minecraft 1.21.1", "1.21 系列稳定版，适合 Fabric / NeoForge", listOf("正式版", "原版"), "安装"),
         DownloadItem("minecraft", "Minecraft 1.20.4", "经典稳定版本，生态成熟", listOf("正式版", "原版"), "安装"),
         DownloadItem("minecraft", "Minecraft 1.16.5", "老版本 · 需要 Java 8", listOf("正式版", "原版"), "安装"),
+        DownloadItem("minecraft", "Minecraft 25w02a", "快照版本 · 尝鲜新特性", listOf("快照"), "安装"),
         DownloadItem("fabric", "Fabric Loader", "轻量 Mod 加载器 · 0.16.5", listOf("加载器"), "安装"),
         DownloadItem("forge", "Forge", "经典 Mod 加载器 · 按版本选择", listOf("加载器"), "安装"),
         DownloadItem("neoforge", "NeoForge", "新一代 Forge 分支 · 1.21.1", listOf("加载器"), "安装"),
@@ -95,8 +99,11 @@ private val demoData = mapOf(
 )
 
 @Composable
-fun DownloadScreen(modifier: Modifier = Modifier) {
+fun DownloadScreen(modifier: Modifier = Modifier, onAddTask: (String) -> Unit = {}) {
     val colors = A2Colors.current
+    val toast = LocalToast.current
+    var detailItem by remember { mutableStateOf<DownloadItem?>(null) }
+    var mirror by remember { mutableStateOf(true) }
     var category by remember { mutableStateOf("game") }
     var query by remember { mutableStateOf("") }
     var state by remember { mutableStateOf("normal") }
@@ -143,14 +150,22 @@ fun DownloadScreen(modifier: Modifier = Modifier) {
                 "empty" -> StateBox("这里还没有内容", "换个分类或搜索关键词，也可以前往 Modrinth / CurseForge 按 ID 查找。", "浏览游戏版本") { category = "game"; state = "normal" }
                 "error" -> StateBox("加载失败", "无法连接到资源源，请检查网络或切换下载源后重试。", "重试") { state = "normal" }
                 else -> {
-                    val items = demoData[category].orEmpty()
+                    val items = demoData[category].orEmpty().filter {
+                        query.isBlank() || it.name.contains(query, ignoreCase = true) || it.desc.contains(query, ignoreCase = true)
+                    }
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(2),
                         modifier = Modifier.fillMaxSize(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        items(items) { item -> DownloadCard(item) }
+                        items(items) { item ->
+                            DownloadCard(
+                                item = item,
+                                onClickDetail = { detailItem = item },
+                                onClickAction = { onAddTask(item.name) },
+                            )
+                        }
                     }
                 }
             }
@@ -181,15 +196,39 @@ fun DownloadScreen(modifier: Modifier = Modifier) {
             A2Card(Modifier.fillMaxWidth()) {
                 A2SectionTitle("下载源")
                 Spacer(Modifier.height(8.dp))
-                Text("优先使用镜像源", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
-                Text("官方源不可用时自动切换 BMCLAPI", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("优先使用镜像源", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
+                        Text("官方源不可用时自动切换 BMCLAPI", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    }
+                    A2Switch(checked = mirror, onCheckedChange = { mirror = it; toast(if (it) "已优先使用镜像源（示例）" else "已切换为官方源优先（示例）") })
+                }
             }
+        }
+    }
+
+    val currentDetail = detailItem
+    if (currentDetail != null) {
+        A2Dialog(
+            title = currentDetail.name,
+            onDismiss = { detailItem = null },
+            confirmText = currentDetail.action,
+            onConfirm = {
+                onAddTask(currentDetail.name)
+                detailItem = null
+            },
+        ) {
+            Text(currentDetail.desc, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                currentDetail.tags.forEach { A2Chip(it) }
+            }
+            Text("版本、依赖与兼容性信息将在接入下载核心后从资源源获取。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
 }
 
 @Composable
-private fun DownloadCard(item: DownloadItem) {
+private fun DownloadCard(item: DownloadItem, onClickDetail: () -> Unit, onClickAction: () -> Unit) {
     val colors = A2Colors.current
     A2Card(Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
@@ -200,8 +239,8 @@ private fun DownloadCard(item: DownloadItem) {
                 Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     item.tags.forEach { A2Chip(it) }
                     Spacer(Modifier.weight(1f))
-                    A2TonalButton("详情", onClick = {})
-                    A2PrimaryButton(item.action, onClick = {})
+                    A2TonalButton("详情", onClick = onClickDetail)
+                    A2PrimaryButton(item.action, onClick = onClickAction)
                 }
             }
         }

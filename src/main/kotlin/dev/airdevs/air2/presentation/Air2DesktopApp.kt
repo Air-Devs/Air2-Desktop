@@ -14,12 +14,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CropSquare
+import androidx.compose.material.icons.outlined.List
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,7 +42,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.airdevs.air2.presentation.components.A2Chip
+import dev.airdevs.air2.presentation.components.A2OutlinedButton
+import dev.airdevs.air2.presentation.components.A2TextButton
+import dev.airdevs.air2.presentation.components.A2TonalButton
+import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.navigation.AppDestination
 import dev.airdevs.air2.presentation.screens.account.AccountScreen
 import dev.airdevs.air2.presentation.screens.download.DownloadScreen
@@ -36,8 +57,18 @@ import dev.airdevs.air2.presentation.screens.multiplayer.MultiplayerScreen
 import dev.airdevs.air2.presentation.screens.settings.SettingsScreen
 import dev.airdevs.air2.presentation.screens.versions.VersionsScreen
 import dev.airdevs.air2.presentation.theme.A2Colors
+import dev.airdevs.air2.presentation.theme.A2Radius
 import dev.airdevs.air2.presentation.theme.A2Theme
 import dev.airdevs.air2.presentation.theme.A2ThemeVariant
+import kotlinx.coroutines.delay
+
+private data class TaskItem(
+    val id: Int,
+    val name: String,
+    val desc: String,
+    val progress: Float,
+    val status: String,
+)
 
 @Composable
 fun Air2DesktopApp() {
@@ -62,43 +93,176 @@ private fun AppContent(
     onDarkThemeChange: (Boolean) -> Unit,
 ) {
     var destination by remember { mutableStateOf(AppDestination.Home) }
-    val colors = A2Colors.current
-
-    Row(Modifier.fillMaxSize().background(colors.surface)) {
-        AppNavRail(
-            current = destination,
-            onSelect = { destination = it },
+    var taskDrawerOpen by remember { mutableStateOf(false) }
+    var toastMessage by remember { mutableStateOf<String?>(null) }
+    var nextTaskId by remember { mutableStateOf(4) }
+    val tasks = remember {
+        mutableStateListOf(
+            TaskItem(1, "Fabric 0.16.5", "下载 libraries · 12.4 / 15.8 MB", 0.78f, "running"),
+            TaskItem(2, "Sodium 0.6.5", "已保存到 mods/ · 校验通过", 1f, "done"),
+            TaskItem(3, "1.21.1 assets", "资源索引 · 等待继续", 0.34f, "paused"),
         )
-        Box(Modifier.fillMaxSize()) {
-            if (destination == AppDestination.Home) {
-                Air2HomeScreen(
-                    versionName = "1.21.1",
-                    versionType = "原版 · 隔离 · 关闭",
-                    accountName = "yitenchen1234",
-                    accountType = "第三方 (littleskin.cn)",
-                    onLaunch = { /* TODO: 接启动核心 */ },
-                    onOpenAccount = { destination = AppDestination.Account },
-                    onOpenDownloads = { destination = AppDestination.Download },
-                    onOpenSettings = { destination = AppDestination.Settings },
+    }
+    val colors = A2Colors.current
+    val toast: (String) -> Unit = { toastMessage = it }
+
+    LaunchedEffect(toastMessage) {
+        if (toastMessage != null) {
+            delay(2200)
+            toastMessage = null
+        }
+    }
+
+    CompositionLocalProvider(LocalToast provides toast) {
+        Box(Modifier.fillMaxSize().background(colors.surface)) {
+            Row(Modifier.fillMaxSize()) {
+                AppNavRail(
+                    current = destination,
+                    onSelect = { destination = it },
                 )
-            } else {
                 Column(Modifier.fillMaxSize()) {
-                    PageTopBar(destination)
-                    when (destination) {
-                        AppDestination.Versions -> VersionsScreen()
-                        AppDestination.Download -> DownloadScreen()
-                        AppDestination.Multiplayer -> MultiplayerScreen()
-                        AppDestination.Account -> AccountScreen()
-                        AppDestination.Settings -> SettingsScreen(
-                            variant = variant,
-                            darkTheme = darkTheme,
-                            onVariantChange = onVariantChange,
-                            onDarkThemeChange = onDarkThemeChange,
-                        )
-                        else -> Unit
+                    PageTopBar(
+                        destination = destination,
+                        taskCount = tasks.count { it.status != "done" },
+                        onOpenSearch = { destination = AppDestination.Download },
+                        onOpenTasks = { taskDrawerOpen = true },
+                        onNotify = { toast("有新版本 0.1.1 可用（示例）") },
+                        onOpenAccount = { destination = AppDestination.Account },
+                        onToast = toast,
+                    )
+                    Box(Modifier.fillMaxSize()) {
+                        when (destination) {
+                            AppDestination.Home -> Air2HomeScreen(
+                                versionName = "1.21.1",
+                                versionType = "原版 · 隔离 · 关闭",
+                                accountName = "yitenchen1234",
+                                accountType = "第三方 (littleskin.cn)",
+                                onLaunch = { toast("示例：启动核心尚未接入，已模拟启动流程") },
+                                onOpenAccount = { destination = AppDestination.Account },
+                                onOpenDownloads = { destination = AppDestination.Download },
+                                onOpenSettings = { destination = AppDestination.Settings },
+                                onOpenVersions = { destination = AppDestination.Versions },
+                            )
+                            AppDestination.Versions -> VersionsScreen()
+                            AppDestination.Download -> DownloadScreen(
+                                onAddTask = { name ->
+                                    tasks.add(0, TaskItem(nextTaskId++, name, "等待下载 · 已加入队列", 0.06f, "running"))
+                                    toast("已加入下载队列：$name")
+                                },
+                            )
+                            AppDestination.Multiplayer -> MultiplayerScreen()
+                            AppDestination.Account -> AccountScreen()
+                            AppDestination.Settings -> SettingsScreen(
+                                variant = variant,
+                                darkTheme = darkTheme,
+                                onVariantChange = onVariantChange,
+                                onDarkThemeChange = onDarkThemeChange,
+                            )
+                        }
                     }
                 }
             }
+
+            if (taskDrawerOpen) {
+                Box(
+                    Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable { taskDrawerOpen = false },
+                )
+                Surface(
+                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(380.dp),
+                    color = colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(topStart = A2Radius.XL, bottomStart = A2Radius.XL),
+                    tonalElevation = 0.dp,
+                    shadowElevation = 12.dp,
+                ) {
+                    Column(Modifier.fillMaxSize().padding(18.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("任务队列", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { taskDrawerOpen = false }) {
+                                Icon(Icons.Outlined.Close, contentDescription = "关闭任务队列", tint = colors.onSurfaceVariant)
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (tasks.isEmpty()) {
+                                Text("没有任务", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                            }
+                            tasks.forEachIndexed { index, task ->
+                                TaskCard(task) { action ->
+                                    when (action) {
+                                        "pause" -> { tasks[index] = task.copy(status = "paused", desc = "已暂停 · 点击继续"); toast("已暂停：${task.name}") }
+                                        "resume" -> { tasks[index] = task.copy(status = "running", desc = "继续下载 · 自动换源已开启"); toast("已继续：${task.name}") }
+                                        "retry" -> { tasks[index] = task.copy(status = "running", progress = maxOf(task.progress, 0.1f), desc = "重试中 · 已切换下载源"); toast("已重试：${task.name}") }
+                                        "source" -> { tasks[index] = task.copy(status = "running", desc = "已切换到 BMCLAPI 镜像"); toast("已切换下载源：${task.name}") }
+                                        "cancel" -> { tasks.remove(task); toast("已取消：${task.name}") }
+                                    }
+                                }
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            A2TonalButton("全部暂停", onClick = {
+                                for (i in tasks.indices) {
+                                    val t = tasks[i]
+                                    if (t.status == "running") tasks[i] = t.copy(status = "paused", desc = "已暂停 · 点击继续")
+                                }
+                                toast("已暂停全部任务")
+                            }, modifier = Modifier.weight(1f))
+                            A2OutlinedButton("清除已完成", onClick = {
+                                tasks.removeAll { it.status == "done" }
+                                toast("已清除已完成任务")
+                            }, modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+
+            if (toastMessage != null) {
+                Surface(
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp),
+                    color = colors.surfaceContainerHighest,
+                    shape = RoundedCornerShape(A2Radius.M),
+                    tonalElevation = 0.dp,
+                    shadowElevation = 8.dp,
+                ) {
+                    Text(
+                        toastMessage!!,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurface,
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TaskCard(task: TaskItem, onAction: (String) -> Unit) {
+    val colors = A2Colors.current
+    Column(
+        Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(task.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val label = when (task.status) { "running" -> "进行中"; "paused" -> "已暂停"; "done" -> "已完成"; else -> "失败" }
+            A2Chip(
+                label,
+                containerColor = if (task.status == "done") colors.tertiaryContainer else if (task.status == "running") colors.primaryContainer else colors.surfaceContainerHigh,
+                contentColor = if (task.status == "done") colors.onTertiaryContainer else if (task.status == "running") colors.onPrimaryContainer else colors.onSurfaceVariant,
+            )
+        }
+        Text(task.desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        Box(Modifier.fillMaxWidth().height(5.dp).background(colors.surfaceContainerHighest, RoundedCornerShape(999.dp))) {
+            Box(Modifier.fillMaxWidth(task.progress.coerceIn(0f, 1f)).height(5.dp).background(if (task.status == "done") colors.tertiary else colors.primary, RoundedCornerShape(999.dp)))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (task.status == "running") A2TextButton("暂停", onClick = { onAction("pause") })
+            if (task.status == "paused") A2TonalButton("继续", onClick = { onAction("resume") }, modifier = Modifier.height(34.dp))
+            if (task.status == "error") {
+                A2TonalButton("重试", onClick = { onAction("retry") }, modifier = Modifier.height(34.dp))
+                A2OutlinedButton("换源", onClick = { onAction("source") }, modifier = Modifier.height(34.dp))
+            }
+            if (task.status != "done") A2TextButton("取消", onClick = { onAction("cancel") }, color = colors.error)
         }
     }
 }
@@ -155,26 +319,55 @@ private fun AppNavRail(
 }
 
 @Composable
-private fun PageTopBar(destination: AppDestination) {
+private fun PageTopBar(
+    destination: AppDestination,
+    taskCount: Int,
+    onOpenSearch: () -> Unit,
+    onOpenTasks: () -> Unit,
+    onNotify: () -> Unit,
+    onOpenAccount: () -> Unit,
+    onToast: (String) -> Unit,
+) {
     val colors = A2Colors.current
+    val title = if (destination == AppDestination.Home) "Air2" else destination.title
+    val subtitle = if (destination == AppDestination.Home) "桌面启动器" else destination.subtitle
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .padding(horizontal = 24.dp),
+        modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            destination.title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.onSurface,
-        )
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
         Spacer(Modifier.width(10.dp))
-        Text(
-            destination.subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
-        )
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        Spacer(Modifier.weight(1f))
+        IconButton(onClick = onOpenSearch) { Icon(Icons.Outlined.Search, contentDescription = "搜索", tint = colors.onSurfaceVariant) }
+        Box {
+            IconButton(onClick = onOpenTasks) { Icon(Icons.Outlined.List, contentDescription = "任务队列", tint = colors.onSurfaceVariant) }
+            if (taskCount > 0) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).size(16.dp).background(colors.primary, RoundedCornerShape(999.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(taskCount.toString(), style = MaterialTheme.typography.labelSmall, color = colors.onPrimary)
+                }
+            }
+        }
+        IconButton(onClick = onNotify) { Icon(Icons.Outlined.Notifications, contentDescription = "通知", tint = colors.onSurfaceVariant) }
+        Row(
+            Modifier.background(colors.surfaceContainer, RoundedCornerShape(999.dp)).clickable { onOpenAccount() }.padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(Modifier.size(30.dp).background(colors.primaryContainer, RoundedCornerShape(999.dp)), contentAlignment = Alignment.Center) {
+                Text("Y", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer, fontWeight = FontWeight.Bold)
+            }
+            Column {
+                Text("yitenchen1234", style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
+                Text("第三方 · littleskin.cn", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        IconButton(onClick = { onToast("窗口最小化（示例）") }) { Icon(Icons.Outlined.Remove, contentDescription = "最小化", tint = colors.onSurfaceVariant) }
+        IconButton(onClick = { onToast("窗口最大化 / 还原（示例）") }) { Icon(Icons.Outlined.CropSquare, contentDescription = "最大化", tint = colors.onSurfaceVariant) }
+        IconButton(onClick = { onToast("关闭窗口时最小化到托盘（示例）") }) { Icon(Icons.Outlined.Close, contentDescription = "关闭到托盘", tint = colors.onSurfaceVariant) }
     }
 }
