@@ -471,7 +471,7 @@ class PluginInstallerTest {
         val base = m.find("com.airdevs.base")
         assertNotNull(base)
         assertEquals("1.0.0", base.version)
-        assertTrue(base.depends.isEmpty())
+        assertTrue(base.manifest.depends.isEmpty())
     }
 
     @Test
