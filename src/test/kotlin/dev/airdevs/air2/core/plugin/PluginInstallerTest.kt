@@ -611,7 +611,7 @@ class PluginInstallerTest {
     fun `enforces declared file set and hashes`() = withTemp("pkg-files") { tempDir ->
         val m = manager(tempDir)
         val pkgs = tempDir.resolve("pkgs")
-        val declared = manifestJson(files = filesJson("a.txt" to "hello"))
+        val declared = manifestJson(id = "com.airdevs.demo", files = filesJson("a.txt" to "hello"))
 
         val extra = writePackage(
             pkgs,
