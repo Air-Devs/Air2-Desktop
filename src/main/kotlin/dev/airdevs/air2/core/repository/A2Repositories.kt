@@ -58,6 +58,8 @@ interface RuntimeRepository {
 /** 默认空实现：页面显示空状态，不展示任何假数据。 */
 object EmptyA2Repositories : HomeRepository, InstanceRepository, DownloadRepository, MultiplayerRepository, AccountRepository, RuntimeRepository {
     override fun summary(): HomeSummary = HomeSummary()
+    override fun list(): List<Instance> = emptyList()
+    override fun list(category: String): List<DownloadItem> = emptyList()
 }
 
 /** 一组仓库，供界面注入。 */

@@ -77,7 +77,9 @@ fun AccountScreen(repository: AccountRepository, modifier: Modifier = Modifier) 
                 }
             }
         } else {
-            accounts.forEach { account -> AccountCard(account, toast) { showLogin = true } { showSkin = true } }
+            accounts.forEach { account ->
+                AccountCard(account, toast, onRelogin = { showLogin = true }, onSkin = { showSkin = true })
+            }
         }
 
         A2SectionTitle("认证服务器（authlib-injector）", action = { A2TextButton("管理", onClick = { showAuthlib = true }) })
