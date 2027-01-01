@@ -27,7 +27,7 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 }
 
 compose.desktop {
@@ -37,11 +37,26 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Air2"
-            packageVersion = "1.0.0"
+            packageVersion = "0.1.0"
 
             description = "Air2 Minecraft Launcher"
             copyright = "© 2026 Air-Devs"
             vendor = "Air-Devs"
+
+            linux {
+                menuGroup = "Games"
+                appCategory = "Game"
+                shortcut = true
+            }
+            windows {
+                menuGroup = "Air2"
+                shortcut = true
+                // 固定升级标识，后续安装包升级时能覆盖安装
+                upgradeUuid = "3f0d7f3e-6d9a-4b1e-9f1a-2a6c8b0d4e51"
+            }
+            macOS {
+                bundleID = "dev.airdevs.air2.desktop"
+            }
         }
     }
 }

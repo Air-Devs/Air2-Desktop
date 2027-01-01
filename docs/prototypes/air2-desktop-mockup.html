@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-palette="embermire">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air2 Desktop · 界面示例</title>
+<style>
+  :root {
+    /* Embermire Dark —— 与 Air2Desktop A2ColorScheme 对齐 */
+    --primary: #FFB68A;
+    --on-primary: #4F2600;
+    --primary-container: #71370A;
+    --on-primary-container: #FFDBC8;
+    --secondary: #E7BEAC;
+    --on-secondary: #442A20;
+    --secondary-container: #5D4034;
+    --on-secondary-container: #FFDBC8;
+    --tertiary: #D6C58C;
+    --on-tertiary: #393005;
+    --tertiary-container: #514619;
+    --on-tertiary-container: #F3E1A6;
+    --error: #FFB4AB;
+    --error-container: #93000A;
+    --surface: #1A120E;
+    --on-surface: #F1DFD6;
+    --surface-variant: #53433C;
+    --on-surface-variant: #D8C2B8;
+    --surface-lowest: #140C08;
+    --surface-low: #221A16;
+    --surface-container: #271E1A;
+    --surface-high: #322823;
+    --surface-highest: #3D332E;
+    --outline: #A08C84;
+    --outline-variant: #53433C;
+    --radius-s: 8px;
+    --radius-m: 12px;
+    --radius-l: 16px;
+    --radius-xl: 28px;
+    --nav-w: 96px;
+    --topbar-h: 56px;
+    --shadow-1: 0 2px 8px rgba(0,0,0,.35);
+    --shadow-2: 0 8px 28px rgba(0,0,0,.45);
+    --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  }
+
+  /* Embermire 烈焰红棕 · 默认 · seed #A63A17 · SchemeTonalSpot */
+  [data-palette="embermire"] {
+    --primary: #ffb59f;
+    --on-primary: #561f0e;
+    --primary-container: #723522;
+    --on-primary-container: #ffdbd1;
+    --secondary: #e7bdb2;
+    --on-secondary: #442a22;
+    --secondary-container: #5d4037;
+    --on-secondary-container: #ffdbd1;
+    --tertiary: #d8c68d;
+    --on-tertiary: #3a2f05;
+    --tertiary-container: #524619;
+    --on-tertiary-container: #f5e1a7;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #1a110f;
+    --on-surface: #f1dfda;
+    --surface-variant: #53433f;
+    --on-surface-variant: #d8c2bc;
+    --surface-lowest: #140c0a;
+    --surface-low: #231917;
+    --surface-container: #271d1b;
+    --surface-high: #322825;
+    --surface-highest: #3d322f;
+    --outline: #a08c87;
+    --outline-variant: #53433f;
+  }
+  [data-theme="light"][data-palette="embermire"] {
+    --primary: #8f4c37;
+    --on-primary: #ffffff;
+    --primary-container: #ffdbd1;
+    --on-primary-container: #3a0b00;
+    --secondary: #77574d;
+    --on-secondary: #ffffff;
+    --secondary-container: #ffdbd1;
+    --on-secondary-container: #2c150f;
+    --tertiary: #6b5d2f;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #f5e1a7;
+    --on-tertiary-container: #231b00;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #fff8f6;
+    --on-surface: #231917;
+    --surface-variant: #f5ded7;
+    --on-surface-variant: #53433f;
+    --surface-lowest: #ffffff;
+    --surface-low: #fff1ed;
+    --surface-container: #fceae5;
+    --surface-high: #f7e4e0;
+    --surface-highest: #f1dfda;
+    --outline: #85736e;
+    --outline-variant: #d8c2bc;
+  }
+  /* Glacier 冰川蓝 · seed #00658B · SchemeTonalSpot */
+  [data-palette="glacier"] {
+    --primary: #91cef4;
+    --on-primary: #00344a;
+    --primary-container: #004c6a;
+    --on-primary-container: #c5e7ff;
+    --secondary: #b6c9d8;
+    --on-secondary: #20333e;
+    --secondary-container: #374955;
+    --on-secondary-container: #d2e5f4;
+    --tertiary: #cbc1e9;
+    --on-tertiary: #332c4c;
+    --tertiary-container: #494263;
+    --on-tertiary-container: #e7deff;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #0f1417;
+    --on-surface: #dfe3e7;
+    --surface-variant: #41484d;
+    --on-surface-variant: #c1c7ce;
+    --surface-lowest: #0a0f12;
+    --surface-low: #181c1f;
+    --surface-container: #1c2023;
+    --surface-high: #262b2e;
+    --surface-highest: #313539;
+    --outline: #8b9297;
+    --outline-variant: #41484d;
+  }
+  [data-theme="light"][data-palette="glacier"] {
+    --primary: #1e6586;
+    --on-primary: #ffffff;
+    --primary-container: #c5e7ff;
+    --on-primary-container: #001e2d;
+    --secondary: #4e616d;
+    --on-secondary: #ffffff;
+    --secondary-container: #d2e5f4;
+    --on-secondary-container: #0a1e28;
+    --tertiary: #615a7c;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #e7deff;
+    --on-tertiary-container: #1d1735;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #f6fafe;
+    --on-surface: #181c1f;
+    --surface-variant: #dde3ea;
+    --on-surface-variant: #41484d;
+    --surface-lowest: #ffffff;
+    --surface-low: #f0f4f8;
+    --surface-container: #ebeef3;
+    --surface-high: #e5e8ed;
+    --surface-highest: #dfe3e7;
+    --outline: #71787e;
+    --outline-variant: #c1c7ce;
+  }
+  /* VerdantDawn 青野绿 · seed #2C6B36 · SchemeTonalSpot */
+  [data-palette="verdant"] {
+    --primary: #9dd49e;
+    --on-primary: #033912;
+    --primary-container: #1f5027;
+    --on-primary-container: #b9f0b8;
+    --secondary: #b8ccb5;
+    --on-secondary: #243424;
+    --secondary-container: #3a4b39;
+    --on-secondary-container: #d4e8d0;
+    --tertiary: #a1ced6;
+    --on-tertiary: #00363c;
+    --tertiary-container: #1f4d54;
+    --on-tertiary-container: #bcebf2;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #101510;
+    --on-surface: #e0e4db;
+    --surface-variant: #424940;
+    --on-surface-variant: #c2c9bd;
+    --surface-lowest: #0b0f0b;
+    --surface-low: #181d18;
+    --surface-container: #1c211c;
+    --surface-high: #272b26;
+    --surface-highest: #313630;
+    --outline: #8c9389;
+    --outline-variant: #424940;
+  }
+  [data-theme="light"][data-palette="verdant"] {
+    --primary: #37693d;
+    --on-primary: #ffffff;
+    --primary-container: #b9f0b8;
+    --on-primary-container: #002107;
+    --secondary: #516350;
+    --on-secondary: #ffffff;
+    --secondary-container: #d4e8d0;
+    --on-secondary-container: #0f1f10;
+    --tertiary: #39656c;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #bcebf2;
+    --on-tertiary-container: #001f24;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #f7fbf2;
+    --on-surface: #181d18;
+    --surface-variant: #dee5d9;
+    --on-surface-variant: #424940;
+    --surface-lowest: #ffffff;
+    --surface-low: #f1f5ec;
+    --surface-container: #ebefe6;
+    --surface-high: #e6e9e1;
+    --surface-highest: #e0e4db;
+    --outline: #72796f;
+    --outline-variant: #c2c9bd;
+  }
+  /* VelvetRose 绛紫玫瑰 · seed #7A3D58 · SchemeTonalSpot */
+  [data-palette="velvet"] {
+    --primary: #ffb0cf;
+    --on-primary: #531d37;
+    --primary-container: #6e334e;
+    --on-primary-container: #ffd9e5;
+    --secondary: #e1bdc9;
+    --on-secondary: #412a33;
+    --secondary-container: #5a3f49;
+    --on-secondary-container: #fed9e5;
+    --tertiary: #f1bc97;
+    --on-tertiary: #49280e;
+    --tertiary-container: #633e22;
+    --on-tertiary-container: #ffdcc5;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #191114;
+    --on-surface: #eedfe2;
+    --surface-variant: #514348;
+    --on-surface-variant: #d5c2c7;
+    --surface-lowest: #130c0f;
+    --surface-low: #21191c;
+    --surface-container: #261d20;
+    --surface-high: #30282a;
+    --surface-highest: #3c3235;
+    --outline: #9d8c91;
+    --outline-variant: #514348;
+  }
+  [data-theme="light"][data-palette="velvet"] {
+    --primary: #8a4a66;
+    --on-primary: #ffffff;
+    --primary-container: #ffd9e5;
+    --on-primary-container: #390721;
+    --secondary: #735761;
+    --on-secondary: #ffffff;
+    --secondary-container: #fed9e5;
+    --on-secondary-container: #2a151e;
+    --tertiary: #7e5537;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #ffdcc5;
+    --on-tertiary-container: #301400;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #fff8f8;
+    --on-surface: #21191c;
+    --surface-variant: #f1dee3;
+    --on-surface-variant: #514348;
+    --surface-lowest: #ffffff;
+    --surface-low: #fff0f3;
+    --surface-container: #faeaee;
+    --surface-high: #f4e4e8;
+    --surface-highest: #eedfe2;
+    --outline: #837378;
+    --outline-variant: #d5c2c7;
+  }
+  /* UrbanAsh 都市灰 · seed #5E5E5F · SchemeNeutral */
+  [data-palette="urban"] {
+    --primary: #bcc8d3;
+    --on-primary: #26323a;
+    --primary-container: #3d4851;
+    --on-primary-container: #d8e4ef;
+    --secondary: #c1c7ce;
+    --on-secondary: #2b3136;
+    --secondary-container: #41484d;
+    --on-secondary-container: #dde3ea;
+    --tertiary: #b6c9d8;
+    --on-tertiary: #21323e;
+    --tertiary-container: #374955;
+    --on-tertiary-container: #d2e5f5;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #131314;
+    --on-surface: #e4e2e3;
+    --surface-variant: #464748;
+    --on-surface-variant: #c7c6c7;
+    --surface-lowest: #0d0e0f;
+    --surface-low: #1b1c1c;
+    --surface-container: #1f2021;
+    --surface-high: #292a2b;
+    --surface-highest: #343536;
+    --outline: #919091;
+    --outline-variant: #464748;
+  }
+  [data-theme="light"][data-palette="urban"] {
+    --primary: #546069;
+    --on-primary: #ffffff;
+    --primary-container: #d8e4ef;
+    --on-primary-container: #111d25;
+    --secondary: #595f65;
+    --on-secondary: #ffffff;
+    --secondary-container: #dde3ea;
+    --on-secondary-container: #161c21;
+    --tertiary: #4f616e;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #d2e5f5;
+    --on-tertiary-container: #0b1d29;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #fbf9fa;
+    --on-surface: #1b1c1c;
+    --surface-variant: #e4e2e3;
+    --on-surface-variant: #464748;
+    --surface-lowest: #ffffff;
+    --surface-low: #f5f3f4;
+    --surface-container: #efedee;
+    --surface-high: #e9e8e8;
+    --surface-highest: #e4e2e3;
+    --outline: #777778;
+    --outline-variant: #c7c6c7;
+  }
+  /* Baseline Violet 紫罗兰（MD3 基线） · seed #6750A4 · SchemeTonalSpot */
+  [data-palette="violet"] {
+    --primary: #cfbdfe;
+    --on-primary: #36275d;
+    --primary-container: #4d3d75;
+    --on-primary-container: #e9ddff;
+    --secondary: #cbc2db;
+    --on-secondary: #332d41;
+    --secondary-container: #4a4458;
+    --on-secondary-container: #e8def8;
+    --tertiary: #efb8c8;
+    --on-tertiary: #4a2532;
+    --tertiary-container: #633b48;
+    --on-tertiary-container: #ffd9e3;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #141218;
+    --on-surface: #e6e0e9;
+    --surface-variant: #49454e;
+    --on-surface-variant: #cac4cf;
+    --surface-lowest: #0f0d13;
+    --surface-low: #1d1b20;
+    --surface-container: #211f24;
+    --surface-high: #2b292f;
+    --surface-highest: #36343a;
+    --outline: #948f99;
+    --outline-variant: #49454e;
+  }
+  [data-theme="light"][data-palette="violet"] {
+    --primary: #65558f;
+    --on-primary: #ffffff;
+    --primary-container: #e9ddff;
+    --on-primary-container: #201047;
+    --secondary: #625b71;
+    --on-secondary: #ffffff;
+    --secondary-container: #e8def8;
+    --on-secondary-container: #1e192b;
+    --tertiary: #7e5260;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #ffd9e3;
+    --on-tertiary-container: #31101d;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #fdf7ff;
+    --on-surface: #1d1b20;
+    --surface-variant: #e7e0eb;
+    --on-surface-variant: #49454e;
+    --surface-lowest: #ffffff;
+    --surface-low: #f8f2fa;
+    --surface-container: #f2ecf4;
+    --surface-high: #ece6ee;
+    --surface-highest: #e6e0e9;
+    --outline: #7a757f;
+    --outline-variant: #cac4cf;
+  }
+  /* Vibrant Green 翠绿 · seed #146C2E · SchemeVibrant */
+  [data-palette="vibrantgreen"] {
+    --primary: #00e561;
+    --on-primary: #003913;
+    --primary-container: #00531e;
+    --on-primary-container: #69ff88;
+    --secondary: #a6d0b8;
+    --on-secondary: #103726;
+    --secondary-container: #284e3c;
+    --on-secondary-container: #c2ecd3;
+    --tertiary: #8fd4c2;
+    --on-tertiary: #00382e;
+    --tertiary-container: #005144;
+    --on-tertiary-container: #abf0de;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #0d150d;
+    --on-surface: #dbe5d7;
+    --surface-variant: #3e4a3d;
+    --on-surface-variant: #bdcaba;
+    --surface-lowest: #081008;
+    --surface-low: #151e15;
+    --surface-container: #192219;
+    --surface-high: #232c23;
+    --surface-highest: #2e372d;
+    --outline: #879485;
+    --outline-variant: #3e4a3d;
+  }
+  [data-theme="light"][data-palette="vibrantgreen"] {
+    --primary: #006e2b;
+    --on-primary: #ffffff;
+    --primary-container: #69ff88;
+    --on-primary-container: #002108;
+    --secondary: #406653;
+    --on-secondary: #ffffff;
+    --secondary-container: #c2ecd3;
+    --on-secondary-container: #002113;
+    --tertiary: #22695b;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #abf0de;
+    --on-tertiary-container: #00201a;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #f2fcee;
+    --on-surface: #151e15;
+    --surface-variant: #d9e6d5;
+    --on-surface-variant: #3e4a3d;
+    --surface-lowest: #ffffff;
+    --surface-low: #ecf7e8;
+    --surface-container: #e7f1e2;
+    --surface-high: #e1ebdd;
+    --surface-highest: #dbe5d7;
+    --outline: #6e7a6c;
+    --outline-variant: #bdcaba;
+  }
+  /* Expressive Orange 落日橙 · seed #B23C17 · SchemeExpressive */
+  [data-palette="expressiveorange"] {
+    --primary: #b6c4ff;
+    --on-primary: #182c68;
+    --primary-container: #314380;
+    --on-primary-container: #dce1ff;
+    --secondary: #bccd9d;
+    --on-secondary: #273513;
+    --secondary-container: #3d4b27;
+    --on-secondary-container: #d8e9b8;
+    --tertiary: #9fd3a8;
+    --on-tertiary: #03391b;
+    --tertiary-container: #20502f;
+    --on-tertiary-container: #baefc3;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #1b110b;
+    --on-surface: #f4ded4;
+    --surface-variant: #574237;
+    --on-surface-variant: #dec1b1;
+    --surface-lowest: #160c07;
+    --surface-low: #241913;
+    --surface-container: #291d17;
+    --surface-high: #342721;
+    --surface-highest: #3f322b;
+    --outline: #a68b7d;
+    --outline-variant: #574237;
+  }
+  [data-theme="light"][data-palette="expressiveorange"] {
+    --primary: #4a5b99;
+    --on-primary: #ffffff;
+    --primary-container: #dce1ff;
+    --on-primary-container: #001550;
+    --secondary: #55633d;
+    --on-secondary: #ffffff;
+    --secondary-container: #d8e9b8;
+    --on-secondary-container: #131f02;
+    --tertiary: #386845;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #baefc3;
+    --on-tertiary-container: #00210c;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #fff8f5;
+    --on-surface: #241913;
+    --surface-variant: #fcdccc;
+    --on-surface-variant: #574237;
+    --surface-lowest: #ffffff;
+    --surface-low: #fff1ea;
+    --surface-container: #ffeadf;
+    --surface-high: #fae4d9;
+    --surface-highest: #f4ded4;
+    --outline: #8b7265;
+    --outline-variant: #dec1b1;
+  }
+  /* Content Sakura 樱花粉 · seed #8E4A5B · SchemeContent */
+  [data-palette="sakura"] {
+    --primary: #ffb1c2;
+    --on-primary: #551c2d;
+    --primary-container: #834152;
+    --on-primary-container: #fff8f8;
+    --secondary: #e7bbc3;
+    --on-secondary: #45282f;
+    --secondary-container: #53353c;
+    --on-secondary-container: #f3c6ce;
+    --tertiary: #fbba74;
+    --on-tertiary: #492900;
+    --tertiary-container: #794a0d;
+    --on-tertiary-container: #fff7f3;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #181213;
+    --on-surface: #eddfe0;
+    --surface-variant: #524346;
+    --on-surface-variant: #d7c1c4;
+    --surface-lowest: #130d0e;
+    --surface-low: #201a1b;
+    --surface-container: #251e1f;
+    --surface-high: #2f2829;
+    --surface-highest: #3b3334;
+    --outline: #9f8c8f;
+    --outline-variant: #524346;
+  }
+  [data-theme="light"][data-palette="sakura"] {
+    --primary: #753546;
+    --on-primary: #ffffff;
+    --primary-container: #a0586a;
+    --on-primary-container: #ffffff;
+    --secondary: #78555c;
+    --on-secondary: #ffffff;
+    --secondary-container: #ffd7de;
+    --on-secondary-container: #5e3e45;
+    --tertiary: #6c4001;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #976325;
+    --on-tertiary-container: #ffffff;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #fff8f7;
+    --on-surface: #201a1b;
+    --surface-variant: #f4dde0;
+    --on-surface-variant: #524346;
+    --surface-lowest: #ffffff;
+    --surface-low: #fef0f1;
+    --surface-container: #f8ebec;
+    --surface-high: #f3e5e6;
+    --surface-highest: #eddfe0;
+    --outline: #857375;
+    --outline-variant: #d7c1c4;
+  }
+  /* Tonal Teal 海洋青 · seed #006A6A · SchemeTonalSpot */
+  [data-palette="teal"] {
+    --primary: #80d5d4;
+    --on-primary: #003737;
+    --primary-container: #004f4f;
+    --on-primary-container: #9cf1f0;
+    --secondary: #b0cccb;
+    --on-secondary: #1b3534;
+    --secondary-container: #324b4b;
+    --on-secondary-container: #cce8e7;
+    --tertiary: #b3c8e8;
+    --on-tertiary: #1c314b;
+    --tertiary-container: #334863;
+    --on-tertiary-container: #d3e4ff;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #0e1514;
+    --on-surface: #dde4e3;
+    --surface-variant: #3f4948;
+    --on-surface-variant: #bec9c8;
+    --surface-lowest: #090f0f;
+    --surface-low: #161d1d;
+    --surface-container: #1a2121;
+    --surface-high: #252b2b;
+    --surface-highest: #2f3636;
+    --outline: #889392;
+    --outline-variant: #3f4948;
+  }
+  [data-theme="light"][data-palette="teal"] {
+    --primary: #006a6a;
+    --on-primary: #ffffff;
+    --primary-container: #9cf1f0;
+    --on-primary-container: #002020;
+    --secondary: #4a6363;
+    --on-secondary: #ffffff;
+    --secondary-container: #cce8e7;
+    --on-secondary-container: #051f1f;
+    --tertiary: #4b607c;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #d3e4ff;
+    --on-tertiary-container: #041c35;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #f4fbfa;
+    --on-surface: #161d1d;
+    --surface-variant: #dae5e4;
+    --on-surface-variant: #3f4948;
+    --surface-lowest: #ffffff;
+    --surface-low: #eff5f4;
+    --surface-container: #e9efee;
+    --surface-high: #e3e9e9;
+    --surface-highest: #dde4e3;
+    --outline: #6f7979;
+    --outline-variant: #bec9c8;
+  }
+  /* Monochrome 极简灰 · seed #444746 · SchemeMonochrome */
+  [data-palette="mono"] {
+    --primary: #ffffff;
+    --on-primary: #1b1b1b;
+    --primary-container: #d4d4d4;
+    --on-primary-container: #000000;
+    --secondary: #c6c6c6;
+    --on-secondary: #1b1b1b;
+    --secondary-container: #474747;
+    --on-secondary-container: #e2e2e2;
+    --tertiary: #e2e2e2;
+    --on-tertiary: #1b1b1b;
+    --tertiary-container: #919191;
+    --on-tertiary-container: #000000;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #131313;
+    --on-surface: #e2e2e2;
+    --surface-variant: #474747;
+    --on-surface-variant: #c6c6c6;
+    --surface-lowest: #0e0e0e;
+    --surface-low: #1b1b1b;
+    --surface-container: #1f1f1f;
+    --surface-high: #2a2a2a;
+    --surface-highest: #353535;
+    --outline: #919191;
+    --outline-variant: #474747;
+  }
+  [data-theme="light"][data-palette="mono"] {
+    --primary: #000000;
+    --on-primary: #e2e2e2;
+    --primary-container: #3b3b3b;
+    --on-primary-container: #ffffff;
+    --secondary: #5e5e5e;
+    --on-secondary: #ffffff;
+    --secondary-container: #d4d4d4;
+    --on-secondary-container: #1b1b1b;
+    --tertiary: #3b3b3b;
+    --on-tertiary: #e2e2e2;
+    --tertiary-container: #747474;
+    --on-tertiary-container: #ffffff;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --surface: #f9f9f9;
+    --on-surface: #1b1b1b;
+    --surface-variant: #e2e2e2;
+    --on-surface-variant: #474747;
+    --surface-lowest: #ffffff;
+    --surface-low: #f3f3f3;
+    --surface-container: #eeeeee;
+    --surface-high: #e8e8e8;
+    --surface-highest: #e2e2e2;
+    --outline: #777777;
+    --outline-variant: #c6c6c6;
+  }
+
+  [data-theme="light"] .glass {
+    background: color-mix(in srgb, var(--surface-container) 78%, transparent);
+    border-color: var(--outline-variant);
+    box-shadow: 0 8px 28px rgba(34,26,22,.14), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  [data-theme="light"] .recent-card .play { background: rgba(255,255,255,.82); color: var(--on-surface); }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--surface);
+    color: var(--on-surface);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font-family: inherit; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--surface-highest); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--outline-variant); }
+
+  .app { display: flex; height: 100vh; }
+
+  /* ───────── 左侧导航栏 ───────── */
+  .nav-rail {
+    width: var(--nav-w);
+    flex: 0 0 var(--nav-w);
+    background: var(--surface-low);
+    border-right: 1px solid color-mix(in srgb, var(--outline-variant) 55%, transparent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 0 12px;
+    gap: 4px;
+    z-index: 10;
+  }
+  .brand {
+    width: 48px; height: 48px;
+    border-radius: 16px;
+    background: var(--primary);
+    color: var(--on-primary);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 17px;
+    letter-spacing: -.5px;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .nav-item {
+    width: 76px;
+    padding: 9px 0 7px;
+    border: 0;
+    background: transparent;
+    color: var(--on-surface-variant);
+    border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer;
+    transition: background .18s, color .18s, transform .12s;
+    font-size: 11.5px;
+    letter-spacing: .2px;
+  }
+  .nav-item svg { width: 24px; height: 24px; stroke-width: 1.8; }
+  .nav-item:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--on-surface); }
+  .nav-item:active { transform: scale(.96); }
+  .nav-item.active { color: var(--primary); background: color-mix(in srgb, var(--primary) 16%, transparent); }
+  .nav-item .badge {
+    position: absolute; transform: translate(17px, -7px);
+    min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: 8px; background: var(--primary); color: var(--on-primary);
+    font-size: 10px; font-weight: 700; display: grid; place-items: center;
+  }
+  .nav-item { position: relative; }
+  .nav-spacer { flex: 1; }
+  .nav-footer { display: flex; flex-direction: column; gap: 2px; align-items: center; }
+
+  /* ───────── 主区域 ───────── */
+  .main {
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column;
+    position: relative;
+    background: var(--surface);
+  }
+  .topbar {
+    height: var(--topbar-h);
+    flex: 0 0 var(--topbar-h);
+    display: flex; align-items: center;
+    padding: 0 22px 0 24px;
+    gap: 14px;
+  }
+  .topbar h1 { font-size: 18px; font-weight: 650; margin: 0; letter-spacing: .2px; }
+  .topbar .sub { font-size: 12px; color: var(--on-surface-variant); margin-left: 4px; }
+  .topbar .spacer { flex: 1; }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: transparent; color: var(--on-surface-variant);
+    display: grid; place-items: center; cursor: pointer;
+    transition: background .18s, color .18s;
+  }
+  .icon-btn:hover { background: color-mix(in srgb, var(--on-surface) 9%, transparent); color: var(--on-surface); }
+  .icon-btn svg { width: 22px; height: 22px; }
+  .avatar-chip {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--surface-container);
+    border: 0;
+    padding: 4px 12px 4px 4px; border-radius: 999px;
+    cursor: pointer; transition: background .18s;
+  }
+  .avatar-chip:hover { background: var(--surface-high); }
+  .avatar {
+    width: 30px; min-height: 44px; border-radius: 50%;
+    background: var(--primary-container);
+    display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #2F1500;
+  }
+  .avatar-chip .name { font-size: 12.5px; font-weight: 600; }
+  .avatar-chip .tag { font-size: 10.5px; color: var(--on-surface-variant); }
+
+  .pages { flex: 1; min-height: 0; position: relative; }
+  .page {
+    position: absolute; inset: 0;
+    padding: 4px 24px 24px;
+    overflow: auto;
+    opacity: 0; pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity .22s ease, transform .22s ease;
+  }
+  .page.active { opacity: 1; pointer-events: auto; transform: none; }
+
+  /* ───────── 通用组件 ───────── */
+  .card {
+    background: var(--surface-container);
+    border: 0;
+    border-radius: var(--radius-l);
+    padding: 16px;
+  }
+  .glass {
+    background: color-mix(in srgb, var(--surface-container) 72%, transparent);
+    border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+    backdrop-filter: blur(22px) saturate(130%);
+    -webkit-backdrop-filter: blur(22px) saturate(130%);
+    box-shadow: var(--shadow-2), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .btn {
+    min-height: 44px; padding: 0 18px;
+    border-radius: 999px; border: 0;
+    font-size: 13.5px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer;
+    transition: filter .15s, transform .1s, background .18s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn svg { width: 18px; height: 18px; }
+  .btn-filled { background: var(--primary); color: var(--on-primary); }
+  .btn-filled:hover { filter: brightness(1.08); }
+  .btn-tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .btn-tonal:hover { filter: brightness(1.12); }
+  .btn-outline { background: transparent; border: 1px solid var(--outline-variant); color: var(--on-surface); }
+  .btn-outline:hover { background: color-mix(in srgb, var(--on-surface) 7%, transparent); border-color: var(--outline); }
+  .btn-text { background: transparent; color: var(--primary); padding: 0 12px; }
+  .btn-text:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+  .btn-danger { background: transparent; color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 35%, transparent); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 28px; padding: 0 12px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 550;
+    background: var(--surface-high); color: var(--on-surface-variant);
+  }
+  .chip.accent { background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); }
+  .chip.green { background: color-mix(in srgb, #7CD98B 18%, transparent); color: #9EDCAE; }
+  .chip.yellow { background: color-mix(in srgb, var(--tertiary) 18%, transparent); color: var(--tertiary); }
+  .section-title {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 2px 2px 12px;
+  }
+  .section-title h2 { font-size: 15px; font-weight: 650; margin: 0; }
+  .section-title .more { font-size: 12px; color: var(--primary); cursor: pointer; }
+  .e-icon { width: 1.2em; height: 1.2em; display: inline-block; vertical-align: -.2em; }
+  .a2-icon { width: 1.2em; height: 1.2em; display: inline-block; vertical-align: -.2em; object-fit: contain; }
+  .a2-slot { display: inline-flex; align-items: center; justify-content: center; width: 1.2em; height: 1.2em; vertical-align: -.2em; }
+  .a2-slot .a2-icon { width: 100%; height: 100%; }
+  .muted { color: var(--on-surface-variant); }
+  .tiny { font-size: 11.5px; }
+
+  /* ───────── 首页 ───────── */
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+    height: calc(100% - 4px);
+    min-height: 560px;
+  }
+  .home-left { display: flex; flex-direction: column; gap: 18px; min-width: 0; overflow: auto; padding-right: 2px; }
+  .home-right { display: flex; flex-direction: column; gap: 14px; }
+
+  .greeting h2 { font-size: 24px; margin: 0 0 4px; font-weight: 700; letter-spacing: .2px; }
+  .greeting p { margin: 0; font-size: 13px; color: var(--on-surface-variant); }
+
+  .recent-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .recent-card {
+    position: relative;
+    background: var(--surface-container);
+    border: 0;
+    border-radius: var(--radius-l);
+    padding: 14px 14px 12px;
+    cursor: pointer;
+    transition: transform .16s, background .18s;
+    overflow: hidden;
+  }
+  .recent-card:hover { transform: translateY(-2px); background: var(--surface-high); }
+  .recent-card .banner {
+    height: 74px; border-radius: 12px; margin-bottom: 12px;
+    display: flex; align-items: flex-end; padding: 10px;
+    position: relative; overflow: hidden;
+  }
+  .banner.b1 { background: var(--primary-container); }
+  .banner.b2 { background: var(--secondary-container); }
+  .banner.b3 { background: var(--tertiary-container); }
+  .banner .glyph { font-size: 30px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.4)); }
+  .recent-card .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .recent-card .name { font-size: 13.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recent-card .meta { font-size: 11.5px; color: var(--on-surface-variant); margin-top: 3px; }
+  .recent-card .play {
+    position: absolute; right: 12px; top: 12px;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: rgba(20,12,8,.55); color: #fff;
+    display: grid; place-items: center; cursor: pointer;
+    backdrop-filter: blur(8px);
+    opacity: 0; transform: scale(.85);
+    transition: opacity .18s, transform .18s, background .18s;
+  }
+  .recent-card:hover .play { opacity: 1; transform: scale(1); }
+  .recent-card .play:hover { background: var(--primary); color: var(--on-primary); }
+
+  .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+  .quick-item {
+    background: var(--surface-container);
+    border: 0;
+    border-radius: var(--radius-m);
+    padding: 12px 10px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    cursor: pointer;
+    transition: background .18s, transform .12s;
+  }
+  .quick-item:hover { background: var(--surface-high); transform: translateY(-1px); }
+  .quick-item .qi-icon {
+    width: 36px; min-height: 44px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary);
+  }
+  .quick-item .qi-icon svg { width: 20px; height: 20px; }
+  .quick-item .qi-title { font-size: 12.5px; font-weight: 600; }
+  .quick-item .qi-sub { font-size: 10.5px; color: var(--on-surface-variant); margin-top: -5px; }
+
+  /* 首页右侧玻璃主卡 */
+  .main-card { padding: 20px 18px 18px; border-radius: var(--radius-xl); display: flex; flex-direction: column; gap: 16px; }
+  .mc-account { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .mc-avatar {
+    width: 52px; height: 52px; border-radius: 16px;
+    background: var(--primary-container);
+    display: grid; place-items: center; font-size: 22px; font-weight: 800; color: #2F1500;
+    flex: 0 0 auto;
+  }
+  .mc-account .info { flex: 1; min-width: 0; }
+  .mc-account .name { font-size: 15px; font-weight: 650; }
+  .mc-account .type { font-size: 11.5px; color: var(--on-surface-variant); margin-top: 3px; display: flex; align-items: center; gap: 5px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #7CD98B; }
+  .mc-divider { height: 1px; background: color-mix(in srgb, var(--outline-variant) 35%, transparent); }
+
+  .mc-version {
+    border-radius: var(--radius-l);
+    background: color-mix(in srgb, var(--surface-container) 55%, transparent);
+    border: 0;
+    padding: 14px;
+    cursor: pointer;
+    transition: background .18s;
+  }
+  .mc-version:hover { background: color-mix(in srgb, var(--surface-container) 78%, transparent); }
+  .mc-version .vtop { display: flex; align-items: center; gap: 12px; }
+  .mc-version .vicon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--primary-container);
+    display: grid; place-items: center; font-size: 20px;
+  }
+  .mc-version .vname { font-size: 16px; font-weight: 700; }
+  .mc-version .vmeta { font-size: 11.5px; color: var(--on-surface-variant); margin-top: 3px; }
+  .mc-version .vtags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .launch-btn {
+    height: 52px; border-radius: 16px; border: 0;
+    background: var(--primary);
+    color: var(--on-primary); font-size: 15px; font-weight: 750;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    cursor: pointer;
+    
+    transition: filter .15s, transform .1s;
+  }
+  .launch-btn:hover { filter: brightness(1.06); }
+  .launch-btn:active { transform: scale(.985); }
+  .launch-btn svg { width: 20px; height: 20px; }
+  .mc-links { display: flex; justify-content: space-between; padding: 0 4px; }
+  .mc-links span { font-size: 11.5px; color: var(--on-surface-variant); cursor: pointer; transition: color .15s; }
+  .mc-links span:hover { color: var(--primary); }
+
+  .status-card { padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+  .status-card .sc-icon {
+    width: 38px; height: 38px; border-radius: 12px; flex: 0 0 auto;
+    background: color-mix(in srgb, var(--tertiary) 18%, transparent); color: var(--tertiary);
+    display: grid; place-items: center;
+  }
+  .status-card .sc-title { font-size: 12.5px; font-weight: 600; }
+  .status-card .sc-sub { font-size: 11px; color: var(--on-surface-variant); margin-top: 2px; }
+
+  /* ───────── 版本页 ───────── */
+  .page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .page-head .ph-title { font-size: 20px; font-weight: 700; margin-right: auto; }
+  .search-box {
+    min-height: 44px; border-radius: 999px;
+    background: var(--surface-container-high);
+    border: 0;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 14px; min-width: 220px;
+    transition: background .18s, outline-color .18s;
+    outline: 2px solid transparent; outline-offset: 1px;
+  }
+  .search-box:focus-within { background: var(--surface-high); outline-color: var(--primary); }
+  .search-box svg { width: 18px; height: 18px; color: var(--on-surface-variant); flex: 0 0 auto; }
+  .search-box input {
+    background: transparent; border: 0; outline: 0; color: var(--on-surface);
+    font-size: 13px; width: 100%;
+  }
+  .search-box input::placeholder { color: var(--outline); }
+
+  .version-layout { display: grid; grid-template-columns: 300px minmax(0,1fr); gap: 16px; height: calc(100% - 62px); min-height: 480px; }
+  .version-list { display: flex; flex-direction: column; gap: 8px; overflow: auto; padding-right: 2px; }
+  .v-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border-radius: var(--radius-m);
+    background: var(--surface-container);
+    border: 0;
+    cursor: pointer; transition: background .18s;
+  }
+  .v-row:hover { background: var(--surface-high); }
+  .v-row.active { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .v-row .vicon {
+    width: 40px; height: 40px; border-radius: 12px; flex: 0 0 auto;
+    display: grid; place-items: center; font-size: 18px;
+    background: var(--primary-container);
+  }
+  .v-row .vicon.fabric { background: var(--secondary-container); }
+  .v-row .vicon.forge { background: var(--tertiary-container); }
+  .v-row .vicon.neo { background: var(--surface-high); }
+  .v-row .vinfo { min-width: 0; flex: 1; }
+  .v-row .vname { font-size: 13.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-row .vsub { font-size: 11px; color: var(--on-surface-variant); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-row .vtime { font-size: 10.5px; color: var(--outline); }
+
+  .version-detail { display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+  .vd-hero {
+    padding: 20px; border-radius: var(--radius-xl);
+    background: var(--surface-container);
+    border: 0;
+    display: flex; gap: 18px; align-items: center;
+  }
+  .vd-hero .hero-icon {
+    width: 76px; height: 76px; border-radius: 999px; flex: 0 0 auto;
+    background: var(--primary-container);
+    display: grid; place-items: center; font-size: 36px;
+  }
+  .vd-hero h3 { margin: 0 0 4px; font-size: 21px; }
+  .vd-hero .hmeta { font-size: 12px; color: var(--on-surface-variant); margin-bottom: 10px; }
+  .vd-hero .hbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vd-hero .hbtns .btn { min-height: 44px; padding: 0 14px; font-size: 12px; }
+  .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .info-card { background: var(--surface-container-high); border: 0; border-radius: var(--radius-m); padding: 14px; }
+  .info-card .label { font-size: 11px; color: var(--on-surface-variant); margin-bottom: 6px; }
+  .info-card .value { font-size: 13.5px; font-weight: 600; }
+  .info-card .value.mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; font-weight: 500; }
+  .mod-list { display: flex; flex-direction: column; gap: 8px; }
+  .mod-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: var(--radius-m);
+    background: var(--surface-container);
+  }
+  .mod-row .m-icon {
+    width: 34px; min-height: 44px; border-radius: 8px; flex: 0 0 auto;
+    display: grid; place-items: center; font-size: 15px;
+    background: var(--surface-high);
+  }
+  .mod-row .m-name { font-size: 12.5px; font-weight: 600; }
+  .mod-row .m-meta { font-size: 10.5px; color: var(--on-surface-variant); margin-top: 1px; }
+  .mod-row .m-status { margin-left: auto; }
+
+  /* ───────── 下载页 ───────── */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0;
+    background: transparent; color: var(--on-surface-variant);
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: background .18s, color .18s;
+  }
+  .tab:hover { background: color-mix(in srgb, var(--on-surface) 7%, transparent); color: var(--on-surface); }
+  .tab.active { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .download-layout { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 16px; height: calc(100% - 110px); min-height: 460px; }
+  .dl-results { display: flex; flex-direction: column; gap: 12px; overflow: auto; padding-right: 2px; }
+  .res-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .res-card {
+    display: flex; gap: 12px; padding: 14px;
+    background: var(--surface-container);
+    border: 0;
+    border-radius: var(--radius-l);
+    transition: background .18s;
+  }
+  .res-card:hover { background: var(--surface-high); }
+  .res-card .r-icon {
+    width: 50px; height: 50px; border-radius: 12px; flex: 0 0 auto;
+    display: grid; place-items: center; font-size: 24px;
+    background: var(--surface-high);
+  }
+  .res-card .r-body { min-width: 0; flex: 1; }
+  .res-card .r-name { font-size: 13.5px; font-weight: 650; }
+  .res-card .r-desc { font-size: 11px; color: var(--on-surface-variant); margin: 3px 0 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .res-card .r-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .res-card .btn { min-height: 44px; padding: 0 14px; font-size: 12px; margin-left: auto; }
+  .dl-queue { display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+  .queue-card { padding: 16px; border-radius: var(--radius-l); background: var(--surface-container); border: 0; display: flex; flex-direction: column; gap: 10px; }
+  .queue-head { display: flex; align-items: center; justify-content: space-between; }
+  .queue-head .qt { font-size: 13px; font-weight: 650; }
+  .task { padding: 11px; border-radius: var(--radius-m); background: var(--surface-low); }
+  .task .t-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .task .t-name { font-weight: 600; }
+  .task .t-sub { font-size: 10.5px; color: var(--on-surface-variant); margin-top: 2px; }
+  .progress { height: 5px; border-radius: 3px; background: var(--surface-highest); margin-top: 8px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; border-radius: 3px; background: var(--primary); }
+  .progress.done > i { background: #7CD98B; }
+
+  /* ───────── 多人游戏 / 账号 ───────── */
+  .server-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .server-card { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--surface-container); border: 0; border-radius: var(--radius-l); transition: background .18s; }
+  .server-card:hover { background: var(--surface-high); }
+  .server-card .s-icon { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--surface-high); flex: 0 0 auto; }
+  .server-card .s-name { font-size: 13.5px; font-weight: 650; }
+  .server-card .s-addr { font-size: 11px; color: var(--on-surface-variant); margin-top: 2px; }
+  .server-card .s-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .ping { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  .ping i { width: 6px; height: 6px; border-radius: 50%; background: #7CD98B; display: inline-block; }
+  .ping.warn i { background: var(--tertiary); }
+  .ping.bad i { background: var(--error); }
+
+  .account-layout { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 16px; }
+  .account-card {
+    display: flex; align-items: center; gap: 14px; padding: 16px;
+    background: var(--surface-container);
+    border: 0;
+    border-radius: var(--radius-l);
+    transition: background .18s;
+  }
+  .account-card + .account-card { margin-top: 10px; }
+  .account-card.current { background: color-mix(in srgb, var(--primary-container) 42%, var(--surface-container)); }
+  .account-card .a-avatar {
+    width: 50px; height: 50px; border-radius: 16px; flex: 0 0 auto;
+    display: grid; place-items: center; font-size: 20px; font-weight: 750; color: #2F1500;
+    background: var(--primary-container);
+  }
+  .account-card .a-avatar.offline { background: var(--surface-high); color: var(--on-surface-variant); }
+  .account-card .a-name { font-size: 14.5px; font-weight: 650; }
+  .account-card .a-meta { font-size: 11.5px; color: var(--on-surface-variant); margin-top: 3px; }
+  .account-card .a-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .login-option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px; border-radius: var(--radius-m);
+    background: var(--surface-container);
+    border: 0;
+    cursor: pointer; transition: background .18s;
+  }
+  .login-option + .login-option { margin-top: 8px; }
+  .login-option:hover { background: var(--surface-high); }
+  .login-option .lo-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: var(--surface-high); }
+  .login-option .lo-title { font-size: 13px; font-weight: 600; }
+  .login-option .lo-sub { font-size: 10.5px; color: var(--on-surface-variant); margin-top: 2px; }
+
+  /* ───────── 设置页 ───────── */
+  .settings-layout { display: grid; grid-template-columns: 190px minmax(0, 720px); gap: 22px; align-items: start; }
+  .settings-nav { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; }
+  .settings-nav button {
+    text-align: left; min-height: 44px; padding: 10px 14px; border-radius: 12px;
+    border: 0; background: transparent; color: var(--on-surface-variant);
+    font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    transition: background .18s, color .18s;
+  }
+  .settings-nav button:hover { background: color-mix(in srgb, var(--on-surface) 7%, transparent); color: var(--on-surface); }
+  .settings-nav button.active { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); font-weight: 600; }
+  .settings-nav svg { width: 18px; height: 18px; }
+  .settings-panel { display: none; flex-direction: column; gap: 14px; }
+  .settings-panel.active { display: flex; }
+  .set-group { background: var(--surface-container); border: 0; border-radius: var(--radius-l); overflow: hidden; }
+  .set-group .g-title { font-size: 12px; color: var(--on-surface-variant); padding: 12px 16px 6px; font-weight: 600; letter-spacing: .3px; }
+  .set-row { display: flex; align-items: center; gap: 16px; padding: 13px 16px; border-top: 1px solid color-mix(in srgb, var(--outline-variant) 35%, transparent); }
+  .set-group .g-title + .set-row { border-top: 0; }
+  .set-row .sr-main { flex: 1; min-width: 0; }
+  .set-row .sr-title { font-size: 13px; font-weight: 550; }
+  .set-row .sr-desc { font-size: 11px; color: var(--on-surface-variant); margin-top: 2px; }
+  .set-row .sr-control { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+  .select {
+    min-height: 44px; padding: 0 10px; border-radius: 8px;
+    background: var(--surface-high); color: var(--on-surface);
+    border: 1px solid var(--outline-variant); font-size: 12px; outline: 0;
+  }
+  .switch { width: 44px; height: 26px; border-radius: 999px; background: var(--surface-highest); position: relative; cursor: pointer; transition: background .2s; flex: 0 0 auto; border: 1px solid var(--outline-variant); }
+  .switch::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--outline); top: 3px; left: 3px; transition: transform .2s, background .2s; }
+  .switch.on { background: var(--primary); border-color: var(--primary); }
+  .switch.on::after { transform: translateX(18px); background: var(--on-primary); }
+  .range { width: 130px; accent-color: var(--primary); }
+  .theme-swatches { display: flex; gap: 6px; flex-wrap: wrap; max-width: 360px; justify-content: flex-end; }
+  .swatch { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; padding: 0; }
+  .swatch.active { border-color: var(--on-surface); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+  .set-link { font-size: 12px; color: var(--primary); cursor: pointer; }
+
+  /* ───────── Toast / 启动进度 ───────── */
+  .toast-wrap { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+  .toast {
+    background: var(--surface-highest); color: var(--on-surface);
+    padding: 11px 18px; border-radius: 12px; font-size: 12.5px;
+    box-shadow: var(--shadow-2); border: 0;
+    animation: toastIn .22s ease;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .overlay { position: fixed; inset: 0; background: rgba(10,6,4,.72); display: none; align-items: center; justify-content: center; z-index: 90; }
+  .overlay.show { display: flex; }
+  .dialog { width: 420px; max-width: calc(100vw - 40px); background: var(--surface-high); border: 0; border-radius: var(--radius-xl); padding: 22px; box-shadow: var(--shadow-2); }
+  .dialog h3 { margin: 0 0 8px; font-size: 17px; }
+  .dialog p { margin: 0 0 16px; font-size: 12.5px; color: var(--on-surface-variant); line-height: 1.6; }
+  .dialog .d-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11.5px; color: var(--on-surface-variant); margin-bottom: 5px; }
+  .field input { width: 100%; height: 40px; border-radius: 12px; background: var(--surface-low); border: 1px solid var(--outline-variant); color: var(--on-surface); padding: 0 12px; font-size: 13px; outline: 0; }
+  .field input:focus { border-color: var(--primary); }
+
+
+  /* ───────── 全局任务 / 顶栏壳 / 子页 / 状态 ───────── */
+  .topbar .win-controls { display: flex; gap: 2px; margin-left: 6px; }
+  .topbar .win-controls .icon-btn { width: 36px; height: 36px; }
+  .topbar .win-controls .icon-btn.close:hover { background: var(--error-container); color: var(--on-error-container); }
+  .task-btn { position: relative; }
+  .task-badge {
+    position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: 999px; background: var(--primary); color: var(--on-primary);
+    font-size: 10px; font-weight: 700; display: grid; place-items: center;
+  }
+  .update-banner {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    border-radius: var(--radius-m); background: var(--primary-container); color: var(--on-primary-container);
+    font-size: 12px; margin-bottom: 14px;
+  }
+  .update-banner .btn { margin-left: auto; min-height: 36px; padding: 0 12px; font-size: 12px; }
+
+  .task-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 380px; max-width: 92vw;
+    background: var(--surface-high); border-left: 1px solid var(--outline-variant);
+    box-shadow: var(--shadow-2); z-index: 95; display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform .22s ease;
+  }
+  .task-drawer.open { transform: none; }
+  .task-drawer .td-head { display: flex; align-items: center; gap: 10px; padding: 18px 18px 12px; }
+  .task-drawer .td-head h3 { margin: 0; font-size: 16px; flex: 1; }
+  .task-drawer .td-body { flex: 1; overflow: auto; padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .task-drawer .td-foot { padding: 12px 18px 16px; border-top: 1px solid var(--outline-variant); display: flex; gap: 8px; }
+  .task-item { padding: 12px; border-radius: var(--radius-m); background: var(--surface-container); border: 0; }
+  .task-item .ti-top { display: flex; align-items: center; gap: 8px; }
+  .task-item .ti-name { font-size: 12.5px; font-weight: 650; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task-item .ti-sub { font-size: 11px; color: var(--on-surface-variant); margin-top: 3px; }
+  .task-item .ti-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .task-item .ti-actions .btn { min-height: 32px; padding: 0 10px; font-size: 11px; border-radius: 999px; }
+  .task-scrim { position: fixed; inset: 0; background: rgba(10,6,4,.45); z-index: 94; display: none; }
+  .task-scrim.show { display: block; }
+
+  .sub-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--outline-variant); padding-bottom: 6px; }
+  .sub-tab {
+    min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0;
+    background: transparent; color: var(--on-surface-variant);
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .sub-tab:hover { background: color-mix(in srgb, var(--on-surface) 7%, transparent); color: var(--on-surface); }
+  .sub-tab.active { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .sub-panel { display: none; flex-direction: column; gap: 14px; }
+  .sub-panel.active { display: flex; }
+  .sub-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sub-toolbar .spacer { flex: 1; }
+  .manage-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    border-radius: var(--radius-m); background: var(--surface-container);
+    border: 0;
+  }
+  .manage-row + .manage-row { margin-top: 8px; }
+  .manage-row .mr-icon {
+    width: 38px; height: 38px; border-radius: 12px; flex: 0 0 auto;
+    display: grid; place-items: center; background: var(--surface-high);
+  }
+  .manage-row .mr-main { flex: 1; min-width: 0; }
+  .manage-row .mr-title { font-size: 12.5px; font-weight: 650; display: flex; align-items: center; gap: 6px; }
+  .manage-row .mr-sub { font-size: 11px; color: var(--on-surface-variant); margin-top: 2px; }
+  .manage-row .mr-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .manage-row .mr-actions .btn { min-height: 34px; padding: 0 10px; font-size: 11.5px; }
+  .world-row .mr-icon { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+  .log-view {
+    background: var(--surface-lowest); border: 0;
+    border-radius: var(--radius-m); padding: 12px 14px;
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 11.5px;
+    line-height: 1.7; color: var(--on-surface-variant);
+    max-height: 240px; overflow: auto; white-space: pre-wrap;
+  }
+  .log-view .err { color: var(--error); }
+  .log-view .warn { color: var(--tertiary); }
+  .log-view .ok { color: #7CD98B; }
+
+  .state-switch { display: flex; gap: 4px; }
+  .state-switch button {
+    min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--outline-variant);
+    background: transparent; color: var(--on-surface-variant); font-size: 11px; cursor: pointer;
+  }
+  .state-switch button.active { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+  .skeleton-card { height: 82px; border-radius: var(--radius-l); background: var(--surface-container); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  .state-box {
+    grid-column: 1 / -1; padding: 36px 20px; border-radius: var(--radius-l);
+    background: var(--surface-container-high); border: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  }
+  .state-box .sb-icon { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--surface-high); color: var(--on-surface-variant); }
+  .state-box .sb-title { font-size: 14px; font-weight: 650; }
+  .state-box .sb-desc { font-size: 12px; color: var(--on-surface-variant); max-width: 320px; line-height: 1.6; }
+  .inline-banner {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    border-radius: var(--radius-m); background: var(--error-container); color: var(--on-error-container);
+    font-size: 12px;
+  }
+  .inline-banner .btn { margin-left: auto; min-height: 34px; padding: 0 12px; font-size: 11.5px; }
+  .drop-overlay {
+    position: fixed; inset: 0; z-index: 120; display: none;
+    align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    border: 2px dashed var(--primary);
+  }
+  .drop-overlay.show { display: flex; }
+  .drop-overlay .drop-card { padding: 28px 36px; border-radius: var(--radius-xl); background: var(--surface-container); text-align: center; }
+  .drop-overlay .drop-card h3 { margin: 0 0 6px; font-size: 17px; }
+  .drop-overlay .drop-card p { margin: 0; font-size: 12px; color: var(--on-surface-variant); }
+  .skin-preview { display: flex; gap: 12px; align-items: center; }
+  .skin-box {
+    width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center;
+    background: var(--primary-container); color: var(--on-primary-container); font-weight: 800; font-size: 22px;
+  }
+  .log-toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .log-toolbar .btn { min-height: 34px; padding: 0 12px; font-size: 11.5px; }
+  .drag-hint { font-size: 11px; color: var(--on-surface-variant); }
+
+  @media (max-width: 1120px) {
+    .home-grid { grid-template-columns: minmax(0,1fr) 320px; }
+    .download-layout { grid-template-columns: minmax(0,1fr) 280px; }
+  }
+  @media (max-width: 980px) {
+    .home-grid { grid-template-columns: 1fr; height: auto; }
+    .home-right { order: -1; }
+    .download-layout, .account-layout { grid-template-columns: 1fr; height: auto; }
+    .version-layout { grid-template-columns: 240px minmax(0,1fr); }
+  }
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M14 6a6 6 0 0 1 5 5"/><path d="M4 20 15 9"/><path d="M9 4a8 8 0 0 1 11 11"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c-9 0-16 4-16 12a4 4 0 0 0 4 4c8 0 12-7 12-16Z"/><path d="M4 20c4-6 8-9 12-12"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.58.8.98 1.43 1H21a2 2 0 1 1 0 4h-.09c-.63.02-1.19.42-1.42 1Z"/></symbol><symbol id="i-brick" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 10h18M3 15h18M9 5v5M15 10v5M9 15v4"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="m12 3 8 6-8 12L4 9l8-6Z"/><path d="M4 9h16M12 3v18"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9 4a2 2 0 0 1 4 0v1h3a1 1 0 0 1 1 1v3h1a2 2 0 1 1 0 4h-1v3a1 1 0 0 1-1 1h-3v1a2 2 0 1 1-4 0v-1H6a1 1 0 0 1-1-1v-3H4a2 2 0 1 1 0-4h1V6a1 1 0 0 1 1-1h3V4Z"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1.3 1.5 1.5 2.5h5c.2-1 .7-1.8 1.5-2.5A6 6 0 0 0 12 3Z"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6Z"/><path d="M9 4v14M15 6v14"/></symbol><symbol id="i-toolbox" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18M10 13v2h4v-2"/></symbol><symbol id="i-volcano" viewBox="0 0 24 24"><path d="m3 20 6-9 3 4 3-7 6 12H3Z"/><path d="M10 5c0-1 1-2 2-2M13 7c1-1 2-1 3 0"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 3 5 7h-3l4 6H6l4-6H7l5-7Z"/><path d="M12 16v5"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-.8 2-1.8 0-1.4-1.2-1.7-1.2-2.9 0-.8.6-1.3 1.5-1.3H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 2-2 5 4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></symbol><symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></symbol><symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M12 3v4M5 9l2 2M19 9l-2 2M3 18h18M7 18a5 5 0 0 1 10 0"/><path d="M2 21h20"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8L12 3ZM19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14ZM5 15l.7 1.8L7.5 17.5l-1.8.7L5 20l-.7-1.8L2.5 17.5l1.8-.7L5 15Z"/></symbol><symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V9l5-3v15M9 21V11l6-3v13M15 21V13l5-2v10M2 21h20"/><path d="M11.5 14h1M11.5 17h1M18 16h1"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></symbol><symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M12 9v11"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="i-island" viewBox="0 0 24 24"><path d="M3 19c3-2 5-2 9-2s6 0 9 2M5 17c1-3 4-4 7-4s6 1 7 4"/><path d="M12 13V6M12 6c2-2 4-2 5-1-1 1-3 2-5 1Z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-castle" viewBox="0 0 24 24"><path d="M4 21V8h4V4l4 3 4-3v4h4v13M4 21h16M9 21v-5h6v5"/><path d="M8 12h.01M16 12h.01"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></symbol><symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 0 1 4 4l-1 4a2 2 0 0 1-3.5 1L15 14H9l-2.5 3A2 2 0 0 1 3 16l-1-4a4 4 0 0 1 4-4Z"/><path d="M8 11v3M6.5 12.5h3M16 11h.01M18 13h.01"/></symbol></svg>
+<div class="app">
+  <!-- 左侧导航栏 -->
+  <aside class="nav-rail">
+    <div class="brand" onclick="go('home')">A2</div>
+    <button class="nav-item active" data-page="home" onclick="go('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="nav-item" data-page="versions" onclick="go('versions')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span>版本</span>
+    </button>
+    <button class="nav-item" data-page="download" onclick="go('download')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+      <span>下载</span>
+      <span class="badge">2</span>
+    </button>
+    <button class="nav-item" data-page="multiplayer" onclick="go('multiplayer')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.4 5 2.7 5 5.8"/></svg>
+      <span>多人</span>
+    </button>
+    <button class="nav-item" data-page="account" onclick="go('account')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>账号</span>
+    </button>
+    <button class="nav-item" data-page="settings" onclick="go('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.58.8.98 1.43 1H21a2 2 0 1 1 0 4h-.09c-.63.02-1.19.42-1.42 1Z"/></svg>
+      <span>设置</span>
+    </button>
+    <div class="nav-spacer"></div>
+    <div class="nav-footer">
+      <button class="icon-btn" id="themeToggle" title="切换亮暗主题" aria-label="切换亮暗主题" onclick="toggleTheme()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 主区域 -->
+  <div class="main">
+    <header class="topbar">
+      <h1 id="topTitle">Air2</h1>
+      <span class="sub" id="topSub">桌面启动器</span>
+      <div class="spacer"></div>
+      <button class="icon-btn" title="搜索" aria-label="搜索" onclick="go('download')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+      </button>
+      <button class="icon-btn task-btn" title="任务队列" aria-label="任务队列" onclick="openTasks()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><path d="m17 15 2 2 3-4"/></svg>
+        <span class="task-badge" id="taskBadge">3</span>
+      </button>
+      <button class="icon-btn" title="通知" aria-label="通知" onclick="toast('有新版本 0.1.1 可用（示例）')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      </button>
+      <div class="avatar-chip" onclick="go('account')">
+        <div class="avatar">Y</div>
+        <div>
+          <div class="name">yitenchen1234</div>
+          <div class="tag">第三方 · littleskin.cn</div>
+        </div>
+      </div>
+      <div class="win-controls" aria-label="窗口控制">
+        <button class="icon-btn" title="最小化" aria-label="最小化" onclick="toast('窗口最小化（示例）')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button class="icon-btn" title="最大化" aria-label="最大化" onclick="toast('窗口最大化 / 还原（示例）')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+        <button class="icon-btn close" title="关闭到托盘" aria-label="关闭到托盘" onclick="toast('关闭窗口时最小化到托盘（示例）')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+    </header>
+
+    <div class="pages">
+      <!-- ═════════ 首页 ═════════ -->
+      <section class="page active" id="page-home">
+        <div class="home-grid">
+          <div class="home-left">
+            <div class="greeting">
+              <h2>下午好，yitenchen1234</h2>
+              <p>欢迎回到 Air2，今天想玩点什么？</p>
+            </div>
+
+            <div>
+              <div class="section-title">
+                <h2>最近游玩</h2>
+                <span class="more" onclick="go('versions')">全部实例 →</span>
+              </div>
+              <div class="recent-grid">
+                <div class="recent-card" onclick="selectVersion('1.21.1 原版')">
+                  <div class="banner b1"><span class="glyph"><span class="a2-slot" data-a2="minecraft"></span></span></div>
+                  <button class="play" title="启动" aria-label="启动" onclick="event.stopPropagation(); launch('1.21.1 原版')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                  <div class="row">
+                    <div>
+                      <div class="name">1.21.1 原版</div>
+                      <div class="meta">原版 · 隔离 · 2 小时前</div>
+                    </div>
+                    <span class="chip accent">1.21.1</span>
+                  </div>
+                </div>
+                <div class="recent-card" onclick="selectVersion('Fabulously Optimized')">
+                  <div class="banner b2"><span class="glyph"><span class="a2-slot" data-a2="fabric"></span></span></div>
+                  <button class="play" title="启动" aria-label="启动" onclick="event.stopPropagation(); launch('Fabulously Optimized')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                  <div class="row">
+                    <div>
+                      <div class="name">Fabulously Optimized</div>
+                      <div class="meta">Fabric 1.21.1 · 42 个 Mod · 昨天</div>
+                    </div>
+                    <span class="chip green">Fabric</span>
+                  </div>
+                </div>
+                <div class="recent-card" onclick="selectVersion('Create: Above & Beyond')">
+                  <div class="banner b3"><span class="glyph"><span class="a2-slot" data-a2="modpack"></span></span></div>
+                  <button class="play" title="启动" aria-label="启动" onclick="event.stopPropagation(); launch('Create: Above & Beyond')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                  <div class="row">
+                    <div>
+                      <div class="name">Create: Above &amp; Beyond</div>
+                      <div class="meta">Forge 1.18.2 · 整合包 · 3 天前</div>
+                    </div>
+                    <span class="chip yellow">Forge</span>
+                  </div>
+                </div>
+                <div class="recent-card" onclick="selectVersion('1.20.4 原版')">
+                  <div class="banner b1" style="background:var(--primary-container)"><span class="glyph"><span class="a2-slot" data-a2="minecraft"></span></span></div>
+                  <button class="play" title="启动" aria-label="启动" onclick="event.stopPropagation(); launch('1.20.4 原版')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                  <div class="row">
+                    <div>
+                      <div class="name">1.20.4 原版</div>
+                      <div class="meta">原版 · 1 周前</div>
+                    </div>
+                    <span class="chip">1.20.4</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-title"><h2>快捷入口</h2></div>
+              <div class="quick-grid">
+                <div class="quick-item" onclick="go('download')">
+                  <div class="qi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></div>
+                  <div class="qi-title">下载游戏</div>
+                  <div class="qi-sub">原版 / 加载器</div>
+                </div>
+                <div class="quick-item" onclick="go('download'); switchDlTab('modpack')">
+                  <div class="qi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
+                  <div class="qi-title">整合包</div>
+                  <div class="qi-sub">浏览与导入</div>
+                </div>
+                <div class="quick-item" onclick="toast('Mod 管理将在版本页中提供')">
+                  <div class="qi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5"/><path d="M6 3h8l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 13h8M8 17h5"/></svg></div>
+                  <div class="qi-title">Mod 管理</div>
+                  <div class="qi-sub">启用 / 禁用</div>
+                </div>
+                <div class="quick-item" onclick="go('settings')">
+                  <div class="qi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></div>
+                  <div class="qi-title">启动设置</div>
+                  <div class="qi-sub">内存 / Java / 主题</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-right">
+            <div class="main-card glass">
+              <div class="mc-account" onclick="go('account')">
+                <div class="mc-avatar">Y</div>
+                <div class="info">
+                  <div class="name">yitenchen1234</div>
+                  <div class="type"><span class="dot"></span>第三方 (littleskin.cn)</div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="color:var(--on-surface-variant)"><path d="m9 6 6 6-6 6"/></svg>
+              </div>
+
+              <div class="mc-divider"></div>
+
+              <div class="mc-version" onclick="go('versions')">
+                <div class="vtop">
+                  <div class="vicon"><span class="a2-slot" data-a2="minecraft"></span></div>
+                  <div>
+                    <div class="vname" id="homeVersionName">1.21.1 原版</div>
+                    <div class="vmeta">原版 · 隔离 · 关闭</div>
+                  </div>
+                </div>
+                <div class="vtags">
+                  <span class="chip accent">Minecraft 1.21.1</span>
+                  <span class="chip">Java 21</span>
+                  <span class="chip">4 GB</span>
+                </div>
+              </div>
+
+              <button class="launch-btn" onclick="launch(document.getElementById('homeVersionName').textContent)">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                启动游戏
+              </button>
+
+              <div class="mc-links">
+                <span onclick="go('versions')">版本管理</span>
+                <span onclick="toast('打开实例文件夹（示例）')">打开文件夹</span>
+                <span onclick="go('settings')">启动设置</span>
+              </div>
+            </div>
+
+            <div class="card status-card">
+              <div class="sc-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+              </div>
+              <div>
+                <div class="sc-title" id="runtimeTitle">运行环境就绪</div>
+                <div class="sc-sub" id="runtimeSub">已检测到 Java 21 · 内存可用 12.4 GB</div>
+              </div>
+            </div>
+
+            <div class="card status-card">
+              <div class="sc-icon" style="background:color-mix(in srgb, var(--primary) 15%, transparent);color:var(--primary)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </div>
+              <div>
+                <div class="sc-title">今日游玩</div>
+                <div class="sc-sub">0 分钟 · 上次启动 2 小时前</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════════ 版本页 ═════════ -->
+      <section class="page" id="page-versions">
+        <div class="page-head">
+          <div class="ph-title">版本与实例</div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <input placeholder="搜索实例或版本…">
+          </div>
+          <button class="btn btn-outline" onclick="toast('导入其他启动器（示例）')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+            导入
+          </button>
+          <button class="btn btn-filled" onclick="openNewInstance()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            新建实例
+          </button>
+        </div>
+
+        <div class="version-layout">
+          <div class="version-list" id="versionList">
+            <div class="v-row active" data-name="1.21.1 原版" onclick="selectRow(this)">
+              <div class="vicon"><span class="a2-slot" data-a2="minecraft"></span></div>
+              <div class="vinfo"><div class="vname">1.21.1 原版</div><div class="vsub">原版 · 1.21.1 · Java 21</div></div>
+              <div class="vtime">2 小时前</div>
+            </div>
+            <div class="v-row" data-name="Fabulously Optimized" onclick="selectRow(this)">
+              <div class="vicon fabric"><span class="a2-slot" data-a2="fabric"></span></div>
+              <div class="vinfo"><div class="vname">Fabulously Optimized</div><div class="vsub">Fabric 0.16.5 · 42 个 Mod</div></div>
+              <div class="vtime">昨天</div>
+            </div>
+            <div class="v-row" data-name="Create: Above &amp; Beyond" onclick="selectRow(this)">
+              <div class="vicon forge"><span class="a2-slot" data-a2="forge"></span></div>
+              <div class="vinfo"><div class="vname">Create: Above &amp; Beyond</div><div class="vsub">Forge 40.2.0 · 整合包</div></div>
+              <div class="vtime">3 天前</div>
+            </div>
+            <div class="v-row" data-name="1.20.4 原版" onclick="selectRow(this)">
+              <div class="vicon" style="background:var(--primary-container)"><span class="a2-slot" data-a2="minecraft"></span></div>
+              <div class="vinfo"><div class="vname">1.20.4 原版</div><div class="vsub">原版 · 1.20.4 · Java 17</div></div>
+              <div class="vtime">1 周前</div>
+            </div>
+            <div class="v-row" data-name="1.16.5 原版" onclick="selectRow(this)">
+              <div class="vicon" style="background:var(--primary-container)"><span class="a2-slot" data-a2="minecraft"></span></div>
+              <div class="vinfo"><div class="vname">1.16.5 原版</div><div class="vsub">原版 · 1.16.5 · Java 8</div></div>
+              <div class="vtime">2 周前</div>
+            </div>
+            <div class="v-row" data-name="NeoForge 1.21.1 测试" onclick="selectRow(this)">
+              <div class="vicon neo"><span class="a2-slot" data-a2="neoforge"></span></div>
+              <div class="vinfo"><div class="vname">NeoForge 1.21.1 测试</div><div class="vsub">NeoForge 21.1.72 · 开发测试</div></div>
+              <div class="vtime">1 个月前</div>
+            </div>
+          </div>
+
+          <div class="version-detail" id="versionDetail">
+            <div class="vd-hero">
+              <div class="hero-icon" id="vdIcon"><span class="a2-slot" data-a2="minecraft"></span></div>
+              <div style="min-width:0;flex:1">
+                <h3 id="vdName">1.21.1 原版</h3>
+                <div class="hmeta" id="vdMeta">Minecraft 1.21.1 · 原版 · Java 21 · 上次游玩 2 小时前</div>
+                <div class="hbtns">
+                  <button class="btn btn-filled" id="vdLaunchBtn" onclick="launch(document.getElementById('vdName').textContent)">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>启动
+                  </button>
+                  <button class="btn btn-tonal" onclick="switchVersionTab('settings')">实例设置</button>
+                  <button class="btn btn-outline" onclick="toast('打开实例文件夹（示例）')">打开文件夹</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-tabs" role="tablist">
+              <button class="sub-tab active" data-vtab="overview" onclick="switchVersionTab('overview')">概览</button>
+              <button class="sub-tab" data-vtab="mod" onclick="switchVersionTab('mod')">Mod</button>
+              <button class="sub-tab" data-vtab="resource" onclick="switchVersionTab('resource')">资源包 / 光影</button>
+              <button class="sub-tab" data-vtab="world" onclick="switchVersionTab('world')">世界与存档</button>
+              <button class="sub-tab" data-vtab="settings" onclick="switchVersionTab('settings')">实例设置</button>
+              <button class="sub-tab" data-vtab="log" onclick="switchVersionTab('log')">日志与崩溃</button>
+            </div>
+
+            <div class="sub-panel active" data-vpanel="overview">
+              <div class="info-grid">
+                <div class="info-card"><div class="label">游戏版本</div><div class="value" id="vdGame">1.21.1</div></div>
+                <div class="info-card"><div class="label">加载器</div><div class="value" id="vdLoader">原版（Vanilla）</div></div>
+                <div class="info-card"><div class="label">Java 运行时</div><div class="value mono" id="vdJava">Java 21 · 内置 JDK 21.0.5</div></div>
+                <div class="info-card"><div class="label">内存分配</div><div class="value">4 GB / 16 GB</div></div>
+                <div class="info-card"><div class="label">游戏目录</div><div class="value mono">.minecraft/instances/1.21.1-vanilla</div></div>
+                <div class="info-card"><div class="label">版本隔离</div><div class="value">开启（独立 mods / saves）</div></div>
+              </div>
+              <div class="section-title"><h2>快速操作</h2></div>
+              <div class="quick-grid">
+                <div class="quick-item" onclick="switchVersionTab('mod')"><div class="qi-icon"><span class="a2-slot" data-a2="mod"></span></div><div class="qi-title">Mod 管理</div><div class="qi-sub">3 个 · 1 个可更新</div></div>
+                <div class="quick-item" onclick="switchVersionTab('world')"><div class="qi-icon"><span class="a2-slot" data-a2="world"></span></div><div class="qi-title">世界与存档</div><div class="qi-sub">2 个世界</div></div>
+                <div class="quick-item" onclick="switchVersionTab('log')"><div class="qi-icon"><span class="a2-slot" data-a2="cleanroom"></span></div><div class="qi-title">日志与崩溃</div><div class="qi-sub">查看最新日志</div></div>
+                <div class="quick-item" onclick="toast('导出整合包（示例）')"><div class="qi-icon"><span class="a2-slot" data-a2="modpack"></span></div><div class="qi-title">导出整合包</div><div class="qi-sub">.mrpack / zip</div></div>
+              </div>
+            </div>
+
+            <div class="sub-panel" data-vpanel="mod">
+              <div class="sub-toolbar">
+                <span class="tiny muted">已安装 3 个 Mod</span>
+                <div class="spacer"></div>
+                <button class="btn btn-outline" onclick="toast('检查 Mod 更新（示例）')">检查更新</button>
+                <button class="btn btn-tonal" onclick="toast('从文件安装 Mod（示例）')">从文件安装</button>
+                <button class="btn btn-filled" onclick="go('download'); switchDlTab('mod')">下载 Mod</button>
+              </div>
+              <div class="mod-list">
+                <div class="manage-row">
+                  <div class="mr-icon"><span class="a2-slot" data-a2="mod"></span></div>
+                  <div class="mr-main"><div class="mr-title">Sodium <span class="chip accent">可更新 0.6.6</span></div><div class="mr-sub">0.6.5+mc1.21.1 · 渲染优化</div></div>
+                  <div class="mr-actions"><div class="switch on" title="启用 / 禁用" onclick="this.classList.toggle('on')"></div><button class="btn btn-text" onclick="toast('更新 Sodium（示例）')">更新</button><button class="btn btn-text" style="color:var(--error)" onclick="toast('删除 Sodium（示例）')">删除</button></div>
+                </div>
+                <div class="manage-row">
+                  <div class="mr-icon"><span class="a2-slot" data-a2="shader"></span></div>
+                  <div class="mr-main"><div class="mr-title">Iris Shaders</div><div class="mr-sub">1.8.1+mc1.21.1 · 光影支持</div></div>
+                  <div class="mr-actions"><div class="switch on" title="启用 / 禁用" onclick="this.classList.toggle('on')"></div><button class="btn btn-text" style="color:var(--error)" onclick="toast('删除 Iris Shaders（示例）')">删除</button></div>
+                </div>
+                <div class="manage-row">
+                  <div class="mr-icon"><span class="a2-slot" data-a2="mod"></span></div>
+                  <div class="mr-main"><div class="mr-title">Xaero's Minimap <span class="chip yellow">缺少依赖</span></div><div class="mr-sub">24.2.0 · 需要 Cloth Config</div></div>
+                  <div class="mr-actions"><div class="switch" title="启用 / 禁用" onclick="this.classList.toggle('on')"></div><button class="btn btn-text" onclick="toast('安装缺失依赖（示例）')">安装依赖</button><button class="btn btn-text" style="color:var(--error)" onclick="toast('删除 Xaero's Minimap（示例）')">删除</button></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-panel" data-vpanel="resource">
+              <div class="sub-toolbar">
+                <span class="tiny muted">资源包 2 个 · 光影包 2 个</span>
+                <div class="spacer"></div>
+                <button class="btn btn-tonal" onclick="go('download'); switchDlTab('resource')">下载资源</button>
+                <button class="btn btn-outline" onclick="toast('打开资源包文件夹（示例）')">打开文件夹</button>
+              </div>
+              <div class="section-title"><h2>资源包</h2></div>
+              <div class="manage-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="resourcepack"></span></div>
+                <div class="mr-main"><div class="mr-title">Fresh Animations</div><div class="mr-sub">1.21.1 · 已启用</div></div>
+                <div class="mr-actions"><div class="switch on" onclick="this.classList.toggle('on')"></div><button class="btn btn-text" style="color:var(--error)" onclick="toast('删除资源包（示例）')">删除</button></div>
+              </div>
+              <div class="manage-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="resourcepack"></span></div>
+                <div class="mr-main"><div class="mr-title">Faithful 32x</div><div class="mr-sub">通用 · 已禁用</div></div>
+                <div class="mr-actions"><div class="switch" onclick="this.classList.toggle('on')"></div><button class="btn btn-text" style="color:var(--error)" onclick="toast('删除资源包（示例）')">删除</button></div>
+              </div>
+              <div class="section-title"><h2>光影包</h2></div>
+              <div class="manage-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="shader"></span></div>
+                <div class="mr-main"><div class="mr-title">Complementary Reimagined</div><div class="mr-sub">Iris · 已启用</div></div>
+                <div class="mr-actions"><div class="switch on" onclick="this.classList.toggle('on')"></div><button class="btn btn-text" style="color:var(--error)" onclick="toast('删除光影包（示例）')">删除</button></div>
+              </div>
+              <div class="manage-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="shader"></span></div>
+                <div class="mr-main"><div class="mr-title">BSL Shaders</div><div class="mr-sub">Iris · 已禁用</div></div>
+                <div class="mr-actions"><div class="switch" onclick="this.classList.toggle('on')"></div><button class="btn btn-text" style="color:var(--error)" onclick="toast('删除光影包（示例）')">删除</button></div>
+              </div>
+            </div>
+
+            <div class="sub-panel" data-vpanel="world">
+              <div class="sub-toolbar">
+                <span class="tiny muted">2 个世界 · 共 1.2 GB</span>
+                <div class="spacer"></div>
+                <button class="btn btn-outline" onclick="toast('从文件夹导入世界（示例）')">导入世界</button>
+                <button class="btn btn-tonal" onclick="toast('打开 saves 文件夹（示例）')">打开 saves</button>
+              </div>
+              <div class="manage-row world-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="world"></span></div>
+                <div class="mr-main"><div class="mr-title">新的世界 <span class="chip green">最近游玩</span></div><div class="mr-sub">生存模式 · 1.21.1 · 842 MB · 2 小时前</div></div>
+                <div class="mr-actions"><button class="btn btn-outline" onclick="toast('备份世界（示例）')">备份</button><button class="btn btn-outline" onclick="toast('导出世界（示例）')">导出</button><button class="btn btn-text" style="color:var(--error)" onclick="toast('删除世界（示例）')">删除</button></div>
+              </div>
+              <div class="manage-row world-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="world"></span></div>
+                <div class="mr-main"><div class="mr-title">创造测试</div><div class="mr-sub">创造模式 · 1.21.1 · 356 MB · 3 天前</div></div>
+                <div class="mr-actions"><button class="btn btn-outline" onclick="toast('备份世界（示例）')">备份</button><button class="btn btn-outline" onclick="toast('导出世界（示例）')">导出</button><button class="btn btn-text" style="color:var(--error)" onclick="toast('删除世界（示例）')">删除</button></div>
+              </div>
+              <div class="section-title"><h2>自动备份</h2></div>
+              <div class="manage-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="datapack"></span></div>
+                <div class="mr-main"><div class="mr-title">启动前自动备份</div><div class="mr-sub">保留最近 5 份 · 上次备份 2 小时前</div></div>
+                <div class="mr-actions"><div class="switch on" onclick="this.classList.toggle('on')"></div><button class="btn btn-outline" onclick="toast('查看备份列表（示例）')">备份列表</button></div>
+              </div>
+            </div>
+
+            <div class="sub-panel" data-vpanel="settings">
+              <div class="set-group" style="border-radius:var(--radius-l)">
+                <div class="g-title">实例设置</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">实例名称</div><div class="sr-desc">用于在列表中显示</div></div><div class="sr-control"><input class="select" style="width:170px" value="1.21.1 原版"></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">Java 运行时</div><div class="sr-desc">默认按版本自动匹配</div></div><div class="sr-control"><select class="select"><option>自动（Java 21）</option><option>内置 JDK 21.0.5</option><option>手动指定…</option></select></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">内存分配</div><div class="sr-desc">4 GB / 物理内存 16 GB</div></div><div class="sr-control"><input type="range" class="range" min="1" max="16" value="4" oninput="toast('内存分配：'+this.value+' GB（示例）')"><span class="tiny muted">4 GB</span></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">版本隔离</div><div class="sr-desc">独立 mods / saves / config</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">JVM 参数</div><div class="sr-desc">留空使用全局默认（G1GC 预设）</div></div><div class="sr-control"><input class="select" style="width:210px" placeholder="-XX:+UseG1GC …"></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">游戏窗口</div><div class="sr-desc">分辨率与全屏</div></div><div class="sr-control"><select class="select"><option>854 × 480 窗口</option><option>1280 × 720 窗口</option><option>全屏</option></select></div></div>
+              </div>
+              <div class="sub-toolbar">
+                <button class="btn btn-outline" onclick="toast('导出整合包（示例）')">导出整合包</button>
+                <button class="btn btn-outline" onclick="toast('复制实例（示例）')">复制实例</button>
+                <div class="spacer"></div>
+                <button class="btn btn-danger" onclick="toast('删除实例需要二次确认（示例）')">删除实例</button>
+              </div>
+            </div>
+
+            <div class="sub-panel" data-vpanel="log">
+              <div class="log-toolbar">
+                <button class="btn btn-outline" onclick="toast('导出日志（示例）')">导出日志</button>
+                <button class="btn btn-outline" onclick="toast('复制日志（示例）')">复制</button>
+                <button class="btn btn-outline" onclick="toast('打开日志文件夹（示例）')">打开日志目录</button>
+                <button class="btn btn-tonal" onclick="toast('已重新分析崩溃（示例）')">分析崩溃</button>
+              </div>
+              <div class="inline-banner" style="background:var(--error-container);color:var(--on-error-container)">
+                <span>最近一次启动异常退出：<b>java.lang.OutOfMemoryError</b> · 建议把内存从 2 GB 调到 4 GB，或检查 Mod 冲突。</span>
+                <button class="btn btn-outline" style="border-color:currentColor;color:inherit" onclick="toast('查看完整崩溃报告（示例）')">查看报告</button>
+              </div>
+              <div class="log-view"><span class="ok">[10:22:01] [main/INFO] Launching Minecraft 1.21.1</span>
+[10:22:01] [main/INFO] Java: 21.0.5 Temurin, 64-bit
+[10:22:02] [main/INFO] Loading 42 mods from mods/
+[10:22:04] [Render thread/INFO] Backend: OpenGL 4.6
+<span class="warn">[10:22:06] [Render thread/WARN] Sodium: unsupported GPU driver, falling back</span>
+[10:22:09] [Render thread/INFO] Sound engine started
+[10:22:12] [Server thread/INFO] Preparing spawn area: 100%
+<span class="err">[10:31:44] [Render thread/ERROR] java.lang.OutOfMemoryError: Java heap space</span>
+<span class="err">[10:31:44] [Render thread/ERROR]     at net.minecraft.client.renderer.LevelRenderer.renderLevel(LevelRenderer.java:1421)</span>
+<span class="err">[10:31:45] [main/ERROR] Game crashed with exit code -1</span>
+[10:31:45] [main/INFO] Crash report saved to crash-reports/crash-2027-01-01_10.31.45-client.txt
+[10:31:45] [main/INFO] See https://aka.ms/MinecraftJavaLogs for help</div>
+              <div class="section-title"><h2>崩溃报告</h2><span class="more" onclick="toast('打开 crash-reports（示例）')">打开目录 →</span></div>
+              <div class="manage-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="cleanroom"></span></div>
+                <div class="mr-main"><div class="mr-title">crash-2027-01-01_10.31.45-client.txt <span class="chip">已分析</span></div><div class="mr-sub">OutOfMemoryError · 堆内存不足</div></div>
+                <div class="mr-actions"><button class="btn btn-outline" onclick="toast('查看崩溃报告（示例）')">查看</button><button class="btn btn-outline" onclick="toast('上传崩溃报告（示例）')">上传</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════════ 下载页 ═════════ -->
+      <section class="page" id="page-download">
+        <div class="page-head">
+          <div class="ph-title">下载中心</div>
+          <div class="search-box" style="flex:1;max-width:420px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <input placeholder="搜索 Mod、整合包、资源包、光影…">
+          </div>
+          <div class="state-switch" aria-label="列表状态演示">
+            <button class="active" data-state="normal" onclick="setDlState('normal', this)">正常</button>
+            <button data-state="loading" onclick="setDlState('loading', this)">加载</button>
+            <button data-state="empty" onclick="setDlState('empty', this)">空</button>
+            <button data-state="error" onclick="setDlState('error', this)">错误</button>
+          </div>
+          <button class="btn btn-outline" onclick="toast('打开按 ID 搜索（示例）')">按 ID 搜索</button>
+        </div>
+        <div class="tabs" style="margin-bottom:14px">
+          <button class="tab active" data-dl="game" onclick="switchDlTab('game')">游戏版本</button>
+          <button class="tab" data-dl="mod" onclick="switchDlTab('mod')">Mod</button>
+          <button class="tab" data-dl="modpack" onclick="switchDlTab('modpack')">整合包</button>
+          <button class="tab" data-dl="resource" onclick="switchDlTab('resource')">资源包</button>
+          <button class="tab" data-dl="shader" onclick="switchDlTab('shader')">光影</button>
+        </div>
+
+        <div class="download-layout">
+          <div class="dl-results" id="dlResults">
+            <!-- 由 JS 渲染 -->
+          </div>
+
+          <div class="dl-queue">
+            <div class="queue-card">
+              <div class="queue-head">
+                <div class="qt">下载队列</div>
+                <span class="chip accent" id="queueCount">2 个任务</span>
+              </div>
+              <div class="task">
+                <div class="t-row"><span class="t-name">Fabric 0.16.5</span><span class="muted">78%</span></div>
+                <div class="t-sub">下载 libraries · 12.4 / 15.8 MB</div>
+                <div class="progress"><i style="width:78%"></i></div>
+              </div>
+              <div class="task">
+                <div class="t-row"><span class="t-name">Sodium 0.6.5</span><span class="muted">完成</span></div>
+                <div class="t-sub">已保存到 mods/ · 校验通过</div>
+                <div class="progress done"><i style="width:100%"></i></div>
+              </div>
+              <div class="task">
+                <div class="t-row"><span class="t-name">1.21.1 assets</span><span class="muted">已暂停</span></div>
+                <div class="t-sub">资源索引 · 等待继续</div>
+                <div class="progress"><i style="width:34%"></i></div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:2px">
+                <button class="btn btn-tonal" style="flex:1;min-height:44px;font-size:12px" onclick="toast('已暂停全部任务（示例）')">全部暂停</button>
+                <button class="btn btn-outline" style="flex:1;min-height:44px;font-size:12px" onclick="toast('已清除已完成任务（示例）')">清除完成</button>
+              </div>
+            </div>
+            <div class="queue-card">
+              <div class="queue-head"><div class="qt">下载源</div></div>
+              <div class="set-row" style="padding:0;border:0">
+                <div class="sr-main">
+                  <div class="sr-title">优先使用镜像源</div>
+                  <div class="sr-desc">官方源不可用时自动切换 BMCLAPI</div>
+                </div>
+                <div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════════ 多人游戏页 ═════════ -->
+      <section class="page" id="page-multiplayer">
+        <div class="page-head">
+          <div class="ph-title">多人游戏</div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <input placeholder="搜索服务器…">
+          </div>
+          <button class="btn btn-outline" onclick="toast('正在刷新全部服务器延迟（示例）')">刷新延迟</button>
+          <button class="btn btn-tonal" onclick="openDirectConnect()">直接连接</button>
+          <button class="btn btn-filled" onclick="openAddServer()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            添加服务器
+          </button>
+        </div>
+        <div class="server-grid">
+          <div class="server-card">
+            <div class="s-icon"><span class="a2-slot" data-a2="world"></span></div>
+            <div><div class="s-name">Hypixel</div><div class="s-addr">mc.hypixel.net</div></div>
+            <div class="s-right"><span class="ping"><i></i>38 ms</span><span class="tiny muted">34,215 在线</span></div>
+          </div>
+          <div class="server-card">
+            <div class="s-icon"><span class="a2-slot" data-a2="world"></span></div>
+            <div><div class="s-name">2b2t</div><div class="s-addr">connect.2b2t.org</div></div>
+            <div class="s-right"><span class="ping warn"><i></i>126 ms</span><span class="tiny muted">582 在线</span></div>
+          </div>
+          <div class="server-card">
+            <div class="s-icon"><span class="a2-slot" data-a2="world"></span></div>
+            <div><div class="s-name">Mineplex</div><div class="s-addr">us.mineplex.com</div></div>
+            <div class="s-right"><span class="ping bad"><i></i>超时</span><span class="tiny muted">不可达</span></div>
+          </div>
+          <div class="server-card">
+            <div class="s-icon"><span class="a2-slot" data-a2="world"></span></div>
+            <div><div class="s-name">LittleSkin 测试服</div><div class="s-addr">mc.littleskin.cn:25565</div></div>
+            <div class="s-right"><span class="ping"><i></i>21 ms</span><span class="tiny muted">12 在线</span></div>
+          </div>
+        </div>
+        <div class="inline-banner" style="margin-top:14px;background:var(--tertiary-container);color:var(--on-tertiary-container)">
+          <span>「LittleSkin 测试服」要求 Minecraft 1.21.1 + Fabric，当前选中实例为 Forge 1.18.2，加入前请切换实例。</span>
+          <button class="btn btn-outline" style="border-color:currentColor;color:inherit" onclick="go('versions')">切换实例</button>
+        </div>
+        <div class="card" style="margin-top:16px;display:flex;align-items:center;gap:12px">
+          <div class="sc-icon" style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb, var(--primary) 15%, transparent);color:var(--primary)"><svg class="e-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-info"/></svg></div>
+          <div class="tiny muted">服务器延迟通过每个实例的服务器列表实时探测；支持直接加入、收藏与快速连接。</div>
+        </div>
+      </section>
+
+      <!-- ═════════ 账号页 ═════════ -->
+      <section class="page" id="page-account">
+        <div class="page-head">
+          <div class="ph-title">账号管理</div>
+          <button class="btn btn-outline" onclick="toast('刷新全部账号令牌（示例）')">刷新令牌</button>
+          <button class="btn btn-filled" onclick="openLogin()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            添加账号
+          </button>
+        </div>
+        <div class="account-layout">
+          <div>
+            <div class="section-title"><h2>我的账号</h2><span class="tiny muted">2 个账号</span></div>
+            <div class="account-card current">
+              <div class="a-avatar">Y</div>
+              <div style="min-width:0;flex:1">
+                <div class="a-name">yitenchen1234 <span class="chip accent">当前使用</span></div>
+                <div class="a-meta">第三方 (littleskin.cn) · 皮肤已同步 · 令牌有效</div>
+                <div class="skin-preview" style="margin-top:10px">
+                  <div class="skin-box">Y</div>
+                  <div class="tiny muted" style="line-height:1.7">角色：yitenchen1234<br>皮肤：A2 默认皮肤 · 披风：无</div>
+                  <button class="btn btn-outline" style="min-height:34px;font-size:11.5px" onclick="openSkin()">更换皮肤 / 披风</button>
+                </div>
+              </div>
+              <div class="a-actions" style="flex-direction:column;align-items:flex-end">
+                <button class="btn btn-text" onclick="toast('刷新登录令牌（示例）')">刷新令牌</button>
+                <button class="btn btn-text" onclick="toast('重新登录（示例）')">重新登录</button>
+                <button class="btn btn-text" style="color:var(--error)" onclick="toast('登出当前账号（示例）')">登出</button>
+              </div>
+            </div>
+            <div class="account-card">
+              <div class="a-avatar offline">S</div>
+              <div style="min-width:0;flex:1">
+                <div class="a-name">Steve_Offline</div>
+                <div class="a-meta">离线账号 · 仅限单机与离线服务器</div>
+              </div>
+              <div class="a-actions">
+                <button class="btn btn-outline" onclick="toast('已切换账号（示例）')">切换</button>
+                <button class="btn btn-text" style="color:var(--error)" onclick="toast('移除账号（示例）')">移除</button>
+              </div>
+            </div>
+            <div class="inline-banner" style="margin-top:12px">
+              <span>微软账号「Player_MS」登录失败：令牌已过期，需要重新登录。</span>
+              <button class="btn btn-outline" style="border-color:currentColor;color:inherit" onclick="toast('重新登录微软账号（示例）')">重新登录</button>
+            </div>
+
+            <div class="section-title" style="margin-top:18px"><h2>认证服务器（authlib-injector）</h2><span class="more" onclick="openAuthlib()">管理 →</span></div>
+            <div class="manage-row">
+              <div class="mr-icon"><span class="a2-slot" data-a2="java"></span></div>
+              <div class="mr-main"><div class="mr-title">LittleSkin <span class="chip green">已连接</span></div><div class="mr-sub mono">https://littleskin.cn/api/yggdrasil</div></div>
+              <div class="mr-actions"><button class="btn btn-outline" onclick="toast('检查认证服务器（示例）')">检查</button><button class="btn btn-text" style="color:var(--error)" onclick="toast('移除认证服务器（示例）')">移除</button></div>
+            </div>
+          </div>
+          <div>
+            <div class="section-title"><h2>登录方式</h2></div>
+            <div class="login-option" onclick="openLogin()">
+              <div class="lo-icon"><span class="a2-slot" data-a2="minecraft"></span></div>
+              <div><div class="lo-title">微软正版账号</div><div class="lo-sub">OAuth 设备码登录 · 自动刷新令牌</div></div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="margin-left:auto;color:var(--on-surface-variant)"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+            <div class="login-option" onclick="openLogin()">
+              <div class="lo-icon"><span class="a2-slot" data-a2="java"></span></div>
+              <div><div class="lo-title">第三方认证（authlib-injector）</div><div class="lo-sub">LittleSkin、Yggdrasil 兼容服务器</div></div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="margin-left:auto;color:var(--on-surface-variant)"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+            <div class="login-option" onclick="openLogin()">
+              <div class="lo-icon"><svg class="e-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-user"/></svg></div>
+              <div><div class="lo-title">离线账号</div><div class="lo-sub">自定义用户名 · 不联网验证 · 仅限单机与离线服</div></div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="margin-left:auto;color:var(--on-surface-variant)"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <div class="tiny muted" style="line-height:1.7"><svg class="e-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lock"/></svg> 凭据仅保存在本机安全存储中，不会写入日志或上传；界面展示与日志输出均自动脱敏。错误提示会区分密码错误、网络不可达、SSL 证书问题与服务器响应异常。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════════ 设置页 ═════════ -->
+      <section class="page" id="page-settings">
+        <div class="page-head"><div class="ph-title">设置</div></div>
+        <div class="settings-layout">
+          <nav class="settings-nav" id="settingsNav">
+            <button class="active" data-set="general" onclick="switchSettings('general', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.58.8.98 1.43 1H21a2 2 0 1 1 0 4h-.09c-.63.02-1.19.42-1.42 1Z"/></svg>
+              通用
+            </button>
+            <button data-set="appearance" onclick="switchSettings('appearance', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-.8 2-1.8 0-1.4-1.2-1.7-1.2-2.9 0-.8.6-1.3 1.5-1.3H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/></svg>
+              外观
+            </button>
+            <button data-set="game" onclick="switchSettings('game', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12a4 4 0 0 1 4 4l-1 4a2 2 0 0 1-3.5 1L15 14H9l-2.5 3A2 2 0 0 1 3 16l-1-4a4 4 0 0 1 4-4Z"/><path d="M8 11v3M6.5 12.5h3M16 11h.01M18 13h.01"/></svg>
+              游戏
+            </button>
+            <button data-set="download" onclick="switchSettings('download', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+              下载
+            </button>
+            <button data-set="runtime" onclick="switchSettings('runtime', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>
+              运行时
+            </button>
+            <button data-set="diagnostics" onclick="switchSettings('diagnostics', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
+              日志与诊断
+            </button>
+            <button data-set="about" onclick="switchSettings('about', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              关于
+            </button>
+          </nav>
+
+          <div>
+            <div class="settings-panel active" id="set-general">
+              <div class="set-group">
+                <div class="g-title">启动器</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">语言</div><div class="sr-desc">界面显示语言</div></div><div class="sr-control"><select class="select"><option>简体中文</option><option>English</option></select></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">启动时检查更新</div><div class="sr-desc">在后台检查新版本并提示</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">关闭窗口时最小化到托盘</div><div class="sr-desc">游戏运行时保持启动器驻留</div></div><div class="sr-control"><div class="switch" onclick="this.classList.toggle('on')"></div></div></div>
+              </div>
+              <div class="set-group">
+                <div class="g-title">游戏目录</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">默认游戏目录</div><div class="sr-desc mono tiny">D:\Games\Air2\.minecraft</div></div><div class="sr-control"><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="toast('选择目录（示例）')">更改</button></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">版本隔离</div><div class="sr-desc">每个实例使用独立的 mods / saves / config</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+              </div>
+            </div>
+
+            <div class="settings-panel" id="set-appearance">
+              <div class="set-group">
+                <div class="g-title">主题</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">亮暗模式</div><div class="sr-desc">当前示例为暗色；后续支持跟随系统</div></div><div class="sr-control"><select class="select"><option>暗色</option><option>亮色</option><option>跟随系统</option></select></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">配色方案</div><div class="sr-desc" id="paletteDesc">Embermire 烈焰红棕（默认）· 共 11 套 MD3 配色</div></div><div class="sr-control theme-swatches" id="paletteSwatches"><button class="swatch active" data-palette="embermire" title="Embermire 烈焰红棕" aria-label="配色：Embermire 烈焰红棕" style="background:#ffb59f" onclick="setPalette('embermire','Embermire 烈焰红棕')"></button><button class="swatch" data-palette="glacier" title="Glacier 冰川蓝" aria-label="配色：Glacier 冰川蓝" style="background:#91cef4" onclick="setPalette('glacier','Glacier 冰川蓝')"></button><button class="swatch" data-palette="verdant" title="VerdantDawn 青野绿" aria-label="配色：VerdantDawn 青野绿" style="background:#9dd49e" onclick="setPalette('verdant','VerdantDawn 青野绿')"></button><button class="swatch" data-palette="velvet" title="VelvetRose 绛紫玫瑰" aria-label="配色：VelvetRose 绛紫玫瑰" style="background:#ffb0cf" onclick="setPalette('velvet','VelvetRose 绛紫玫瑰')"></button><button class="swatch" data-palette="urban" title="UrbanAsh 都市灰" aria-label="配色：UrbanAsh 都市灰" style="background:#bcc8d3" onclick="setPalette('urban','UrbanAsh 都市灰')"></button><button class="swatch" data-palette="violet" title="Baseline Violet 紫罗兰" aria-label="配色：Baseline Violet 紫罗兰" style="background:#cfbdfe" onclick="setPalette('violet','Baseline Violet 紫罗兰')"></button><button class="swatch" data-palette="vibrantgreen" title="Vibrant Green 翠绿" aria-label="配色：Vibrant Green 翠绿" style="background:#00e561" onclick="setPalette('vibrantgreen','Vibrant Green 翠绿')"></button><button class="swatch" data-palette="expressiveorange" title="Expressive Orange 落日橙" aria-label="配色：Expressive Orange 落日橙" style="background:#b6c4ff" onclick="setPalette('expressiveorange','Expressive Orange 落日橙')"></button><button class="swatch" data-palette="sakura" title="Content Sakura 樱花粉" aria-label="配色：Content Sakura 樱花粉" style="background:#ffb1c2" onclick="setPalette('sakura','Content Sakura 樱花粉')"></button><button class="swatch" data-palette="teal" title="Tonal Teal 海洋青" aria-label="配色：Tonal Teal 海洋青" style="background:#80d5d4" onclick="setPalette('teal','Tonal Teal 海洋青')"></button><button class="swatch" data-palette="mono" title="Monochrome 极简灰" aria-label="配色：Monochrome 极简灰" style="background:#ffffff" onclick="setPalette('mono','Monochrome 极简灰')"></button></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">主页液态玻璃</div><div class="sr-desc">仅一级页面（主页）使用，二级页面统一 MD3</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+              </div>
+              <div class="set-group">
+                <div class="g-title">主页</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">主页卡片布局</div><div class="sr-desc">最近游玩 / 快捷入口 / 启动主卡</div></div><div class="sr-control"><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="toast('编辑主页布局（示例）')">编辑布局</button></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">窗口记忆</div><div class="sr-desc">记住窗口大小与位置，最小 960×600</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+              </div>
+              <div class="set-group">
+                <div class="g-title">个性化</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">主页背景</div><div class="sr-desc">仅一级页面显示；支持图片或纯色</div></div><div class="sr-control"><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="toast('选择背景图（示例）')">选择图片</button></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">玻璃不透明度</div><div class="sr-desc">一级页面液态玻璃的模糊与透明程度</div></div><div class="sr-control"><input type="range" class="range" min="0" max="100" value="72" oninput="toast('玻璃不透明度：'+this.value+'%（示例）')"></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">界面缩放</div><div class="sr-desc">适配高 DPI 屏幕</div></div><div class="sr-control"><select class="select"><option>跟随系统</option><option>100%</option><option>125%</option><option>150%</option></select></div></div>
+              </div>
+            </div>
+
+            <div class="settings-panel" id="set-game">
+              <div class="set-group">
+                <div class="g-title">游戏启动</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">默认内存分配</div><div class="sr-desc">4 GB（推荐根据物理内存自动设置）</div></div><div class="sr-control"><input type="range" class="range" min="1" max="16" value="4" oninput="toast('内存分配：'+this.value+' GB（示例）')"><span class="tiny muted">4 GB</span></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">JVM 参数</div><div class="sr-desc">使用 G1GC 优化预设，可在实例中覆盖</div></div><div class="sr-control"><select class="select"><option>默认（G1GC）</option><option>自定义…</option></select></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">启动后隐藏启动器</div><div class="sr-desc">最小化窗口，游戏退出后恢复</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">崩溃后保留日志</div><div class="sr-desc">自动收集 crash-report 与最新日志</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+              </div>
+            </div>
+
+            <div class="settings-panel" id="set-download">
+              <div class="set-group">
+                <div class="g-title">下载</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">下载源</div><div class="sr-desc">官方源失败时自动回退到镜像</div></div><div class="sr-control"><select class="select"><option>自动（官方 → BMCLAPI）</option><option>仅官方源</option><option>仅 BMCLAPI</option></select></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">并发下载数</div><div class="sr-desc">同时进行的文件下载任务数</div></div><div class="sr-control"><select class="select"><option>8</option><option>16</option><option>32</option></select></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">下载限速</div><div class="sr-desc">0 表示不限速</div></div><div class="sr-control"><input class="select" style="width:90px" value="0 KB/s"></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">下载前校验 SHA1</div><div class="sr-desc">文件损坏时自动重新下载</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">失败自动重试</div><div class="sr-desc">网络错误或换源后自动重试</div></div><div class="sr-control"><select class="select"><option>3 次</option><option>5 次</option><option>不重试</option></select></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">代理</div><div class="sr-desc">HTTP / SOCKS5 代理，留空直连</div></div><div class="sr-control"><input class="select" style="width:180px" placeholder="http://127.0.0.1:7890"></div></div>
+              </div>
+            </div>
+
+            <div class="settings-panel" id="set-runtime">
+              <div class="set-group">
+                <div class="g-title">Java 运行时管理</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">自动选择 Java</div><div class="sr-desc">按版本 JSON 的 javaVersion.majorVersion 匹配</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">手动指定 Java 路径</div><div class="sr-desc mono tiny">留空则使用自动探测结果</div></div><div class="sr-control"><input class="select" style="width:220px" placeholder="C:\Program Files\Java\jdk-21\bin\java.exe"><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="toast('选择 java 可执行文件（示例）')">浏览</button></div></div>
+              </div>
+              <div class="sub-toolbar" style="margin-top:2px">
+                <button class="btn btn-tonal" onclick="toast('正在探测本机 Java（示例）')">探测本机 Java</button>
+                <button class="btn btn-outline" onclick="toast('添加自定义 Java（示例）')">添加自定义</button>
+                <div class="spacer"></div>
+                <button class="btn btn-outline" onclick="toast('恢复内置运行时（示例）')">修复内置</button>
+              </div>
+              <div class="manage-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="java"></span></div>
+                <div class="mr-main"><div class="mr-title">内置 JDK 21 <span class="chip green">默认 · 就绪</span></div><div class="mr-sub mono">21.0.5 · Temurin · 托管目录 runtimes/java-21</div></div>
+                <div class="mr-actions"><button class="btn btn-outline" onclick="toast('校验运行时（示例）')">校验</button><button class="btn btn-outline" onclick="toast('打开运行时目录（示例）')">打开目录</button></div>
+              </div>
+              <div class="manage-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="java"></span></div>
+                <div class="mr-main"><div class="mr-title">Java 17 <span class="chip">已安装</span></div><div class="mr-sub mono">17.0.12 · Temurin · 用于 1.17–1.20.4</div></div>
+                <div class="mr-actions"><button class="btn btn-outline" onclick="toast('设为默认 Java（示例）')">设为默认</button><button class="btn btn-text" style="color:var(--error)" onclick="toast('移除 Java 17（示例）')">移除</button></div>
+              </div>
+              <div class="manage-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="java"></span></div>
+                <div class="mr-main"><div class="mr-title">Java 8 <span class="chip yellow">未安装</span></div><div class="mr-sub">用于 1.16.5 及更早版本、Forge 安装</div></div>
+                <div class="mr-actions"><button class="btn btn-filled" onclick="addDownloadTask('Java 8 运行时')">下载安装</button></div>
+              </div>
+              <div class="manage-row">
+                <div class="mr-icon"><span class="a2-slot" data-a2="java"></span></div>
+                <div class="mr-main"><div class="mr-title">Java 25 <span class="chip">未安装</span></div><div class="mr-sub">用于 2026 年新版本</div></div>
+                <div class="mr-actions"><button class="btn btn-filled" onclick="addDownloadTask('Java 25 运行时')">下载安装</button></div>
+              </div>
+              <div class="set-group" style="margin-top:4px">
+                <div class="g-title">账号安全</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">日志脱敏</div><div class="sr-desc">隐藏 accessToken、refreshToken、UUID</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+              </div>
+            </div>
+
+            <div class="settings-panel" id="set-diagnostics">
+              <div class="set-group">
+                <div class="g-title">日志</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">启动器日志</div><div class="sr-desc mono tiny">logs/air2-desktop.log · 最近更新 2 分钟前</div></div><div class="sr-control"><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="toast('打开日志窗口（示例）')">查看</button><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="toast('导出日志（示例）')">导出</button></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">日志级别</div><div class="sr-desc">调试日志仅用于排查问题</div></div><div class="sr-control"><select class="select"><option>INFO</option><option>DEBUG</option><option>WARN</option></select></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">日志脱敏</div><div class="sr-desc">隐藏 accessToken、refreshToken、UUID</div></div><div class="sr-control"><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div>
+              </div>
+              <div class="set-group">
+                <div class="g-title">崩溃与诊断</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">崩溃报告</div><div class="sr-desc">最近 3 份 · 最近一次 OutOfMemoryError</div></div><div class="sr-control"><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="toast('打开崩溃报告目录（示例）')">查看</button></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">导出诊断信息</div><div class="sr-desc">包含系统信息、Java 列表与脱敏日志</div></div><div class="sr-control"><button class="btn btn-tonal" style="min-height:44px;font-size:12px" onclick="toast('已导出诊断包（示例）')">导出诊断包</button></div></div>
+              </div>
+            </div>
+
+            <div class="settings-panel" id="set-about">
+              <div class="set-group">
+                <div class="g-title">Air2 Desktop</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">版本</div><div class="sr-desc">0.1.0 · 示例原型 · 已是最新</div></div><div class="sr-control"><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="toast('检查更新（示例）')">检查更新</button></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">开源许可</div><div class="sr-desc">GPL-3.0-or-later 及第三方组件许可</div></div><div class="sr-control"><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="openLicense()">查看</button></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">项目主页</div><div class="sr-desc">github.com/Air-Devs/Air2-Desktop</div></div><div class="sr-control"><span class="set-link" onclick="toast('打开项目主页（示例）')">打开</span></div></div>
+              </div>
+              <div class="set-group">
+                <div class="g-title">配置</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">导入 / 导出配置</div><div class="sr-desc">备份设置、实例列表与账号元数据（不含令牌）</div></div><div class="sr-control"><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="toast('导出配置（示例）')">导出</button><button class="btn btn-outline" style="min-height:44px;font-size:12px" onclick="toast('导入配置（示例）')">导入</button></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">恢复默认设置</div><div class="sr-desc">不会删除实例、存档与账号</div></div><div class="sr-control"><button class="btn btn-danger" style="min-height:44px;font-size:12px" onclick="toast('恢复默认设置需要确认（示例）')">恢复默认</button></div></div>
+              </div>
+              <div class="set-group">
+                <div class="g-title">帮助与反馈</div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">帮助文档</div><div class="sr-desc">常见问题、Java 安装与崩溃排查</div></div><div class="sr-control"><span class="set-link" onclick="toast('打开帮助文档（示例）')">打开</span></div></div>
+                <div class="set-row"><div class="sr-main"><div class="sr-title">反馈问题</div><div class="sr-desc">附带脱敏日志提交到 Issue</div></div><div class="sr-control"><span class="set-link" onclick="toast('打开反馈页面（示例）')">反馈</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- 全局任务抽屉 -->
+<div class="task-scrim" id="taskScrim" onclick="closeTasks()"></div>
+<aside class="task-drawer" id="taskDrawer" aria-label="任务队列">
+  <div class="td-head">
+    <h3>任务队列</h3>
+    <button class="icon-btn" title="关闭" aria-label="关闭任务队列" onclick="closeTasks()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="td-body" id="taskList"></div>
+  <div class="td-foot">
+    <button class="btn btn-tonal" style="flex:1" onclick="pauseAllTasks()">全部暂停</button>
+    <button class="btn btn-outline" style="flex:1" onclick="clearDoneTasks()">清除已完成</button>
+  </div>
+</aside>
+
+<!-- 拖拽导入提示 -->
+<div class="drop-overlay" id="dropOverlay">
+  <div class="drop-card">
+    <h3>释放以导入</h3>
+    <p>支持整合包 (.mrpack / .zip)、实例目录或版本 JSON</p>
+  </div>
+</div>
+
+<!-- 对话框 -->
+<div class="overlay" id="overlay">
+  <div class="dialog" id="dialog"></div>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+  const A2_ICONS = {"cleanroom":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAAFbElEQVR4nO2ca2gdRRSAvzxrH9ZQ35KqLVh8FqmP4gNNxSeklbYoFUW0aq4gPvqjiiiiaEFQkfwokoCIlopVEdHaKlqkxaCiralN/aEYn20l1cbaam3S5Prj7CZ7t7P3zu7M7I1kPhiS7J2Zc+bs3LNnZs4GPB6Px+PxmHEssBLYE5SVwbVxTwNwP9APFGNlH/A4MKFaylWbK4EeDjdMvHwL3FAlHavCLOBdKhsmXj4Ezq6CvrnRBDwN/Et644RlAOgAjslZd6fUAQWgj+yGiZe+oM+6HMfhhBagG/2BfxwU3frdgYz/HdOBV4Bh9Ab6C3ArUBO0nw98r9m2iPi0me6HZc4k5NF8AL2B/R3UP0LRVyMSAuzV7Osg0A5MdTAuY2qQR/FP6A1mGHgdOFmj75MQxzyk2fdOoA2otTIyC5wPdKH/dfgCuCSjnE9SyPkyoxxrpL2zOzC/s1ln6ikGMlMT+oa/NJV04Ruy+rqJFnVQshjo1VSqCLwJzHCoz4xAhq4+vcEYnNCeQpFuYF6kbRNwMfL4vg44D5kFtphHunir3aJsAOZoCt7NaIQ7DVgObEEdDw0iQeEdqB/zaQkj9t2aus6xIHOEpRWEDQDPIzOlDlgG/KmpaBH4mdIZZ0JToMtABZlLdTqr1xRart5HiEF6AuXWA1dp9hsyHXgbOA1ZZ4XUAhcCzYxG2VH2Ar8D25AZCXJjlgEvAM8BrQkydceuRRvqu7A6UmcqEuPozhpVuTnS33HAZs12+4CXgTMVuq9OaNOmM3DTaHN/8LMGWIUEcyYciPz+DPp+YgqyltsKPEbpbNuvbKGJrWl2C7CgQp0fgG+QOGo2cLzi8/cjf1+eQY964AnkK1lAZooRNtYrjcCKMp9vQvzITMQfXI1E4a3IU6wXiWWuAP6JtGsw0Oku4D6D9iPYmEHXI05WxUuIskOx68PAe0FxxQpgjWknNgy0KOH6VmSax41jylpGfVUTcCnqJcRk4G5TYTYMlLRifpLRR69NCsiWRsiJiNFUDn0h8JmJMFMfVI84xDhDlDpcl+xCnmAqzsJwjKYGakAdwO1BVtB5sR0JGOPUYXjwaGqgJP8yGbXhXHEkydspRj7Q1EADSBQbZxJwrmHfaXgUCTfi/IbomBkbTvor4DLF9XuAOy30H6cVOcsH+YovInmPZ4OpMBsGWo/aQLcDbwHrLMiI0pGibiel67vU2IikV6F+nNciEfJtqP1RI3AT8BDpV/86vINE8UbYmEE7gBdRB2UTkWj6AeAN4LtA5mzEONFjn04kxrHBj0gEnxtJ2x3hdD8aMZTJVkcRuCAiM2t/2yndB+9IqJfLdkfIH8CNlG5XZOEcw/a/AnORnQEr2Dx97EJCe5P9l20addaWkdEM3Gsg/zBsH89+AFwEfJ2hbSeyI1mJAuXDh6eAazLIV+Li/LoH2VksIOlzlehCtkzSOOg1JB/d1AKvAqem6C8RqxvXEQaRGdGJrLJbgDOAo4LP+5BZtgFJc8nCcuRGqHYTpgGvoY7PUuHKQFG2BMU2g8iDYTNwguLzucCDpkLGTIpIRnYCS4BDCZ9fayrA1EBTTBUowy7FtYPIVkqUjcDDCX3041bHEZICxSLu0nOXKGQ9m1C3BklzidY9BHxaRm+tQFGXNEfPNlmIhA6bkJSbcjO+EXgE+Bw5KRmsoLPW0bMuWZIX8qaqyQtglv7imqqnv4T4BCoNxkJ6rs10Y2dUIz3XZbqxM/JKz80r3dgJLtNzq5Fu7Ayb6bljId3YGc34l1m0aMG/DlUR/0KdJv6VTE1OR05b0xpnXdB23OBfC9egAYlZVCvwfuRYetz+Y4Eo/l9TeDwej8djnf8ACsaJ847DT6sAAAAASUVORK5CYII=","datapack":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAAETklEQVR4nO3bXahVRRTA8Z/XNNHMsEzBsg/TwlLog+o1yOqhhyKMiOjL6MWnPohI6r3egnowSiqCiIooerAIIghC+sSHslAyqNDMa2p607jeHmafOHe797l37zNzjsL8YeDO7DNrzaw9e2bWmrlkMplMJpPJZDKZTCZzkjGjRZ15uA4rsaBBvQl8iU9b6DwluAJv4JjQ2bbpZYwMuO3JuRdH9GeY7vSKdqP3pOQB8QzTnZ4bZCdSsRxj0hhoAs8MritpeFE643TSowPrTQt6zQMjGFW9Uh3EB/htmnpuxeU1zybwOD6bpqymHMV+7MZ4TMFrVL/xMeHTa8JibK+RN6h0EFuwDjMbtr+S22oUfdxS3nn4uUbmoNM2YR83Jb32I2fVlE/3syrzK27E7y3rx2S1sGldPdUPexlodk35sTYtKtgpGGlvHzJicSbeFTyDWoaxo/0BNwkT57BZgYd6/eC0ATWkzHeCP7dRcGFSMhvL1PuNG/B8G8EPq57gNrURNmRGsF79pL20ruKgR9BcLDJ5mf1F/f5kJi7oyo8L89eRhnqPC/7fBlxZ8XyNmsVnEHPQLDwpTNCHsav4u5MW96i7uPTbXYWMHXhC8xf8fU35wroKqUfQDLyJOyLLXY5ncQ3ubFDvcE157UqWegTdLr5xullX6EhG6hF0dym/G/dhX1dZrz3RXmGUdDgbr2FJScd7fbSxJ6kNVHZQt2jmqvyLr0tlHwlG7pB0m5D6E5tfyvezC+9wdAodUUltoHI4ZSKCzLKMpKHblAY63YnL548R5P5Uyi8sdCUhpYE2Yk5X/gu8FEHupkJWhzl4KoLcSmIbaBnux1Y8XZQdx2bcoH4f0oTDhazNhWxCbHtroXtZBB3/E3MVm4ercZXJwagRPIhVQqijXyPNwye4vlS+otB9QNhGxHgZPenHWZ0vxFrKdR+J0K7HKuS+Y3qr2aaKuhNCXytJNQcdEs7Tyk7opRFkryjlx4UReiiC7BNIOUkfxJ5SWYwluSxjT6ErCYOOKNaFcZuQbEmvIrWrUY7b3IKb8WdX2TbBpahilhCr6XBOIaOXjqikNtAOXNKVXyL4Y90sVX/SsQhfTaGjvHGMSupP7P3E8pPrSG2gzfg2ofxv8GpC+ckNdAxr8Za45+LjQqRyrTgRgloGEbTfh7sEp3IVzjU5aN/rfGy/ySHVcfwhxJZH4zazml4GqnszbZfqUXzesM4Y3m6pr4rGp8W9PrG/asprz5BOAc6vKW81Guuuv/xj8tJ9qrBSaHtVn2rDtlNdoNqn+pbHIXwonFMdaNXcwbEAFwmXuM6oeD4q7LeOVzybkhcM/y5P6tTqXL7DxeJe/z3Z0t+4sB8DEY5Yht2RVOmefo3TYb2014EHncaEGFJUVuF14Vxq2B1sm44Krsll0+10mwDWXFwrRAcXavYPLcPggLBSbRfuJSYNj2QymUwmk8lkMplMJpOc/wCvgImWFvcIpQAAAABJRU5ErkJggg==","fabric":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAADhklEQVR4nO2bTWwNQRzAfyUqLUIiKRWHJlXEV4Si4iI+einpRYT4iMSBxKESEgkSETQSd0dORMRBxMHBzYEjaYSkIqQH4TVKSz+oPocxyb61M/Pevjc7u9P9JXPZnf/sf37ZN292ZxZycnJy3DHTdQIB5gNtQD0wBky5Tcc99UA38AD4DhQDZQp4B1wH1rlK0CXbgNeUStGV+0CTk0wdcAlxh5QrR5YCsNVBvolykcrFBMsIsCvxrBOii+rkyDIGdCacu3UagPeY744+4CMwaajrnaSTqDv7AdgHzArUXwRcA35p4ryS9IToTvYjZKjoQojwWlIDMEF0B58Cj4DbwBlgeUR8J55LWkplg/BDYEWoDa8lraLyf6phxCw7iLeSlhHv73wSOBpqy0tJvcSf83gv6Qbx5QQlHQ6164Ukk5xxoAfYC1xBTBSnjSSTnGFgTSimHfiqifFGkmnMeQssUcSuBwY1sVFj0m5gVBMzDuypSc9qQDVyJN5KqoUciXeSailH4o0kG3IkmZdkU44ks5KSkCPJnKQk5UgyI8mFHEnqJbmUI4kjqZwZ95ZqE0uDHIkNSa+AGXETOqtpuAi8ARbHbTwmGzE/u+0MxZgkxbqL2tEvw7iQIzFJ+sL/S9Y6SafiJPFYk4BLORKTpKuh+hsQGyOi6vZUevEm4I+isTTIkegkfQbq/tU7jro/RWBHpRc+oGioADTH7Y0lOlAPBSuBOehfyg0As8ONmkbtVsXxe8CnSntgmRfAM8W5VqAFmKuJP4dYvyvBJGie4viAIc4VBcXxRsQS9w/F+V7gbtQJk6ARxfE2Q5wrViuODwI/gdOUbu0rIOZLF+JesJvo3+sosCluo5Y4RnSuU5SOl2sRy9zHEfsiq2Ih6nX1IcQcKQ0cRD1Av7R98VuKC6dFkk5OEThhO4EW9BMxl5JMcvoQu2mt02VIxIUkk5whorfTWGM/8FuT0Ddgc4pyqfr1ha3EbEtKrRyJS0mplyNxISkzciRJSsqcHEkSkjIrR2JTUublSGxI8kaOpJaSvJMjqYUkb+VIqpHkvRzJIczPSR2hmCNlxKTtHVRVmCRNAHeAy6g/dvFWjsQkqZzirRyJaVzRFW/GHBNx7iTv75wwnejfTAZLP+IroWlHM3AT9YamQeA8YhU0FdSZq1ihEdiO+FRqAWJ9qg94jlg7z8nJycnJycnJccxfZww4HI3kYBEAAAAASUVORK5CYII=","forge":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAAD/0lEQVR4nO2aW4hNURjHfzPMTBgZl0YNUaPRSC4huZZGbmmkIV48IR4oU+LBA8otxZt5kcsD5ZrkkpJJjCeSqTFo8DA0MqUh98E5x8OaqeM4a62991p7nUPrV/vhrHP29/+v76y9rhs8Ho/H4/F4PB6Px+OaAsd6w4F6YIxj3Wy8AxqA1lwb6WUo0A6k8uj6DEyJs9Jh2E7uE5LtOqsyXWhe78BUOtQKg/Jx7xsgwDxgNjAwrawAKMv43QCgOO1zEVCa9nlcAK1coOyHdQk6Amyy5+XfQ5WgqbhJzlHglgOdKmBflvKk6iZVgmqM7ASnCbjgQOeApPxt1ICniX8E+QpURDUYgvXAL4mHPVGDHpcEtHW9A5ZHNReQPogEJCUeksAEVQDVI9ah+O4ScLNHpJevQHfa5wTwMeO+jz3lCeBpxu9tMwQ4AyxU/OYi0BJVYBLyf/8bsAMxlOcj1UAb6hbcgVj6GHFbI/IEWEOw+ZQrFgMfUPt+C0y0IVYJfNKIpYCXwEagxIaoAfXIO+Peqx0Ya1O0NoBoerPdyt+z7LgpBo4F8NcIlMdhYCmigw06Qn0BTgDT4zCTwWDgbgBPhxGjWmxUIEavsMN5K7CFP9dltigHmjX63cDaGLSlrEJ0zmET9R4x1bfVxEcCzzSanYiFtnMKgRXAQ41B2eO3F7MOvRx4rtFpBkYbaFhjCWI9FTZRLUTbzSsF7mtiXyKeR9qIWcApxCQyTGuqCqFRCFzTxGzA7UZgaMqADcBjgiXpVIjYOzWxDlqpgSMKgAXAFeSLxRRijhWkr5iLej623659t4wH7iGv3PwAMa4r7j+J+yMsa5QghvcfyCs4TROjD/K+7Qb5u2jWMgMxUVT1G23oK1guufcnbjbcrFOCmNrr1nBJgj1eRYpY14F+du3HSzXwCP3olUTsKQWlURGrCQt7Oy5YiTjO1SWnCzETD0MNYidSFvM1eXSMnI0tqCvQe11DrKOisF8T+zNieybv2IU+MZ3AakOdIuCyRucnsMhQxyq1qCeCKeA8MMySXhFwTqPXheVdw6gMQrQMVZNfF4NuIbAb9R/TTB5MHg8hN9gBTI5Zvw5x3CTzMCdmfSUliKaczdgrYJQjH7OQJ6nBkYes1EpMJYCZjr1slnh54NjHH2yTmHLxIkImFRIvX0wDm2wsjZCUNxnEjMobxGI4k/4YHmqaJEi2/vluENOEb5Jyo3VaXm9NhkSWoAEmQeM4U1+EOMxzTX9JuVEjiCNBdT3Xf8H/9IjFgkmCEtZcxMsvk5tNEtRsIuyIDsSrfjmhGLiDfpsjV1c3sMy0kqar3b6IFzEnkPuXp9LpBK4CL3JtxOPxeDwej8fj8Xg8Huv8Bt2ps02t1JxVAAAAAElFTkSuQmCC","java":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAADsUlEQVR4nO2bz0tVQRTHP6ZoLys1iQiKXLTIiJAIgsx2SZBURJtaB0FEIAn9DRHkQooKE+wnhFAhBUW7flErcdPCIgjUgudLJTB/oC3mCvqa89673pm599Z84PBw3uGe7xzn99wHHo/H4/F4/lHKY4pbBhwBTgC1wGfD/qmmDOgDFpZYX1Buwj/1tLG8sovWZsjfKKtcBMljr1C+y5C/UVwnqAI4KXz3w4B/6mlH310WgD0G/FPNJmAcfWU/GfBPPd3IrUHXjcL6p5oaYAp9ZV8Z8E89x9FXdhpoNOBvDVezWINQfh/9eBLW3xquEjQvlA8Y8k89W4BJlneXyaDchP8/QTPwEZgLPpsN+3s8nv+PKqALmEBe9bq0iUBPlc1Kh6GL+JOisy5TFYx6KjeO2hYkjQnU0WxkoiZowYQISxg5kq0w8ZCEcin4nAW+AG+BrGsRcY81YWwOeAYcsJIJAUlMEjQUsm4gE6c4l6y0Rb0D1sclziVRut0LLJ9opD1BC8CFQg+3Nc27vPWUNFwOPjcCx4B6wS8HbAN+GdYFJLsFLWUd8LCA75k4xdmmVA3lwGvB90nc4mwSRkOr4PstCeKSoGGN4DsjPTyOlxfiJPTkkfYESRWWWpC0zRg1oEXLNPom62QZD6wV4k9pfCtQG1ad/2MpQNQWNCaUu7qe2SqU5+/aa4AHwH7Bv18KEPW44yuwWVPeBAxFfHYpNAnls6jjjgzqlvYoUCf4ZoFHxpUFXEPfZG/ZCphHjxA/jJ23KfC0EDSL/XEog9omREnOcyxPVPWo5qwLftZmYNR/Pkpy3qC2INbpFwSMYO9Avxb4LsQtZvPADWC1JW1/cbiAmF5LMe8ViCnZLPAU2BcmkIljiTLUywXS67oXgasG4izSAVwRvhsB7i75+zfqCmgItQb6aVBHKA6imq7UpNsNxekoEifRb4DcpHAT72XlY1ItxbvV9QjanVANDFK4EqPAOUpfAmRQs1WxAXkAtVNPPA2ocaDYgJkDbgOngB2o5BJ8NqLWVz2oMaPYs4ZRR6apYSelJcmEDeP4rVdTNFC8u0W1AVLWcvKpRi3IpFlnpTaPGpBdHalYpwX4gJnkvCfhU3kUWlEr2RnCJWUadetwyL3keH7WWIeqbAuwG9iO2vRWoZKRRf0mdRC1oXyJelEr0VSitgtRjxfislygv9J0YhbpTEAlTVhn2IqX2sXGgA1hH55Acsh39FrSfu1jnVITdMeqCndYq4cfpD0ej8fjSR1/AE9MfF7vTG5sAAAAAElFTkSuQmCC","minecraft":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAAC+0lEQVR4nO2bMWsUQRiGH5MjGFsxiEGDIWkENSKIWFuIIFhooeQPCFoHhGAEFSvzCxQRUVBEwU5tLAVtBBsRMQoRi5xKjCBechaTGDn3u9mdndmZPb4Hpri5m3e+72V2ZnZvBxRFURSlrmxwaDMBnAAOAzuAIaDfZ1AeaQHzwHvgMXAX+Byqs3HgIdCucfkFXAE2efaGo8D3BBL0Vd5gRr83c1oJJOW7fAJGypozTm+NnM7yEtjYzQDb5Hod2Gv5TZ3Zhrk6nrs0nkB2fgmYBkZJdwUDaAC7gdvIuSwCW1zELwmCS8DBkoHHYArZpLMugi8EsWkPwcbiEdk5PXURmxfERn1EGokDZOc05yImLe0pzzk2GmTn9Ftq0O1Wo+3Qpg4UyquvZGcDwDWgSb59R3P19wMRdbyRp4PZnAl1ltnEdJyMyyO04BjMQmI6okFl56AyQzZlnb+UnYN6HjXIgsslVlS3Ljp6ibmgBlkIYVDT8jm2TiFCGHTL8jm2jjeKbrRSuI3Io1PpRrGO6CrmEzXIghpkQQ2yoAZZUIMsNALpjgHH+f8B/zPgVaA+K6fMo8l3QtsfwGbvkRaj0keuRdu2gf0uwXikUF46B1lQgyyoQRZCGfRFqM/6qyZpQi3zJ4EzGfpPgA+B+gyCPu5YJzOvUCMoFH3AaWC4o/4bcBPzmm9leNtQeWQSOa6rOTV6eh801uW7XSE6rJtBlaMGWVCDLNTNIGkDCoE2oHVb5m9gzld0vmm7CFwI0aFuFNcp/L9YS6iv26j7F+kV5mWpQTeDpJN5+3KHkx47hXpxbutm0Fuh/nzucNJjUqj/6CJ2DnlbPuUiGJlDwE+y87noIjiEWR0kk+4Ae0h7TurH3J7MIJuzgsnDiRlBtJfKPVdzAAYxxxZjJxGqfMXD6aURzAHY2Mn4Li3gSFlz1tiOOUodOymfI8ebOWsMApcxT+1iJ+haVoD7FLisXG4btgKngGOrHQ2T7kq2jNkEzmGOXT4AXkeNSFEURVEq4w/3Z2CvxVaVhwAAAABJRU5ErkJggg==","mod":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAAELUlEQVR4nO2bW4iWRRjHf627flFotWwrQqZG3kUnAvVC6UITLTyBnayUsAiRugyUQFCI7sMgE6Su9MJjCJ6wgxGRXkhtkRCVYZHaauK6fdu6nxePH8gy885888y872c7P5ibme+d/zP/nXnn9C5kMplMJpPJjE1uq0BzErAEmAncfyNvAOgDDgLHgZEK4qqcKcDHwBDQKEingRep5o9XGcuAfyg2ZnTaC0ysItiyWQVcozVzmulb/ucmzcY9pFxpd+lRl0Qn8AM6c5rpuZJjL4WXsDe4DnwALAbmAeuA7wt+/yMVvbS1otOB+4CaoWwTMMuQ3w8sAE6Myu8CtiLvLBNvAD8b8v9GZr4Bj3hLYRLwHvAHYcPl+YK6xxM2LP9D1lBPR2tlICuAi4S/S/4Cxjk03lLU3wD2AfdEaGvLrEFWuJrgP/LQeYDwZUEznaJkk2Yh3VgT9GWk8T5sUWo1kIVmaZxQBnseeLIFvRqwQ6nZABYGtfYmfGaxOcAXlrIR4CSyjTBxFfgKGVr9LUcH84FngWmW8g7gIaDXUn4ImTGT8i7mv84F4PHU4h6MR5YHphiHgDtSB7DPIv5mauEWqAHnMMf5iKbiDo/fTLDkf6cRjkwdWW2buEtTsY9BNhoa4QTYDtk0bdQ9PBbIBjnIBjkYCwbNQHFqoTFoLfCY4vnY2CaND5EZrugUQcUx7Ev5EeAT4O5U4i2wDffWYw/2ZUswRQY102lgamzhFlmA3/4s+kWA76bxJ6rvSb6xRt3pzwWGPYW3xxQOoIYclficJ70QU/gp4AjwC8XnQiMo9z6RmIbsFfso7vFJZvEe4P0C4S0pRAPpQnq1Lda5KcVtp36/phQNoAt7T9qUUrgX+7tJtYNOwDrMce5yPagZg+eAM5ayHkW9Keiz5He7HtQY1IF9Wq8r6k2BrUcPuR7UGLQQ89XKIPCnot4UPGPJ/y2V4IPI8DKN66OpRAMp+sLk1VgiHcjtxsvIFH/FIthALhjbgU7gFeAS5jjrwL0xhO4EPreImKb422OIKpiBrH0uUByrzy2vFxsdQjevohfFEg1kPsW9u5n6gcmxRA97CDaAt2MJBtKLNNwV5zD2l3YQxxyCg8DrMQUD2YDbnH9JcHBmM2gY2ImM+XbgU4rNOQU8kULYZlDlHyuNwhbnl8g3jq7vkox0KgJqm0/eHLwDfBb68Fi41VCRDXKQDXKQDXLgY9CwJT/6/ZIS29GL80ijCB+Dzlry19A+/7I0E3jYUva7pmKfBr6GXN+a2I/caFY55T8KrMd8NnWGEi40uxEDfPZj7ZY2axvvs7ocRI485mjFSqYfWInEn5wa8A3V9wjfdA1YmsSJAnq4NUyqA6vTWOCmhly2+RxKVZG+JvKOPXSa7gaWIwfiUxT1xGAA+ST5AGJQJpPJZDKZTCYC1wFX6g+2lWXhwwAAAABJRU5ErkJggg==","modpack":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAAFd0lEQVR4nO2bXYhVVRTHf3fGLMaytPyqiD6kscYCZyL6EKkQomAqGkIiMl+yh0gfrBESKnxQH4xSeymKQOtFyR6kD9IMpqKmKMoohqbM1EYaaZppxq+ae28Pax+4Xe85e+19zj3njp0frIeZsz/W/p+791ln7X0gJycnJydnolLI2gHDecAiYK75ux/4GBjNzKMGYSbwAjAClKtsxFybmZl3GXIWsBIY5nRhqm0UeA44OwtHs+Bu4HvswlTbj8ADGfibGjcCR3AXptreBeal7HtduQDYABSJL05g/wAvAxelOI7EaQYeAwbRDboIvGlsXFln0PTRnNKYEuM24Bvcfxm7gTbgGuB9h3o/AHemMbC4XApsBUrEmz5bgOlAJ/CzQ91dwJV1H6UHLUjMcoLk1pk/gMdN2yupHSvVslPAJiT4zJwC8Axy1zXOl5Cp06MsXwa+AxYDFyMLs3ax/w1YDjTVbfQWOoDPIxysti+BWyvq34O8Umjrvw1cBdwAfOLY7y2Jjz6CObjdyaOE38nJQDf66XMSCRmmIkHjr8p6JWA7cFlCGoSyxGEwgRWB1xFhw5gNvIZe9AFgGSLUOvRr34gZQ13YonQizP4CVhP9TuU6fb4AbgauAN5yqPdSLCVq8KRD5zb7Cbg3oq8C8CBwSNleCXgDCTFuB75V1nsqhh6nYXvr/hO5K/uUzpWBvcD1EX22IL+4UWV7x5C3/inAUmTtiyo/7C/Hf2lVOHcceBY41zj3u3JQRSSwnBHRv2vweRjYaXyylW31VqWCLqVjZeSpsgS4ENiMPj4KgsJJEX4sAr528EVjXd6qVLDCo+MeoB24FvjAoV4QFIbRBDyK/hdqsxXeqlSwyrPzEjI1ZuMfFIZxPvA88Lenb4Gtsg0+ThhetFwvAA8jT612Y6uRx72N+5Cs4wZqv1MdBw4igaOGkrKcF2G/oFeR6FR7t/qR6Nc3KAxu5mLcUrZ7kUDV6xcUR6CN5voduD3e9wDzcQ8K9wGfOpQ/ATxhfNyYpUAgT5/l6LOHQcp0Bm5BocaGkAzD5Ar/vAVKKhUwDryCJNM3m7+jCATtQ/a92oC1yF33pQRsMz6sRRbw2CSdKxlCklvXIXkfG9OBF4Fe4DMk1brdo9+PgAVIkDroUT+UeiWT+oC7kEBsv6L8POA95NHtkoDfb/oI1sHEqXe2bScyfZ4GxhTlu9BFt+OmzTbTR91IIx15EliPvPdsRRbHOPQjU3E9+jjImzTztQPAI0j+ptejfi9wE3A1EnymQhYJ7V5EpKWIaDYGTFlfYWORVca/jDySW5GUaRjrTJltxJ+aXmS2JWIYA9ZEXF+DbnGvG1kL1PDkAlnIBbKQC2QhF8hCLpAFjUBh8UejnLHWEOarNbbSCHQ05P8LiN6maRQmIb7WImxsTiwkPHv3lbkel7D247IQ8TGs/SR8pxn7MZNdwOUx+khaoEuw78YeIsHDn90RHQUW7I23eLSflEAtxodjCn+7PdoPpQk5wK1Jmh9G3r5dFvEkBOoEflH6uIc6HB2eCuxQOlBGvtbpULYdR6AO05fWrx1mLHVjGfpPCorIBuMsS5s+As0ybWs3II8Y31NhCjLXtUffxoj+YsdFIJcvhcrI9s8mZD8/debit/1cjVYg123n3cgJk8xx3X7+ENk7C7AJ1Aq849B+H/LZVUMRZ/s5rMw05ITHKWWbQ8gJkspt54ZjGjLntafLhiKuJXmUr+GYj8Qb2mnha8FpkQlLJ7KPlbQwB5GA9IwgeDS7ntKvZUHIcE6aA0iLOchpL5/PMzWfNJwxtOP2ehB8cvC/ogA8BBwgXJgDpsxEyl4mTjNwP/KLGjbWgxyDmXAf6+bk5OTk5DQO/wJiuN7Q8AcakQAAAABJRU5ErkJggg==","neoforge":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAAGK0lEQVR4nO2ca4hWRRjHf+u6uZXbZpEVbWlFm5Yi225adpGsJMgMF7YspKxIEaKrtoKURF+6fNokiFCjMm3RLSosqA8aBKVZgQiaXXQztrTU7bJ5yfX0YebF9d155sy8M+d1jfODQfbMM//nmXnnzMw5M0fIycnJycnJ6c/VQDvQBWwDlgIXRNAdASzRml3AKmB8BN2yMgc4BCRFaQ8wKUB3ErDXoHsImB2gW1aagV76V6JvI40oQXekLivp9gLTw0LPnquAf5ArUUgrS9Bud9DtASYE1SBDaoAdpFciAf4FTvPQrtVlXLS3A0NDK5MFL+NWgUKa6qE9zVN7cXBtIjMR+7hjSs976L/oqd2LmkWDGRRDBFgkaCXAaqFMjYe+dMt0aB/FDAKe9tAXidFAjcAUIW8J8FEE35XC9TXAMiHvFqDBw4eRGA30uHB9NzAfqBPyezx8SLZ1wDzgNyH/CQ8fRgYHlq9GDaAm2oA/gFFC/kVAq6OfC4Xro4Fu4CXgWUP+NB3jAUc/0bkN8yD5F2pqBtgl2MRIu7SPYcDfgo3PbBmVSuBLIah2bXOpkB8zXaJ9rRLy1yOPYamEjEGPAU1C3rv635kB+q4UfLwj5I8HHilDHMcwFHXvm36xLtR9XwXsFGxipk7tq1r7NtnsBU7NpCUEHrIEfK+2mWOxiZ0e1D5nWWzmllLRihLLbAXqDXmfoNZENcAW4DyDzU5gRQl+Ae4Gzjdc/xm4DDVQfwzcZLDZqm2SEn07Mw75V7pG27RZbKRlgQu2Z7I2bXOdxWZsgG9n5gvON+r8OuCwYLOB0nptgQrkmfMwRxelXws23gvHUmaxm4XrhWeu0Zin1QS1MAzp4gnwpKBRqX33jaUYKfaoSG/1GnW+1IOWRoxhqUG/bw+6UohReiSJxjDB8QGO7TULi/I36bIx49hU5GNhn/xK4KAQ6+kR4+hHo+B0i8F2AupBciZqjRKbaq09D/Nr1q1CrI0G22g0C07XZOm0RD7EHGuzj4jvIH22cL3LU6ccSDEN9xGJ1UC7PXXKgRSTVAcjLu+DhgD3AFcA13sGczyRYmoBzkGtld5ADeYlMxhYR/qz0JwQJxkxl/S41xH40rDFwUlC6c9WWbISt9hbbCJpY9DFjsGcYck7E3Vr1lpsfHHRtMXUF9c6GpmM26+wQCjfBOzTNr+g3jCG4qq5wDH2yaEBLU5x0IO8EHy7yPbN0GA8NKtJPycQbQe2AfPzTwK8bym3tsh2bYRYfDQ/MMSboPbrnPbMXNdB36AOBZjY5qhxPPhWuL4DVadUfBaK0m20x0Oj3OwTrp/kKuDTQNLuptfSvcxIsTnv6vo00E/CddsscKTo78TDXwzNG4Trna7OXBqoArgVuFHIH8vRzbtiNhT9vckxLhuumvXAGCFvCqpOIa9/QQusJn0tIW3aDUVNy3+iZhTXxZsNV833HOJeTWAjTXVwkqBed44LcRSZBtwPdFn37tNuMamLFlOJeh472dE+S4YAr+M+vrrW0YhrD4q+Mg0gbeXv1YPSkMYgqfsewf2s8gaPSqx31JyuYzBpmGIOHoPg6CzWCsxAbf3eZanMXtSh7zR89u5dTtGPxHwKv5Du1LHP0HWJMovZWG4J5nPUiQsbVcCPFo1C6iR95VsFfGHRWO5Vs0jUAj9YglpG+i/k0ovSek8F8Jql/PfEfRflRRNq01AKblFK+bRe5NJ7nrGUP4T6POK48ihygEeA+1LK324pn3YS5H5L2QR42Ls2GVCBWknbfkXre19LWRt3YP7kqpA6yHgQ9uEU1MAsBXsY+1ji20CzsH/cspEB+EHLWcB32Lv8c0JZnwZqRV7rJKgxzWtzsJyMwv7RWwK8Qv+Xby4NVA28mqL9O3E2BjJlIvIJ2EL6Cri8T5m0BhqDfGqskLq17xOCBtJP2B8EXkA1lGQzBvUplHTWp5B+JcKHK+WmHvcvEEPSduQXdgOeOmAz2TXOZsxHjU8oaui/2RcjvcUAnMpDmI36PCq0YbqBB8oce9moQ61wfb9vTXSZDv4Ht5QLI1HflH4K7EdulP3a5ilK+88IghkozyrDgXOBa/Xfn6FObgzEk2s5OTk5OQOF/wACvTBNVfbWygAAAABJRU5ErkJggg==","optifine":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAADoklEQVR4nO2aW4hPQRzHP/91ic2t2BblfikSNrk8KF5seUEkLx5ctxRbnrxsSlJeXPKEVyVZFKXc0m6JSLHrFoX8XbO7tNGyay0P419rnd+c28zfYX+fmpc5M/P7zvecMzNnzoCiKIqiKIqiKIqiKIoSwAhgPXAcuAY8A74An4FXwEVgFzAXyKWMVQbUAm3Aj5TpA7Af6J9Sk0glUAd0xhB1H9gAlCSMWR8jVtR0IKEWkQrgckpRN4BZMeNOSBlTSi0xdVjZBLQ7EvYNqIkRe46juF4M6gMc9CTw8K/2w/BlkJNXzJc5hVRL+Ljk2iBng/TmCMHymDuxBBgPDABKMePMdqAxQhu7Q3RIBt1O28E0VAAdAaIKqRmoJvwu5DCzV7OlrS5guaWNTBpkm63uYWaWOJRjOmQzfJhQN3MGVQqCCuYMSdjuYMz6SWp7r1AvcwbVCYJaiP/k9GQ48Fxo/wswJqBOpgwqQ14hVzuKMR/4LsQIWh9lyqB1gpg8br9djglxGgLKFt0g27qjUsg/jZnVXCFN7TOBqQ7jJMJm0Fgh/7xjDU+AO8K1mY5jxcZm0Ggh/6kHHfVCvnSTiobNoFFC/lsPOl4I+X/doL6WawOE/K8edLQJ+QMj1h8HHIlY9htwBTiLGeATIy3ifFAlxOrZaZcfq4eiCEu6q/c/sBWYFFaoNxuUAyaGFerNBrUTvBj9jd5qUCewDXgfVtA2i/1L5IE9Ect2YNZdz6MU/l8MagKO+mjY9opJa5NSDzqKueaKhc2gl0J+0D5NWqTPmjceYsXCZlBeyF/sQcdkIT/TBjUK+Wsca+iP+RMShPSNlgkWIC/TFzqMs1KI0cqfG3OZ2lHMYe5gkKCbuJkB+wAPhBgnAspnakcx6GOxwDzkPw9x2AFMF66dcdC+d0qB1wTftS7MV3hSliFv2D8i+AnN1CtWYKMgqmBSDfEPRVVhPyGyQqiXSYNKgHMBorqnOmBahLamAKdC2rpqqZ9JgwCGAo+xd6wDOAmsxuzw9cP8HJyBOVN0Dvs//h+YSaHcoiOzBoEZTN/hbkevZ/oMzA7RkKlZrCcPMesfH381moClwF0PbRedcuA67p6cBsx5oihk+hXrTgmwBfhIcmM+ATuJtzsgHeK8lLZDvhiJ+TvQSnRjmn7VsQ3GNoKOAa9N3IMiMQhYhVl538JsZXZgDkPdAy4A+4BFRDusaaP7QfKXmK1TRVEURVEURVEURVEUJRo/AYDzrsddqgk1AAAAAElFTkSuQmCC","quilt":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAAFjUlEQVR4nO2cbWjVVRzHP9OJ1HoRCjq329JsqzTBzB6IHpQi6IUMSuiBguVqYlT0YtBYFDemBQm9KKXoTRQYQUnQEz2ISaRWtLJnZkWP0+HKmTVdc9vtxe/+8+76P+f3P/9znHf2/8B587/nfM+5352n/++cO8jIyMjIyMg4SalyzF8LLAXOBaZa8h0GPga6gSOGPA3AhUCj0o6/gJ3AF8CoIc/8otY8iw7AALAD+AYYU/I6UQNsKIoWHNJBYFWZ1gxgk6NOAegHmsu06oA3U2j9Alzl4cc4aoCvUzSiNG0oas0GfvPQGQMeKGo1Afs9tEaAO0MYtNHTnCg1A68E0BkBLgO2B9A6hAzx1NTiPqxM6cdAOgXg84Bam3wMWhGwISHTkYBaP9sMqFYMOt/wfDvwgaXcSmRlScJbSI8w0YLMXaWY2r0Z+N6idTcyp5bSAMwE/rCUM5In3vW8Uu5VQ7m41KZofeKgtULR6jWUqzMVmKII/u/JDFLIDFLIDFLIDFLIDFLQ9kEHDc9vAhZYyi11aMMa4BrL52c5aHUCt1k+nxHzrAD87VDHOK4g3I411CtLARgKqNVjM0AbYt3AASVPUnqAfwJpdRMunrPDV6AF/7/SKBJ/6QygNQQsBJ4MoDUA1PsaBPCERyPGgIeKOtXAix5aw8DqolYN8LaH1iHghhDmRKxEXgSTziVjSGhzeYzWamTIJf0yI8CHSFi1lClAB/CTg9YwsAU4J8mXThqTngU8BVyfMH/EKLAW6CI+njwbuAg4xaLRB3yGvtLkkNVzmiXPr8AuZJgGYyZ+YdIC8HLIBlUaL+A/GRaQyf6ko4Ew5hSQeWLSoe2kXXbEGmciS2pvQM25yNwzCHyHx47YhGbQeYbnrwOvWcrdQ3y4dhH+Bk0H7kLCp6WvIcPAO8DDSBRyQsgTP1zySjlTyFULiWrMAT4yaJduCdo96/mPyfQ2nwPeBy5W8k0F1heTN5PFoBzwHnC2Q5l2Apg0GQxKY06Et0mVblA9ujmfAr9bPm8H1qVtQCUbVA9sw27OI8j72WJkmTfRSUqTKtWgHLo56zl606MXuBL41pK/k0ATdyn3Er+U7kX2GqZ0wFDu8gR15pDeYFvKHzOUrUUiCLayQU26RKnMJY1w7Ll4OT7mREyoSdOBPUplSdNOpa4Q5kRMqEnNSkVJ0jBwgaWOOejmrHVsdz2wW9HsctQ00kH6OzlDHA2TxjENCZyHNCciiUk3p9Q+hmXIaULSI5fDyB0i0x2jiFWKTlpzIjST+rBHNBMxD1l20/Sg54FTLdrvWsr6mhOhmXSLr7jPbdICYm7cnqvKop1692v5HiaTNvoIp7mHHJfui9E+w5C3z6fBFm401LfZVEDbSc8HrgvUuPtjno0Y8tZguRbnwSLD81T3E8HseNo0t0y/qti4uLy7CXTqWaQVOXqKq+sOUyEt5NpkeP5SMZnoAJbEPF/A+OB9ATkdjVtqG4GtyMHjHqWdGm3A05jPAbVNrJE88Y7nlXIuIdfF2PdYPfgNtzbsp8Fv2ApXwtv8LuLnp4gmJCaUxiSt5/Sh/F6jEgwCeBz7nqcJ2Sq4zEmtyHG5yZx+4FqU4VspBgE8iN2kRqQnJTGpFXgG8/frB64GvtSEKskgCGNSMHOwiJxIfEwKag4WoRNNGpOCm5OENcQvjX8CP1jSoKHcpY71P2rQKd0CLEf2XbalfB96VCEVS5QGuqRh0oUVujzr3Yf5FcObaqRHhDBoi0c7tJ404T2nlGX433EexPO3obj3pOPac8ppwTyvaGmAcLdJ1yWscy8T0HPKWQg8R7IhN4a8jT+LnFaE5HbsAbxtIet0/c8LEbOA0yyf7yfcDf04TgduRZbtOiRO/hUS+Np6HOvNyMjIyMiYRPwLoWq/LIQZcBYAAAAASUVORK5CYII=","resourcepack":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAAGUklEQVR4nO2bW2xWRRCAv/KXlqoobUWICoq0Kigg3l5MgWrAqBiEFzVijMEoalCTahSjBjBKNFETLy8EE4O2D4AYL4gYAQXxErAYiYlojVxEapWKXAQt7e/D/E3b0509tz2nJTlfMml79uzM7Pb8uzNz9oeMjIyMjIwTlaI+sDkSmARcBFQVpAIYXJBi4DDQBhwCWgqyB/gZaAK2ATtT9jsxckAtsATYBeQdyR/AB8BDyGSfcJwOLAB+w92k2OQn4GngwhTGFotK4GXgCOlMjFc6gI+BG+ibJUQlB9wL7KdvJsYkXwFXJznooAwD1tL3E6LJcmBolIG5eASnAvUhHGgHvgU2Ad8hO9Mu4CCyax2nazerLOgdDoxGdryJwASgNKSfLcAtwIaQ/WIxG/iPYOvCemAOUO7A7kDgKmQT2BLAfqe0Afc7sB+IecjAbQ61A8uA8Qn7UgUsApp9/OmURxL2h9n4T85m4NKkHfFQCswF9vr4lgfuTMqJadg/Vm3AfGBATDsjCxKFk4AXkPVM8/MocFlMH3txFhLBakZbgZqYNmqBHd10/gBMiaHrd8XXPJKy5OK520UO2QE0Y3uBi2PaOA/5z3p1/wOMiqhzNPYU5554Lndxn8VIK/EnB+AJi43HY+i9ADig6N2Bg3CnEj1CbkOycxe8otjIF9riMNuiW422gy6kTyElCa1tY2A37TRZ2n6Mqbse+EZpmxZH8VD0xHMz8Xer7pQDvxrs7AGGONB/t0F3Hvg8jtIFitLj2OOcWuCZgkwJYW8k8BYS9DUDbwIjQvqsUY15LLujKsyh13OWKX2KgDcM978e1YkAjAXeQzaLvUhx7gzDfYMMfnXGRJG4RlGYBy5R+ky39Lk+qiMWRmHeob6nd0J7quLXAU253/pxs3J9A5KRm6i16EuiNjMXOM1wfSxwo+facEVHi6bcb4KuVa43+PRLk9GWtmrP31cq9zVrCmwTdA7mXKgdWGXpt97Sts7SFhV1cMA+z9/Tlfsaoxi+DfPndatPvyJgqaHfkihOBOAKzElpCz1rT1VIUGsa03VRDC9WlL0UsP9k5C3DItxF2hozkK2608ct9NxEcsAnmMdzBMn+Q7NCUZhYHSUmRciO5l2Ii5GnV9tZX4xqsFFRmPTT4JJxwKfok3MYeeGgUmxp04rwO0M66ZJSxK8SpX0gEiBOQBbkqdg3omeRelEkWjHPuouie1AGArcDK7EX6qLIu8TMI/9VFGv/PddMB35RfIgr2zAHl6GIMkGTkQXxS+Bv5OO4GimJaFGsiYX4vxSIKm8DJ4fwRUUrkJnqQhXAOz6OHQHuCmD3YR89UaUVqMPh+/qdiqHzPfcNRoLHoI7WWWyOJdiLyDDSgpRcItWTbLvYbiTd8FJNz+rec4R7ffI88BnmiHwxsjBrHAP+RCbRRBsyIc1INr+mYKcjhH+BMaULeeDRbveMQA/fbfK+wV4F+tPThGTmtslLnTrMzn7Y7Z4HlHv85BhSm+nOTOXe/cCZrgcXFFscsEm5XgOUFX7XXvXUI9voeOQj4aWU3mvZ2YqulUhVs0+wTVAjchzFyyl0FaK0Nx2rkOMs29HfJHj7agnjXxYfE8c2QceRQ1Em5hR+tirts5CP0Dj0Bdzb11u76UQrcvULbkJfRyYiR2BcrUETlXs7gDEJjS82Jci2aXJ8NbKL2U5QhNnFipCnyHT/0iQG54on0Qc6A3jN0m6SduByxdZCpc9RfMoSfUk5suCaHG9GilRfKO0msUXSwzCf7sgjlcl+y3z0Aa9HElFXuZgWoO7D7Wtup5TQ81CTVxoQ5ycTP5sfg57Jp32kLxSTsC/IDbirFa1TbNzhSH9gwjyyG5FFVONW4CPC1X00tijXXehOlAFIqdK21jQj8VMcXlV0z4upNxXKkDzNb7daQ7Q1I4d8c8ekc1ZM31NjCHLoKMi2vhY5BFFm1NQbLRbqQE7ZnjCUIWdygsY/h5Cn6jEk2R2DxFglSI24BqkXa/2/TmdYbikCHsR9mdQkM1MaUyLUYI+T4koSp0JSpwSJuLW0JKo0EfG7Xv2VciTBdfEmdCtwbqrep0gJku0vR9KOMBNzEDk6Myh1rz2k9aXXHBIT1SC7VzVSg65AdrA2JMDcjoQFK5BifUZGRkZGRkZGRkb/5H/nalqjy+pI1gAAAABJRU5ErkJggg==","shader":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAADCElEQVR4nO2av2sUQRTHPxflFKwNFqkEsQgoaKelpYLnfyAI1haJyd8gaGus/AdErC20UFKlELHRaBOCtmKInpjcWewenpedefNrd4bkfeBxYXd28maYe9997x0oiqIoiqIoiuJPL7cDUywAg/rvF8B2Rl+K4wqwA4xr26mvKUAf2OTf5kxss7535Fni4OZMbCmjX0UwD3zHvEE/gDPZvCuAJ5g3Z2Jr2bzLzEVgD3mD9oHLmXzMykvkzZnYq0w+ZuMW7pszsUHjTIcQk6yPqQK2KWgfGdm/j13Wly33lzP42yk2Wf8MnKA6JR8NYw697Ntk/ebUuIFlXIzs94DrwEr9WVIuapX1JpUyqVyo7J8D3szM9YyCNsm04D3gQsP4ReCP4Rkf2Z8D7gG7hrlu+C8lPTZZf2x5bs3ynIvsN52aWVv1Xk1i+sAnwoLuacxB/QtVUG9COjVFnSBJ1iV8Zd/l1BQTg1xkXcJV9nvAXf4vvJnsJ5WSHYtcXzSusi4hyf5Z4LVlzLStA+fjlpUGX1mXMKngCLdYE3RqpO/fpJB+ymfSmjtU8WCWfeAS8N5zvkXgHXA8wJcR8JQqn5tml4gGwWwhPZXZZF3CJvuhFtwg2GjBmdhcyib7MbYR4sywBUdSFOFtsh9qwxBHUp+gIW6yLtEHfiX2LegEpY5BKyFOGFhN6Jc1Brmq2IKD0/PAbcOc68BVhzl8eOs553MOqtg2Hba5fbP1WGzZfpNlfXsOzdZjCZH9zt+kY7L1WEJlv9PTFJutxxIj+61n8ymy9Vhs2f7IcH3aWq0HpcrWY7Fl+98s98a0WFFMna3HYivyPyRDTbprWZeQivyddjVyybqEVOTvpC+WU9YlQov8Sckt6xJZe/slyLpE1t5+KbIu0VZv30ppsi6RpLfvUwB/hDl32SJtvScFXw3X54AHwLWU/yzkJ3OlW9Kf9LVRwM9tTmVW1xelVPXkkvgNnJQGzTlO9iHOlyJJuqa2moi5zLlZ6JOL+BTwS6bTQr2iKIqiKIqiKIqiJOcvjSy3xHM4I+4AAAAASUVORK5CYII=","world":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAABmJLR0QA/wD/AP+gvaeTAAAGRElEQVR4nO2cyY/URRTHP0MTIAwzGGUNKuCGxoMOowIuLCGKS5QYAgJ3Ew8SFv0DPGkUTUAUJB5MNBgPIsJwEEUcBI0YB6OJkcUlKjgaVhfIMCztobqdmaa+r/q39K+B/L5JXarfVm9qefXq/QZy5MiRI0eOixUNddDZCNwNTAQmAJOAMcBgoFCiOQucBA4AXwJ7gd3ATuBExvZmglHAMtwAu4FizNYN7ACWAiMzHUGNMB3YDJwmvlNUOw20AdOyGkyamAl8RvpOUW0HMCOTkSXEaOBNsnNMZWsDrqr5KGNiPvAX9XNOuR0H5tZ4rJEwCFhLskEdBhYBw3Gb72LgaEKZq4GBNRx3VRgKtJNsIHvxL4uxwP6EsrcBzWkOOApGAl8HDCwCvwOnxG+HgKsNHeOBI4K3C+isQv9uYEQqI46AZqAjYFg3sBJYZdA8XIWuRw3+lcAzOGdZtnwLXJZkwFEwCPgkYNAe4JYSrdpL1kfQuUnIOILbZ1qAfQGbtpHRnvRawJD1QFOJdqGgOQPcFEHnzbjrh0/WYyWaZuD9gG2rI441MuYFDHgD6N+LfqugizJ7ylCD39KLpgCsCdi4MIbuqjAGO85ZU0E/Dv1XfzCG/keErLO4E683rLDjOC6gTR3vGErfpecmXsZSQXvAQ1sN+gMHhcxFFbQF7OW2LoZ+EzMNZXuAIR6ejYL+2QR2PC9kvuehbUZv3OdwF+nUoC6ep3CnVSUK6NPrzgR2TBUyjwD9PPQt6PTKpwns6IMZQoE1G1oF/QlgQAJbBpRk+GTfKniWG/bfk8CW/7FZCP8Nlx304WnBs0XQR8FHQvZSQT8EF837eDaFlPmmZW+MBGaJ35aj058tor89ZFAVUDLUDPoXeFH89gAJM5PL8Hv+EC6HrLBL8N2bxJgS7hOyPzd4GnEZAx/f4iTG7BRCXw7wqQ16bBJjShgvZB8K8L0i+LbHNaQRfQLcZvANEzxdxIt/KtEPfTm93OCbZNhlrQaJWUJgJ/Zz0RTB910cIwS+FzruMHgagD8Fn1z61ibdKvq3lYQqqPzOfoMnKvaJfmsJF3FZCB8mKibLQRNE/y6DB3QGL7RHRMFh0d8k+sv4QvTfqBgsB90g+vcGjPBdO8Adt2nhn4i6y1C2q8lg4md0BHqptZ+UE6wZVLdkdx0gl6bloNB0vZQQy0E5sB2U5qZ6oUNt+qaD/q6BIRcqYjnoD9F/Py4qVW2Z4FsR4IvS1F1wSYBP5cI7Rb/poLgxg1qaaW76alOVM6EEZbuM7SwHqXB+csAItTSHB/iiYJjoDzloiuiP5aAO0T8D+7L6q+i/3uCJChXl/2LwNKCLrNRYTTSiiw5uN/hqne4oGHZZ6Y7Jhl2x0h3gStt8QlcF+FRFhnXbrhbXCNmhy/Crgq/dYgoFir73JoAF6IQ96NRGGsvsuog6wR0Q88VvGyxlIQetwxUaVOIK4HGD7wfRby3NaqGSYpaDnsC//M7gXowToQ3/1DyIPrqfEjwfJjUGXRChnn2a0IVWG1Owh+lCeBH3FOxDPR4OfS+8AC8Z9qfycAj6daMb/xuY9fR8VwI7pgmZ6um5FV3E3p7AjvNgPT/vw587UtUVzyWw4wUh03eYDMXthT76c7h3/lTxtlBWxDmjMsZZImg76VtkVS36o5+Qn6ygLaDL9orAWzH0BzEaV3yklK6toB+HLqB6KIb+2ULWWfq+pDQArxt2HsN9XFMTzDUUFzm/BE8VGqj4yoKqN/qgF02BcA3lnBi6I2F1wIAN9Ny2FwiaNIs455VohmIvqyLhG0AqGEjP46G1cbdglwGbEWwFVCxWLgNuRW/I5baVZCFGJDQRLiQ/TbiQfHYVuuYY/CtwheTq8lpu35BhIXkZI3Bl/pZhRVxmUg3gMG4zV7gWPQO70G/tvVsHdfgUoYxm4OOAgaG2H/97/jjgx4SytxJ+jq45BqJTCdW2o7i71Ch6vm89llDmKjLcc6rBXOw4Kat2jAyO8rgYhfsk8xz1cU4bcGXNR5kCpuPqkLNyTDs1uFtlgam44K1Wn4VvJMWURT0xAnd53U44ZrFaF262LCajo7se/5piMC4n1Ip7vpmE2zca6fuvKU7gPnzZhYvMv8KV+p7M2N4cOXLkyJHjIsV/zvEdxAap7jQAAAAASUVORK5CYII="};
+  const pageTitles = {
+    home: ['Air2', '桌面启动器'],
+    versions: ['版本与实例', '管理你的游戏实例'],
+    download: ['下载中心', '游戏、Mod、整合包与资源'],
+    multiplayer: ['多人游戏', '服务器列表与延迟'],
+    account: ['账号管理', '微软 / 第三方 / 离线'],
+    settings: ['设置', '启动器偏好'],
+  };
+
+  function a2Icon(name, cls) {
+    return `<img class="${cls || 'a2-icon'}" src="${A2_ICONS[name] || ''}" alt="">`;
+  }
+  function hydrateA2Icons(root) {
+    (root || document).querySelectorAll('[data-a2]').forEach(el => {
+      if (!el.dataset.done) { el.innerHTML = a2Icon(el.dataset.a2, el.dataset.a2cls || 'a2-icon'); el.dataset.done = '1'; }
+    });
+  }
+
+  function go(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+    const [t, s] = pageTitles[page] || ['Air2', ''];
+    document.getElementById('topTitle').textContent = t;
+    document.getElementById('topSub').textContent = s;
+  }
+
+  function setPalette(name, label) {
+    document.documentElement.dataset.palette = name;
+    document.querySelectorAll('#paletteSwatches .swatch').forEach(b => b.classList.toggle('active', b.dataset.palette === name));
+    const desc = document.getElementById('paletteDesc');
+    if (desc) desc.textContent = label + ' · 共 11 套 MD3 配色';
+    toast('已切换配色：' + label);
+  }
+
+  function toggleTheme() {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    if (next === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
+    document.getElementById('themeToggle').title = next === 'light' ? '切换到暗色主题' : '切换到亮色主题';
+    toast(next === 'light' ? '已切换到亮色主题（示例）' : '已切换到暗色主题（示例）');
+  }
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    document.getElementById('toastWrap').appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; setTimeout(() => el.remove(), 220); }, 2200);
+  }
+
+  let launchTimer = null;
+  function launch(name) {
+    const btn = (typeof event !== 'undefined' && event && event.currentTarget) || document.getElementById('homeLaunchBtn');
+    const title = document.getElementById('runtimeTitle');
+    const sub = document.getElementById('runtimeSub');
+    if (btn) { btn.disabled = true; btn.style.opacity = '.75'; }
+    const states = [
+      ['准备中…', '检查版本文件与运行时…', '正在准备「' + name + '」'],
+      ['校验中…', '校验 libraries / assets（SHA1）…', '正在校验游戏文件'],
+      ['下载缺失文件…', '下载 2 个缺失资源（示例）', '正在下载缺失文件'],
+      ['启动中…', '正在启动 Java 进程…', '正在启动「' + name + '」'],
+      ['游戏运行中', '「' + name + '」正在运行 · PID 4821', '游戏已启动：' + name],
+    ];
+    let i = 0;
+    if (title) title.textContent = states[0][0];
+    if (sub) sub.textContent = states[0][1];
+    toast(states[0][2]);
+    launchTimer = setInterval(() => {
+      i++;
+      if (i >= states.length) {
+        clearInterval(launchTimer); launchTimer = null;
+        if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+        if (title) title.textContent = '游戏运行中';
+        if (sub) sub.textContent = '「' + name + '」正在运行 · 点击任务队列查看日志';
+        toast('启动完成（示例）：' + name);
+        return;
+      }
+      if (title) title.textContent = states[i][0];
+      if (sub) sub.textContent = states[i][1];
+      toast(states[i][2]);
+      if (i === 3) {
+        setTimeout(() => {
+          if (title) title.textContent = '启动失败：OutOfMemoryError';
+          if (sub) sub.textContent = '示例崩溃 · 已生成崩溃报告，可在日志与崩溃中查看';
+          toast('示例：模拟启动崩溃，可在日志与崩溃中查看报告');
+          if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+        }, 1800);
+      }
+    }, 900);
+  }
+
+  // 首页选择版本
+  function selectVersion(name) {
+    document.getElementById('homeVersionName').textContent = name;
+    go('versions');
+    const rows = [...document.querySelectorAll('#versionList .v-row')];
+    const row = rows.find(r => r.dataset.name === name || r.dataset.name.replace('&amp;', '&') === name);
+    if (row) selectRow(row);
+    toast('已切换实例：' + name);
+  }
+
+  // 版本页
+  const versionData = {
+    '1.21.1 原版': { icon: '<span class="a2-slot" data-a2="minecraft"></span>', game: '1.21.1', loader: '原版（Vanilla）', java: 'Java 21 · 内置 JDK 21.0.5' },
+    'Fabulously Optimized': { icon: '<span class="a2-slot" data-a2="fabric"></span>', game: '1.21.1', loader: 'Fabric 0.16.5 · 42 个 Mod', java: 'Java 21 · 内置 JDK 21.0.5' },
+    'Create: Above & Beyond': { icon: '<span class="a2-slot" data-a2="modpack"></span>', game: '1.18.2', loader: 'Forge 40.2.0 · 整合包', java: 'Java 17 · 已托管' },
+    '1.20.4 原版': { icon: '<span class="a2-slot" data-a2="minecraft"></span>', game: '1.20.4', loader: '原版（Vanilla）', java: 'Java 17 · 已托管' },
+    '1.16.5 原版': { icon: '<span class="a2-slot" data-a2="minecraft"></span>', game: '1.16.5', loader: '原版（Vanilla）', java: 'Java 8 · 已托管' },
+    'NeoForge 1.21.1 测试': { icon: '<span class="a2-slot" data-a2="neoforge"></span>', game: '1.21.1', loader: 'NeoForge 21.1.72', java: 'Java 21 · 内置 JDK 21.0.5' },
+  };
+  function selectRow(row) {
+    document.querySelectorAll('#versionList .v-row').forEach(r => r.classList.remove('active'));
+    row.classList.add('active');
+    const name = row.dataset.name;
+    const d = versionData[name] || { icon: '<span class="a2-slot" data-a2="minecraft"></span>', game: '1.21.1', loader: '原版', java: 'Java 21' };
+    document.getElementById('vdName').textContent = name;
+    document.getElementById('vdIcon').innerHTML = d.icon;
+    hydrateA2Icons(document.getElementById('vdIcon'));
+    document.getElementById('vdMeta').textContent = 'Minecraft ' + d.game + ' · ' + d.loader + ' · ' + d.java.split(' · ')[0];
+    document.getElementById('vdGame').textContent = d.game;
+    document.getElementById('vdLoader').textContent = d.loader;
+    document.getElementById('vdJava').textContent = d.java;
+  }
+
+  function openNewInstance() {
+    document.getElementById('dialog').innerHTML = `
+      <h3>新建实例</h3>
+      <p>选择游戏版本与加载器，创建后会按版本 JSON 自动补齐运行时。</p>
+      <div class="field"><label>实例名称</label><input value="1.21.4 原版"></div>
+      <div class="field"><label>游戏版本</label><select class="select" style="width:100%;height:40px"><option>1.21.4（最新正式版）</option><option>1.21.1</option><option>1.20.4</option><option>1.16.5</option></select></div>
+      <div class="field"><label>加载器</label><select class="select" style="width:100%;height:40px"><option>原版</option><option>Fabric</option><option>Forge</option><option>NeoForge</option><option>Quilt</option></select></div>
+      <div class="d-actions"><button class="btn btn-text" onclick="closeDialog()">取消</button><button class="btn btn-filled" onclick="closeDialog(); toast('已创建实例（示例）')">创建</button></div>`;
+    hydrateA2Icons(document.getElementById('dialog'));
+    document.getElementById('overlay').classList.add('show');
+  }
+  function openAddServer() {
+    document.getElementById('dialog').innerHTML = `
+      <h3>添加服务器</h3>
+      <p>输入服务器地址，支持 SRV 解析与延迟探测。</p>
+      <div class="field"><label>服务器地址</label><input placeholder="play.example.com"></div>
+      <div class="field"><label>名称（可选）</label><input placeholder="我的服务器"></div>
+      <div class="d-actions"><button class="btn btn-text" onclick="closeDialog()">取消</button><button class="btn btn-filled" onclick="closeDialog(); toast('已添加服务器（示例）')">添加</button></div>`;
+    hydrateA2Icons(document.getElementById('dialog'));
+    document.getElementById('overlay').classList.add('show');
+  }
+  function openLogin() {
+    document.getElementById('dialog').innerHTML = `
+      <h3>添加账号</h3>
+      <p>选择登录方式。微软账号将打开浏览器完成设备码登录，凭据仅保存在本机。</p>
+      <div class="login-option" onclick="closeDialog(); toast('示例：打开微软设备码登录')"><div class="lo-icon"><span class="a2-slot" data-a2="minecraft"></span></div><div><div class="lo-title">微软正版账号</div><div class="lo-sub">在浏览器中输入设备码完成登录</div></div></div>
+      <div class="login-option" onclick="closeDialog(); toast('示例：第三方认证登录')"><div class="lo-icon"><span class="a2-slot" data-a2="java"></span></div><div><div class="lo-title">第三方认证</div><div class="lo-sub">输入认证服务器地址与账号密码</div></div></div>
+      <div class="login-option" onclick="closeDialog(); toast('示例：离线账号登录')"><div class="lo-icon"><svg class="e-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-user"/></svg></div><div><div class="lo-title">离线账号</div><div class="lo-sub">仅输入用户名，不联网验证</div></div></div>
+      <div class="d-actions" style="margin-top:14px"><button class="btn btn-text" onclick="closeDialog()">取消</button></div>`;
+    hydrateA2Icons(document.getElementById('dialog'));
+    document.getElementById('overlay').classList.add('show');
+  }
+  function closeDialog() { document.getElementById('overlay').classList.remove('show'); }
+  document.getElementById('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeDialog(); });
+
+  // 版本详情子页切换
+  function switchVersionTab(key) {
+    document.querySelectorAll('.sub-tab').forEach(t => t.classList.toggle('active', t.dataset.vtab === key));
+    document.querySelectorAll('.sub-panel').forEach(p => p.classList.toggle('active', p.dataset.vpanel === key));
+  }
+
+  // 全局任务队列
+  let tasks = [
+    { id: 1, name: 'Fabric 0.16.5', sub: '下载 libraries · 12.4 / 15.8 MB', progress: 78, status: 'running' },
+    { id: 2, name: 'Sodium 0.6.5', sub: '已保存到 mods/ · 校验通过', progress: 100, status: 'done' },
+    { id: 3, name: '1.21.1 assets', sub: '资源索引 · 等待继续', progress: 34, status: 'paused' },
+  ];
+  let nextTaskId = 4;
+  function statusLabel(st) {
+    return { running: '进行中', paused: '已暂停', done: '已完成', error: '失败' }[st] || st;
+  }
+  function renderTasks() {
+    const list = document.getElementById('taskList');
+    const active = tasks.filter(t => t.status !== 'done').length;
+    const badge = document.getElementById('taskBadge');
+    if (badge) { badge.textContent = active; badge.style.display = active ? 'grid' : 'none'; }
+    if (!list) return;
+    if (!tasks.length) {
+      list.innerHTML = '<div class="state-box"><div class="sb-icon"><span class="a2-slot" data-a2="modpack"></span></div><div class="sb-title">没有任务</div><div class="sb-desc">下载、安装与校验任务会显示在这里。</div></div>';
+      hydrateA2Icons(list); return;
+    }
+    list.innerHTML = tasks.map(t => `
+      <div class="task-item">
+        <div class="ti-top">
+          <span class="ti-name">${t.name}</span>
+          <span class="chip ${t.status === 'done' ? 'green' : t.status === 'error' ? 'yellow' : t.status === 'paused' ? '' : 'accent'}">${statusLabel(t.status)}</span>
+        </div>
+        <div class="ti-sub">${t.sub}</div>
+        <div class="progress ${t.status === 'done' ? 'done' : ''}"><i style="width:${t.progress}%"></i></div>
+        <div class="ti-actions">
+          ${t.status === 'running' ? `<button class="btn btn-outline" onclick="taskAction(${t.id},'pause')">暂停</button>` : ''}
+          ${t.status === 'paused' ? `<button class="btn btn-tonal" onclick="taskAction(${t.id},'resume')">继续</button>` : ''}
+          ${t.status === 'error' ? `<button class="btn btn-tonal" onclick="taskAction(${t.id},'retry')">重试</button><button class="btn btn-outline" onclick="taskAction(${t.id},'source')">换源</button>` : ''}
+          ${t.status !== 'done' ? `<button class="btn btn-text" style="color:var(--error)" onclick="taskAction(${t.id},'cancel')">取消</button>` : ''}
+        </div>
+      </div>`).join('');
+  }
+  function taskAction(id, action) {
+    const t = tasks.find(x => x.id === id);
+    if (!t) return;
+    if (action === 'pause') { t.status = 'paused'; t.sub = '已暂停 · 点击继续'; toast('已暂停：' + t.name); }
+    if (action === 'resume') { t.status = 'running'; t.sub = '继续下载 · 自动换源已开启'; toast('已继续：' + t.name); }
+    if (action === 'retry') { t.status = 'running'; t.progress = Math.max(t.progress, 10); t.sub = '重试中 · 已切换下载源'; toast('已重试：' + t.name); }
+    if (action === 'source') { t.status = 'running'; t.sub = '已切换到 BMCLAPI 镜像'; toast('已切换下载源：' + t.name); }
+    if (action === 'cancel') { tasks = tasks.filter(x => x.id !== id); toast('已取消：' + t.name); }
+    renderTasks();
+  }
+  function addDownloadTask(name) {
+    tasks.unshift({ id: nextTaskId++, name: name, sub: '等待下载 · 已加入队列', progress: 6, status: 'running' });
+    renderTasks();
+    toast('已加入下载队列：' + name);
+  }
+  function openTasks() { document.getElementById('taskDrawer').classList.add('open'); document.getElementById('taskScrim').classList.add('show'); renderTasks(); }
+  function closeTasks() { document.getElementById('taskDrawer').classList.remove('open'); document.getElementById('taskScrim').classList.remove('show'); }
+  function pauseAllTasks() { tasks.forEach(t => { if (t.status === 'running') { t.status = 'paused'; t.sub = '已暂停 · 点击继续'; } }); renderTasks(); toast('已暂停全部任务'); }
+  function clearDoneTasks() { tasks = tasks.filter(t => t.status !== 'done'); renderTasks(); toast('已清除已完成任务'); }
+
+  // 额外对话框
+  function openDirectConnect() {
+    document.getElementById('dialog').innerHTML = `
+      <h3>直接连接</h3>
+      <p>输入服务器地址直接进入游戏，可同时保存到服务器列表。</p>
+      <div class="field"><label>服务器地址</label><input placeholder="play.example.com"></div>
+      <div class="d-actions"><button class="btn btn-text" onclick="closeDialog()">取消</button><button class="btn btn-filled" onclick="closeDialog(); toast('正在连接服务器（示例）')">连接</button></div>`;
+    hydrateA2Icons(document.getElementById('dialog'));
+    document.getElementById('overlay').classList.add('show');
+  }
+  function openSkin() {
+    document.getElementById('dialog').innerHTML = `
+      <h3>更换皮肤 / 披风</h3>
+      <p>从本地文件上传皮肤，或从当前认证服务器同步角色皮肤。</p>
+      <div class="skin-preview" style="margin-bottom:14px"><div class="skin-box">Y</div><div class="tiny muted" style="line-height:1.7">当前角色：yitenchen1234<br>皮肤：A2 默认皮肤 · 披风：无</div></div>
+      <div class="d-actions"><button class="btn btn-text" onclick="closeDialog()">取消</button><button class="btn btn-outline" onclick="closeDialog(); toast('已同步认证服务器皮肤（示例）')">从认证服务器同步</button><button class="btn btn-filled" onclick="closeDialog(); toast('选择皮肤文件（示例）')">选择文件</button></div>`;
+    hydrateA2Icons(document.getElementById('dialog'));
+    document.getElementById('overlay').classList.add('show');
+  }
+  function openAuthlib() {
+    document.getElementById('dialog').innerHTML = `
+      <h3>认证服务器管理</h3>
+      <p>添加 authlib-injector 兼容的认证服务器，用于外置登录。</p>
+      <div class="field"><label>服务器名称</label><input placeholder="LittleSkin"></div>
+      <div class="field"><label>API 根地址</label><input placeholder="https://example.com/api/yggdrasil"></div>
+      <div class="d-actions"><button class="btn btn-text" onclick="closeDialog()">取消</button><button class="btn btn-filled" onclick="closeDialog(); toast('已添加认证服务器（示例）')">添加</button></div>`;
+    hydrateA2Icons(document.getElementById('dialog'));
+    document.getElementById('overlay').classList.add('show');
+  }
+  function openLicense() {
+    document.getElementById('dialog').innerHTML = `
+      <h3>开源许可</h3>
+      <p>Air2 Desktop 以 GPL-3.0-or-later 许可发布。第三方组件包括 Kotlin、Compose Desktop、OkHttp、kotlinx-serialization 等，各自遵循其原始许可；Minecraft 相关资产不随本启动器分发。</p>
+      <div class="d-actions"><button class="btn btn-filled" onclick="closeDialog()">知道了</button></div>`;
+    hydrateA2Icons(document.getElementById('dialog'));
+    document.getElementById('overlay').classList.add('show');
+  }
+
+  // 拖拽导入
+  let dragDepth = 0;
+  window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.getElementById('dropOverlay').classList.add('show'); });
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('dragleave', e => { dragDepth--; if (dragDepth <= 0) { dragDepth = 0; document.getElementById('dropOverlay').classList.remove('show'); } });
+  window.addEventListener('drop', e => {
+    e.preventDefault(); dragDepth = 0;
+    document.getElementById('dropOverlay').classList.remove('show');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    toast(f ? '已导入：' + f.name + '（示例）' : '已导入文件（示例）');
+  });
+
+  // 下载页数据
+  const dlData = {
+    game: [
+      { icon: '<span class="a2-slot" data-a2="minecraft"></span>', name: 'Minecraft 1.21.4', desc: '最新正式版 · 2024 年 12 月发布 · Java 21', tags: ['正式版', '原版'], action: '安装' },
+      { icon: '<span class="a2-slot" data-a2="minecraft"></span>', name: 'Minecraft 1.21.1', desc: '1.21 系列稳定版，适合 Fabric / NeoForge', tags: ['正式版', '原版'], action: '安装' },
+      { icon: '<span class="a2-slot" data-a2="minecraft"></span>', name: 'Minecraft 1.20.4', desc: '经典稳定版本，生态成熟', tags: ['正式版', '原版'], action: '安装' },
+      { icon: '<span class="a2-slot" data-a2="minecraft"></span>', name: 'Minecraft 1.16.5', desc: '老版本 · 需要 Java 8', tags: ['正式版', '原版'], action: '安装' },
+      { icon: '<span class="a2-slot" data-a2="minecraft"></span>', name: 'Minecraft 25w02a', desc: '快照版本 · 尝鲜新特性', tags: ['快照'], action: '安装' },
+      { icon: '<span class="a2-slot" data-a2="fabric"></span>', name: 'Fabric Loader', desc: '轻量 Mod 加载器 · 0.16.5', tags: ['加载器'], action: '安装' },
+      { icon: '<span class="a2-slot" data-a2="forge"></span>', name: 'Forge', desc: '经典 Mod 加载器 · 按版本选择', tags: ['加载器'], action: '安装' },
+      { icon: '<span class="a2-slot" data-a2="neoforge"></span>', name: 'NeoForge', desc: '新一代 Forge 分支 · 1.21.1', tags: ['加载器'], action: '安装' },
+    ],
+    mod: [
+      { icon: '<span class="a2-slot" data-a2="mod"></span>', name: 'Sodium', desc: '高性能渲染引擎，大幅提升帧率并修复图形问题。', tags: ['Fabric', '1.21.1'], action: '下载' },
+      { icon: '<span class="a2-slot" data-a2="shader"></span>', name: 'Iris Shaders', desc: '兼容 OptiFine 光影包的高性能光影加载器。', tags: ['Fabric', '1.21.1'], action: '下载' },
+      { icon: '<span class="a2-slot" data-a2="mod"></span>', name: 'Xaero\'s Minimap', desc: '功能丰富的小地图与路径点模组。', tags: ['Fabric', 'Forge'], action: '下载' },
+      { icon: '<span class="a2-slot" data-a2="mod"></span>', name: 'JEI', desc: '物品与合成配方查询，Mod 开发者的好帮手。', tags: ['Forge', 'NeoForge'], action: '下载' },
+    ],
+    modpack: [
+      { icon: '<span class="a2-slot" data-a2="fabric"></span>', name: 'Fabulously Optimized', desc: '轻量优化整合包，保留原版体验的同时大幅提升性能。', tags: ['Fabric', '1.21.1', '42 Mods'], action: '安装' },
+      { icon: '<span class="a2-slot" data-a2="modpack"></span>', name: 'Create: Above & Beyond', desc: '以机械动力为核心的专家级科技整合包。', tags: ['Forge', '1.18.2'], action: '安装' },
+      { icon: '<span class="a2-slot" data-a2="modpack"></span>', name: 'All the Mods 10', desc: '大型综合整合包，包含数百个 Mod。', tags: ['NeoForge', '1.21.1'], action: '安装' },
+      { icon: '<span class="a2-slot" data-a2="modpack"></span>', name: 'Better MC', desc: '面向冒险与探索的整合包，增强世界与生物。', tags: ['Fabric', '1.21.1'], action: '安装' },
+    ],
+    resource: [
+      { icon: '<span class="a2-slot" data-a2="resourcepack"></span>', name: 'Fresh Animations', desc: '为原版生物添加流畅动画，提升沉浸感。', tags: ['1.21.1', '资源包'], action: '下载' },
+      { icon: '<span class="a2-slot" data-a2="resourcepack"></span>', name: 'Faithful 32x', desc: '经典 32x 像素风材质包，保留原版美术风格。', tags: ['通用'], action: '下载' },
+      { icon: '<span class="a2-slot" data-a2="resourcepack"></span>', name: 'Stay True', desc: '温和改善原版纹理，更自然柔和。', tags: ['通用'], action: '下载' },
+      { icon: '<span class="a2-slot" data-a2="resourcepack"></span>', name: 'Sound Physics Remastered', desc: '真实的声学模拟：回音、遮蔽与混响。', tags: ['1.21.1'], action: '下载' },
+    ],
+    shader: [
+      { icon: '<span class="a2-slot" data-a2="shader"></span>', name: 'Complementary Reimagined', desc: '自然柔和的光影风格，性能友好，适合日常游玩。', tags: ['Iris', '1.21.1'], action: '下载' },
+      { icon: '<span class="a2-slot" data-a2="shader"></span>', name: 'BSL Shaders', desc: '色彩饱满、氛围感强的经典光影。', tags: ['Iris', '1.21.1'], action: '下载' },
+      { icon: '<span class="a2-slot" data-a2="shader"></span>', name: 'Photon Shader', desc: '高保真光照与体积云，画面表现力强。', tags: ['Iris', '1.21.1'], action: '下载' },
+      { icon: '<span class="a2-slot" data-a2="shader"></span>', name: 'Solas Shader', desc: '明亮通透的水面与天空效果，风格清爽。', tags: ['Iris', '1.21.1'], action: '下载' },
+    ],
+  };
+  let currentDlKind = 'game';
+  let dlState = 'normal';
+  function renderDl(kind) {
+    currentDlKind = kind;
+    const box = document.getElementById('dlResults');
+    if (dlState === 'loading') {
+      box.innerHTML = `<div class="res-grid">${Array.from({length:6}).map(()=>'<div class="skeleton-card"></div>').join('')}</div>`;
+      return;
+    }
+    if (dlState === 'empty') {
+      box.innerHTML = `<div class="state-box"><div class="sb-icon"><span class="a2-slot" data-a2="modpack"></span></div><div class="sb-title">这里还没有内容</div><div class="sb-desc">换个分类或搜索关键词，也可以前往 Modrinth / CurseForge 按 ID 查找。</div><button class="btn btn-tonal" onclick="setDlState('normal'); switchDlTab('game')">浏览游戏版本</button></div>`;
+      hydrateA2Icons(box); return;
+    }
+    if (dlState === 'error') {
+      box.innerHTML = `<div class="state-box"><div class="sb-icon"><span class="a2-slot" data-a2="cleanroom"></span></div><div class="sb-title">加载失败</div><div class="sb-desc">无法连接到资源源，请检查网络或切换下载源后重试。</div><button class="btn btn-filled" onclick="setDlState('normal', document.querySelector('.state-switch button[data-state=normal]'))">重试</button></div>`;
+      hydrateA2Icons(box); return;
+    }
+    const items = dlData[kind] || [];
+    box.innerHTML = items.map(it => `
+      <div class="res-card">
+        <div class="r-icon">${it.icon}</div>
+        <div class="r-body">
+          <div class="r-name">${it.name}</div>
+          <div class="r-desc">${it.desc}</div>
+          <div class="r-foot">
+            ${it.tags.map(t => `<span class="chip">${t}</span>`).join('')}
+            <button class="btn btn-tonal" onclick="toast('查看 ${it.name} 详情（示例）')">详情</button>
+            <button class="btn btn-filled" onclick="addDownloadTask('${it.name.replace(/'/g, "\\'")}')">${it.action}</button>
+          </div>
+        </div>
+      </div>`).join('');
+    hydrateA2Icons(box);
+  }
+  function switchDlTab(kind) {
+    document.querySelectorAll('.tab[data-dl]').forEach(t => t.classList.toggle('active', t.dataset.dl === kind));
+    renderDl(kind);
+  }
+  function setDlState(state, btn) {
+    dlState = state;
+    document.querySelectorAll('.state-switch button').forEach(b => b.classList.toggle('active', b.dataset.state === state));
+    renderDl(currentDlKind);
+  }
+  renderDl('game');
+
+  // 设置页
+  function switchSettings(key, btn) {
+    document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('set-' + key).classList.add('active');
+    document.querySelectorAll('#settingsNav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // 初始
+  hydrateA2Icons();
+  renderTasks();
+  go('home');
+</script>
+</body>
+</html>

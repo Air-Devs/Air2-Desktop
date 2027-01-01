@@ -44,11 +44,18 @@ java -Xmx4G \
 
 ## 构建产物
 
-| 平台 | 格式 |
-|---|---|
-| Windows | `.exe` / `.msi`（内置 JRE） |
-| macOS | `.app` / `.dmg`（内置 JRE） |
-| Linux | `.deb` / AppImage（内置 JRE） |
+| 平台 | 架构 | 格式 |
+|---|---|---|
+| Windows | x64 / ARM64（实验性） | `.msi` / 应用目录 |
+| macOS | Intel x64 / Apple Silicon arm64 | `.dmg` / `.app` |
+| Linux | x64 / ARM64（实验性） | `.deb` + 通用 `.tar.gz`（Arch 等） |
+
+> 构建使用 JDK 21（Gradle 8.11.1）；游戏运行时按版本 JSON 的 `javaVersion.majorVersion` 匹配，支持 Java 8 / 17 / 21 / 25，并优先探测随启动器分发的内置 Java。
+
+### 构建方式
+
+- 本地：`./gradlew :packageDistributionForCurrentOS`（`build.sh` 同）
+- CI：GitHub Actions 矩阵在对应平台原生 runner 上打包（见 `.github/workflows/build.yml`），不在本机交叉构建
 
 ## 规范
 
