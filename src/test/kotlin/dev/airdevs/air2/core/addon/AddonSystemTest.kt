@@ -81,7 +81,7 @@ class AddonSystemTest {
             zip(cf, mapOf("manifest.json" to """{"name":"CFPack","version":"2.0"}"""))
             assertEquals(ModpackFormat.CURSEFORGE_ZIP, ModpackDetector.parse(cf).format)
 
-            assertEquals("Sodium", ModTranslations.translate("sodium", "Sodium"))
+            assertEquals("UnknownMod", ModTranslations.translate("unknownmod", "UnknownMod"))
             assertEquals("钠 · 渲染优化", ModTranslations.translate("sodium", "x"))
         } finally {
             dir.toFile().deleteRecursively()
