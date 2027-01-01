@@ -48,8 +48,6 @@
 - [P0] 多来源 Java 扫描与用户偏好｜PCL-CE `Java/Scanner`（Windows 注册表、`where`、Microsoft Store Java、Linux/macOS 默认路径、PATH）、`JavaUserPreference`｜记录用户手动指定/偏好｜验收：常见安装位置的 Java 都能被探测到
 - [P1] 托管 Java 下载（Adoptium / Microsoft）+ Java 管理页｜HMCL `JavaRepository/JavaInfo` 及 `JavaManagementPage`、`JavaInstallPage`、`JavaRestorePage`｜按架构选包、校验哈希、与启动器 jlink 运行时隔离｜验收：一键安装后自动选中
 - [P1] JVM 参数预设（内存 / GC / 漏洞缓解参数）｜ATLauncher / HMCL｜参数在日志可核对｜验收：实例可覆盖预设
-- [P1] 托管 Java 下载（Adoptium / Microsoft）+ Java 管理页｜HMCL / Prism / 官方｜按架构选包、校验哈希、与启动器 jlink 运行时隔离｜验收：一键安装后自动选中
-- [P1] JVM 参数预设（内存 / GC / 漏洞缓解参数）｜ATLauncher / HMCL｜参数在日志可核对
 
 ### 6. 启动参数与进程
 - [P0] 命令行拼装与进程启动｜全平台｜Win 用 javaw、natives 按 OS 过滤、classpath 分隔符 Win `;` / Unix `:`｜验收：原版与各加载器均可启动
