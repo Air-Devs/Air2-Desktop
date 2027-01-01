@@ -380,7 +380,7 @@ private fun LogPanel() {
                 color = colors.onErrorContainer,
             )
         }
-        A2Card(Modifier.fillMaxWidth(), color = colors.surfaceLowest) {
+        A2Card(Modifier.fillMaxWidth(), color = colors.surfaceContainerLowest) {
             Text(
                 "[10:22:01] [main/INFO] Launching Minecraft 1.21.1\n" +
                     "[10:22:01] [main/INFO] Java: 21.0.5 Temurin, 64-bit\n" +
