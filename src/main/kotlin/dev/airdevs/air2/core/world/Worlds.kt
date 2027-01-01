@@ -1,0 +1,114 @@
+package dev.airdevs.air2.core.world
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import kotlin.io.path.exists
+import kotlin.io.path.name
+
+data class WorldInfo(
+    val name: String,
+    val directory: Path,
+    val sizeBytes: Long,
+    val lastModifiedEpochMs: Long,
+    val locked: Boolean,
+) {
+    val displayTime: String
+        get() = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault())
+            .format(Instant.ofEpochMilli(lastModifiedEpochMs))
+    val displaySize: String
+        get() = when {
+            sizeBytes >= 1024L * 1024 * 1024 -> "%.2f GB".format(sizeBytes / (1024.0 * 1024 * 1024))
+            sizeBytes >= 1024L * 1024 -> "%.1f MB".format(sizeBytes / (1024.0 * 1024))
+            sizeBytes >= 1024 -> "%.1f KB".format(sizeBytes / 1024.0)
+            else -> "$sizeBytes B"
+        }
+}
+
+class WorldManager(private val savesDir: Path, private val backupsDir: Path) {
+    fun list(): List<WorldInfo> {
+        if (!savesDir.exists()) return emptyList()
+        return runCatching {
+            savesDir.toFile().listFiles()?.filter { it.isDirectory }?.map { dir ->
+                val path = dir.toPath()
+                WorldInfo(
+                    name = dir.name,
+                    directory = path,
+                    sizeBytes = directorySize(path),
+                    lastModifiedEpochMs = dir.lastModified(),
+                    locked = path.resolve("session.lock").exists(),
+                )
+            }?.sortedByDescending { it.lastModifiedEpochMs } ?: emptyList()
+        }.getOrDefault(emptyList())
+    }
+
+    fun backup(worldName: String, timestamp: String): Path? {
+        val world = savesDir.resolve(worldName)
+        if (!world.exists()) return null
+        val target = backupsDir.resolve("$worldName-$timestamp")
+        copyDirectory(world, target)
+        return target
+    }
+
+    fun restore(backupDir: Path, worldName: String): Boolean {
+        if (!backupDir.exists()) return false
+        val target = savesDir.resolve(worldName)
+        if (target.exists()) target.toFile().deleteRecursively()
+        copyDirectory(backupDir, target)
+        return true
+    }
+
+    fun backups(): List<Path> = if (!backupsDir.exists()) emptyList() else
+        backupsDir.toFile().listFiles()?.filter { it.isDirectory }?.map { it.toPath() }?.sortedByDescending { it.name } ?: emptyList()
+
+    fun delete(worldName: String): Boolean = runCatching { savesDir.resolve(worldName).toFile().deleteRecursively() }.getOrDefault(false)
+
+    private fun directorySize(path: Path): Long = runCatching {
+        Files.walk(path).use { stream -> stream.filter { Files.isRegularFile(it) }.mapToLong { Files.size(it) }.sum() }
+    }.getOrDefault(0L)
+
+    private fun copyDirectory(from: Path, to: Path) {
+        Files.walk(from).use { stream ->
+            stream.forEach { src ->
+                val dest = to.resolve(from.relativize(src).toString())
+                if (Files.isDirectory(src)) Files.createDirectories(dest)
+                else {
+                    Files.createDirectories(dest.parent)
+                    Files.copy(src, dest, StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+        }
+    }
+}
+
+/** 服务器状态 ping 响应解析（MOTD / 在线人数 / 延迟）。 */
+data class ServerPingResult(val online: Boolean, val players: Int = 0, val maxPlayers: Int = 0, val motd: String = "", val latencyMs: Long = -1, val version: String = "")
+
+object ServerPingParser {
+    fun parse(json: String, latencyMs: Long = -1): ServerPingResult = runCatching {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(json).jsonObject
+        val players = root["players"] as? kotlinx.serialization.json.JsonObject
+        val desc = root["description"]
+        val motd = when (desc) {
+            is kotlinx.serialization.json.JsonPrimitive -> desc.content
+            is kotlinx.serialization.json.JsonObject -> desc["text"]?.jsonPrimitive?.content ?: ""
+            else -> ""
+        }
+        val version = (root["version"] as? kotlinx.serialization.json.JsonObject)?.get("name")?.jsonPrimitive?.content ?: ""
+        ServerPingResult(
+            online = true,
+            players = players?.get("online")?.jsonPrimitive?.content?.toIntOrNull() ?: 0,
+            maxPlayers = players?.get("max")?.jsonPrimitive?.content?.toIntOrNull() ?: 0,
+            motd = motd,
+            latencyMs = latencyMs,
+            version = version,
+        )
+    }.getOrElse { ServerPingResult(online = false, latencyMs = latencyMs) }
+}
