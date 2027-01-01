@@ -13,6 +13,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +46,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -54,10 +57,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.airdevs.air2.presentation.components.A2Chip
+import dev.airdevs.air2.presentation.components.A2Dialog
 import dev.airdevs.air2.presentation.components.A2OutlinedButton
 import dev.airdevs.air2.presentation.components.A2TextButton
 import dev.airdevs.air2.presentation.components.A2TonalButton
@@ -75,10 +80,11 @@ import dev.airdevs.air2.presentation.theme.A2Motion
 import dev.airdevs.air2.presentation.theme.A2Radius
 import dev.airdevs.air2.presentation.theme.A2Theme
 import dev.airdevs.air2.presentation.theme.A2ThemeVariant
+import dev.airdevs.air2.presentation.window.A2WindowController
 import kotlinx.coroutines.delay
 
 @Composable
-fun Air2DesktopApp() {
+fun Air2DesktopApp(controller: A2WindowController) {
     var variant by remember { mutableStateOf(A2ThemeVariant.Embermire) }
     var darkTheme by remember { mutableStateOf(true) }
 
@@ -88,6 +94,7 @@ fun Air2DesktopApp() {
             darkTheme = darkTheme,
             onVariantChange = { variant = it },
             onDarkThemeChange = { darkTheme = it },
+            controller = controller,
         )
     }
 }
@@ -98,8 +105,10 @@ private fun AppContent(
     darkTheme: Boolean,
     onVariantChange: (A2ThemeVariant) -> Unit,
     onDarkThemeChange: (Boolean) -> Unit,
+    controller: A2WindowController,
 ) {
     var destination by remember { mutableStateOf(AppDestination.Home) }
+    var showCloseDialog by remember { mutableStateOf(false) }
     var taskDrawerOpen by remember { mutableStateOf(false) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var shownToast by remember { mutableStateOf("") }
@@ -113,6 +122,11 @@ private fun AppContent(
     }
     val colors = A2Colors.current
     val toast: (String) -> Unit = { toastMessage = it }
+
+    DisposableEffect(controller) {
+        controller.onCloseRequest = { showCloseDialog = true }
+        onDispose { controller.onCloseRequest = null }
+    }
 
     LaunchedEffect(toastMessage) {
         val message = toastMessage
@@ -138,7 +152,11 @@ private fun AppContent(
                         onOpenTasks = { taskDrawerOpen = true },
                         onNotify = { toast("有新版本 0.1.1 可用（示例）") },
                         onOpenAccount = { destination = AppDestination.Account },
-                        onToast = toast,
+                        onMinimize = { controller.minimize() },
+                        onMaximize = { controller.toggleMaximize() },
+                        onClose = { showCloseDialog = true },
+                        onDragBy = { dx, dy -> controller.dragBy(dx, dy) },
+                        onDoubleTapTitle = { controller.toggleMaximize() },
                     )
                     AnimatedContent(
                         targetState = destination,
@@ -285,6 +303,31 @@ private fun AppContent(
             }
         }
     }
+
+    if (showCloseDialog) {
+        A2Dialog(
+            title = "关闭 Air2",
+            onDismiss = { showCloseDialog = false },
+            dismissText = "取消",
+            confirmText = "最小化到托盘",
+            onConfirm = {
+                showCloseDialog = false
+                controller.hideToTray()
+            },
+        ) {
+            Text(
+                "关闭窗口时，你希望将 Air2 隐藏到系统托盘继续运行，还是直接退出启动器？",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                A2OutlinedButton("直接退出", onClick = {
+                    showCloseDialog = false
+                    controller.exit()
+                })
+            }
+        }
+    }
 }
 
 @Composable
@@ -385,7 +428,11 @@ private fun PageTopBar(
     onOpenTasks: () -> Unit,
     onNotify: () -> Unit,
     onOpenAccount: () -> Unit,
-    onToast: (String) -> Unit,
+    onMinimize: () -> Unit,
+    onMaximize: () -> Unit,
+    onClose: () -> Unit,
+    onDragBy: (Float, Float) -> Unit,
+    onDoubleTapTitle: () -> Unit,
 ) {
     val colors = A2Colors.current
     val title = if (destination == AppDestination.Home) "Air2" else destination.title
@@ -394,10 +441,25 @@ private fun PageTopBar(
         modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-        Spacer(Modifier.width(10.dp))
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        Spacer(Modifier.weight(1f))
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .pointerInput(Unit) {
+                    detectDragGestures { change, dragAmount ->
+                        change.consume()
+                        onDragBy(dragAmount.x, dragAmount.y)
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectTapGestures(onDoubleTap = { onDoubleTapTitle() })
+                },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+            Spacer(Modifier.width(10.dp))
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
         IconButton(onClick = onOpenSearch) { Icon(Icons.Outlined.Search, contentDescription = "搜索", tint = colors.onSurfaceVariant) }
         Box {
             IconButton(onClick = onOpenTasks) { Icon(Icons.Outlined.List, contentDescription = "任务队列", tint = colors.onSurfaceVariant) }
@@ -425,8 +487,8 @@ private fun PageTopBar(
             }
         }
         Spacer(Modifier.width(8.dp))
-        IconButton(onClick = { onToast("窗口最小化（示例）") }) { Icon(Icons.Outlined.Remove, contentDescription = "最小化", tint = colors.onSurfaceVariant) }
-        IconButton(onClick = { onToast("窗口最大化 / 还原（示例）") }) { Icon(Icons.Outlined.CropSquare, contentDescription = "最大化", tint = colors.onSurfaceVariant) }
-        IconButton(onClick = { onToast("关闭窗口时最小化到托盘（示例）") }) { Icon(Icons.Outlined.Close, contentDescription = "关闭到托盘", tint = colors.onSurfaceVariant) }
+        IconButton(onClick = onMinimize) { Icon(Icons.Outlined.Remove, contentDescription = "最小化", tint = colors.onSurfaceVariant) }
+        IconButton(onClick = onMaximize) { Icon(Icons.Outlined.CropSquare, contentDescription = "最大化", tint = colors.onSurfaceVariant) }
+        IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, contentDescription = "关闭", tint = colors.onSurfaceVariant) }
     }
 }
