@@ -46,18 +46,21 @@ data class AddonEntry(
 class AddonManager(private val modsDir: Path) {
     private val disabledSuffix = ".disabled"
 
-    fun scan(): List<AddonEntry> {
-        if (!modsDir.exists()) return emptyList()
+    fun scan(): List<AddonEntry> = scanDir(modsDir, AddonKind.MOD)
+
+    /** 扫描指定目录（mods / resourcepacks / shaderpacks / datapacks）。 */
+    fun scanDir(dir: Path, kind: AddonKind): List<AddonEntry> {
+        if (!dir.exists()) return emptyList()
         return runCatching {
-            modsDir.toFile().listFiles()?.filter { it.isFile }?.sortedBy { it.name }?.map { file ->
+            dir.toFile().listFiles()?.filter { it.isFile }?.sortedBy { it.name }?.map { file ->
                 val path = file.toPath()
                 val enabled = !file.name.endsWith(disabledSuffix)
                 AddonEntry(
                     fileName = file.name,
                     path = path,
-                    kind = AddonKind.MOD,
+                    kind = kind,
                     enabled = enabled,
-                    metadata = runCatching { parseJar(path) }.getOrNull(),
+                    metadata = if (kind == AddonKind.MOD) runCatching { parseJar(path) }.getOrNull() else null,
                 )
             } ?: emptyList()
         }.getOrDefault(emptyList())
@@ -65,12 +68,13 @@ class AddonManager(private val modsDir: Path) {
 
     fun setEnabled(entry: AddonEntry, enabled: Boolean): AddonEntry {
         val name = entry.fileName.removeSuffix(disabledSuffix)
-        val target = modsDir.resolve(if (enabled) name else name + disabledSuffix)
+        val dir = entry.path.parent ?: modsDir
+        val target = dir.resolve(if (enabled) name else name + disabledSuffix)
         val source = entry.path
-        if (source != target) {
-            if (target.exists()) target.toFile().delete()
-            source.toFile().renameTo(target.toFile())
-        }
+        if (source == target) return entry.copy(enabled = enabled)
+        if (target.exists()) return entry
+        val moved = runCatching { source.toFile().renameTo(target.toFile()) }.getOrDefault(false)
+        if (!moved) return entry
         return entry.copy(path = target, fileName = target.name, enabled = enabled)
     }
 
@@ -139,6 +143,37 @@ class AddonManager(private val modsDir: Path) {
             }
         }
 
+        /** 简化的版本约束检查：支持精确、*、x、^、>=、~ 前缀；无法判断时返回 true。 */
+        fun versionSatisfies(actual: String, range: String?): Boolean {
+            if (range.isNullOrBlank() || range == "*") return true
+            val r = range.trim()
+            if (r.startsWith(">=")) return compareVersions(actual, r.removePrefix(">=")) >= 0
+            if (r.startsWith("^")) {
+                val base = r.removePrefix("^")
+                return compareVersions(actual, base) >= 0 && majorOf(actual) == majorOf(base)
+            }
+            if (r.startsWith("~")) return compareVersions(actual, r.removePrefix("~")) >= 0 && majorOf(actual) == majorOf(r.removePrefix("~"))
+            if (r.contains("x") || r.contains("X") || r.contains("*")) {
+                val prefix = r.split('.', '-').takeWhile { it != "x" && it != "X" && it != "*" }
+                val actualParts = actual.split('.', '-')
+                return prefix.indices.all { i -> actualParts.getOrNull(i) == prefix[i] }
+            }
+            if (r.contains("[") || r.contains(",") || r.contains("(")) return true // Maven 复杂区间暂不判定
+            return actual.isBlank() || compareVersions(actual, r) == 0 || actual.startsWith(r)
+        }
+
+        private fun majorOf(v: String): Int = v.trim().removePrefix("v").split('.', '-').firstOrNull()?.toIntOrNull() ?: 0
+
+        fun compareVersions(a: String, b: String): Int {
+            fun parts(v: String) = v.trim().removePrefix("v").substringBefore("-").split('.').map { it.toIntOrNull() ?: 0 }
+            val pa = parts(a); val pb = parts(b)
+            for (i in 0 until maxOf(pa.size, pb.size)) {
+                val x = pa.getOrElse(i) { 0 }; val y = pb.getOrElse(i) { 0 }
+                if (x != y) return x.compareTo(y)
+            }
+            return 0
+        }
+
         /** 依赖检查：返回缺失的必需依赖与冲突（重复 id）。 */
         fun resolve(metadataList: List<AddonMetadata>): List<AddonIssue> {
             val issues = mutableListOf<AddonIssue>()
@@ -151,9 +186,13 @@ class AddonManager(private val modsDir: Path) {
                     if (dep.id.equals("minecraft", true) || dep.id.equals("fabricloader", true) ||
                         dep.id.equals("forge", true) || dep.id.equals("neoforge", true) || dep.id.equals("java", true)
                     ) continue
+                    // 服务端专用依赖不要求客户端安装
+                    if (dep.side.equals("server", true)) continue
                     val target = byId[dep.id]
                     if (target == null) {
                         issues += AddonIssue("error", "${m.name} 缺少必需依赖：${dep.id}")
+                    } else if (!versionSatisfies(target.version, dep.versionRange)) {
+                        issues += AddonIssue("warning", "${m.name} 依赖 ${dep.id} 版本不匹配：需要 ${dep.versionRange}，当前 ${target.version}")
                     }
                 }
             }

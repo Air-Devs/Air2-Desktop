@@ -14,11 +14,11 @@ data class JvmPreset(
 object JvmPresets {
     val Default = JvmPreset("default", "默认（G1GC）", listOf("-XX:+UseG1GC", "-XX:+UnlockExperimentalVMOptions", "-XX:G1NewSizePercent=20"))
     val LowMemory = JvmPreset("low_memory", "低内存（SerialGC）", listOf("-XX:+UseSerialGC", "-XX:MaxMetaspaceSize=256M"))
-    val Zgc = JvmPreset("zgc", "低延迟（ZGC）", listOf("-XX:+UseZGC", "-XX:+ZGenerational"))
+    val Zgc = JvmPreset("zgc", "低延迟（ZGC）", listOf("-XX:+UseZGC"))
     val Log4jMitigation = JvmPreset(
         "log4j_mitigation",
         "Log4j 漏洞缓解",
-        listOf("-Dlog4j2.formatMsgNoLookups=true", "-Dlog4j.configurationFile=log4j2.xml"),
+        listOf("-Dlog4j2.formatMsgNoLookups=true"),
         "适用于旧版本 Log4j 漏洞（CVE-2021-44228）缓解",
     )
 
@@ -37,7 +37,7 @@ object JvmPresets {
         args += preset.args
         args += overrides
         args += extra
-        return args.distinct()
+        return args
     }
 }
 

@@ -1,6 +1,7 @@
 package dev.airdevs.air2.core.download
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
@@ -40,7 +41,7 @@ data class ProxyConfig(
     val host: String = "",
     val port: Int = 0,
     val username: String = "",
-    val password: String = "",
+    @Transient val password: String = "",
 ) {
     val configured: Boolean get() = enabled && host.isNotBlank() && port in 1..65535
 }
@@ -122,7 +123,11 @@ class DownloadQueue(
             Files.createDirectories(storeFile.parent)
             val tmp = storeFile.resolveSibling(storeFile.fileName.toString() + ".tmp")
             Files.writeString(tmp, json.encodeToString(QueueSnapshot(settings, tasks.values.toList(), nextId)))
-            Files.move(tmp, storeFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            try {
+                Files.move(tmp, storeFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            } catch (_: Exception) {
+                Files.move(tmp, storeFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
         }
     }
 
@@ -132,7 +137,10 @@ class DownloadQueue(
             val snap = json.decodeFromString<QueueSnapshot>(storeFile.readText())
             settings = snap.settings
             tasks.clear()
-            snap.tasks.forEach { tasks[it.id] = it }
+            snap.tasks.forEach { task ->
+                // 上次退出时处于 RUNNING 的任务复位为 QUEUED，保证重启后可继续
+                tasks[task.id] = if (task.state == TaskState.RUNNING) task.copy(state = TaskState.QUEUED) else task
+            }
             nextId = snap.nextId
         }
     }

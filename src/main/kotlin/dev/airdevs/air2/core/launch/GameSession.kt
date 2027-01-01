@@ -27,16 +27,18 @@ data class GameExit(val exitCode: Int, val crashReportFound: Boolean = false) {
 
 /** 实例锁：同一实例默认禁止重复启动，防止 latest.log / 存档冲突。 */
 class InstanceLockStore(private val dir: Path) {
-    private fun lockFile(instanceId: String): Path = dir.resolve("$instanceId.lock")
+    private fun lockFile(instanceId: String): Path = dir.resolve("${safeId(instanceId)}.lock")
+
+    private fun safeId(id: String): String = id.replace(Regex("[^A-Za-z0-9_.-]"), "_")
 
     fun isLocked(instanceId: String): Boolean = lockFile(instanceId).exists()
 
-    fun lock(instanceId: String, pid: Long = -1, nowMs: Long = 0): Boolean {
-        if (isLocked(instanceId)) return false
+    fun lock(instanceId: String, pid: Long = -1, nowMs: Long = 0): Boolean = runCatching {
         Files.createDirectories(dir)
-        Files.writeString(lockFile(instanceId), "$pid,$nowMs")
-        return true
-    }
+        // 原子创建锁文件，避免检查与写入之间的竞态
+        Files.write(lockFile(instanceId), "$pid,$nowMs".toByteArray(), java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)
+        true
+    }.getOrDefault(false)
 
     fun unlock(instanceId: String) {
         runCatching { Files.deleteIfExists(lockFile(instanceId)) }
@@ -68,9 +70,9 @@ class GameLogWatcher {
     fun feed(line: String): String {
         lines++
         val level = when {
+            line.contains("/FATAL]") || line.contains("FATAL") -> "FATAL"
             line.contains("/ERROR]") || line.contains("ERROR") || line.startsWith("Exception") || line.startsWith("Caused by") -> "ERROR"
             line.contains("/WARN]") || line.contains("WARN") -> "WARN"
-            line.contains("/FATAL]") || line.contains("FATAL") -> "FATAL"
             else -> "INFO"
         }
         if (level == "ERROR" || level == "FATAL") {
@@ -86,7 +88,7 @@ class GameLogWatcher {
 
     fun feedAll(text: String): List<String> = text.lineSequence().map { feed(it) }.toList()
 
-    fun looksCrashed(): Boolean = crashSignals > 0 || errors >= 3
+    fun looksCrashed(): Boolean = crashSignals > 0
 
     private fun isCrashSignal(line: String): Boolean {
         val lower = line.lowercase()
@@ -97,21 +99,7 @@ class GameLogWatcher {
     }
 }
 
-/** 脱敏工具：从日志文本中移除 AccessToken、RefreshToken、UUID 等敏感字段。 */
+/** 脱敏工具：统一委托给 core/diagnostics 的 Redactor。 */
 object LogRedactor {
-    private val patterns = listOf(
-        Regex("""(?i)(access[_-]?token["'\s:=]+)([A-Za-z0-9._\-]{8,})"""),
-        Regex("""(?i)(refresh[_-]?token["'\s:=]+)([A-Za-z0-9._\-]{8,})"""),
-        Regex("""(?i)(--accessToken\s+)(\S+)"""),
-        Regex("""(?i)(authorization:\s*bearer\s+)(\S+)"""),
-        Regex("""(?i)(session[_-]?token["'\s:=]+)([A-Za-z0-9._\-]{8,})"""),
-    )
-
-    fun redact(text: String): String {
-        var out = text
-        for (p in patterns) {
-            out = p.replace(out) { m -> m.groupValues[1] + "***" }
-        }
-        return out
-    }
+    fun redact(text: String): String = dev.airdevs.air2.core.diagnostics.Redactor.redact(text)
 }

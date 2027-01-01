@@ -37,7 +37,15 @@ object CrashAnalyzer {
 
     /** 从日志中提取可疑 Mod 文件名（.jar 名称）。 */
     fun suspiciousMods(log: String): List<String> {
-        val names = Regex("""([A-Za-z0-9_.\-]+\.jar)""").findAll(log).map { it.groupValues[1] }.toSet()
+        val relevantLines = log.lineSequence().filter { line ->
+            val l = line.lowercase()
+            l.contains("mixin") || l.contains("mod") || l.contains("failed") || l.contains("error") ||
+                l.contains("exception") || l.contains("crash") || l.contains("missing") || l.contains("duplicate")
+        }
+        val names = Regex("""([A-Za-z0-9_.\-]+\.jar)""").findAll(relevantLines.joinToString("\n"))
+            .map { it.groupValues[1] }
+            .filterNot { it.equals("client.jar", true) || it.equals("server.jar", true) }
+            .toSet()
         return names.toList()
     }
 }

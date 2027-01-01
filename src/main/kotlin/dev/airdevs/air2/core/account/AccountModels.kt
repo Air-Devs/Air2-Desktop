@@ -1,6 +1,7 @@
 package dev.airdevs.air2.core.account
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 /** 账户错误类型：UI 依据类型给出对应中文提示与操作。 */
 sealed class AccountError(val code: String, val userMessage: String) {
@@ -29,8 +30,8 @@ data class AccountProfile(
     val id: String,
     val type: String, // microsoft / offline / authlib
     val username: String,
-    val accessToken: String = "",
-    val refreshToken: String = "",
+    @Transient val accessToken: String = "",
+    @Transient val refreshToken: String = "",
     val expiresAtEpochMs: Long = 0L,
     val characters: List<CharacterProfile> = emptyList(),
     val selectedCharacterId: String? = null,

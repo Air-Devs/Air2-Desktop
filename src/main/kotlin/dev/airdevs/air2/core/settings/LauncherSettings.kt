@@ -1,6 +1,7 @@
 package dev.airdevs.air2.core.settings
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
@@ -14,7 +15,7 @@ data class ProxySettings(
     val host: String = "",
     val port: Int = 0,
     val username: String = "",
-    val password: String = "",
+    @Transient val password: String = "",
 ) {
     val enabled: Boolean get() = type != "NONE" && host.isNotBlank() && port in 1..65535
     fun toJavaProxyHost(): String? = if (enabled) "$host:$port" else null
@@ -63,14 +64,18 @@ class LauncherConfigStore(
             Files.createDirectories(file.parent)
             val tmp = file.resolveSibling(file.fileName.toString() + ".tmp")
             Files.writeString(tmp, json.encodeToString(config))
-            Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            try {
+                Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            } catch (_: Exception) {
+                Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
         }
     }
 
     /** 旧 schema 迁移：补齐新字段、规范化非法值。 */
     fun migrate(config: LauncherConfig): LauncherConfig {
         val migrated = config.copy(
-            schemaVersion = 2,
+            schemaVersion = maxOf(config.schemaVersion, 2),
             downloadConcurrency = config.downloadConcurrency.coerceIn(1, 64),
             rateLimitKBps = config.rateLimitKBps.coerceAtLeast(0),
             language = if (config.language.isBlank()) "zh-CN" else config.language,

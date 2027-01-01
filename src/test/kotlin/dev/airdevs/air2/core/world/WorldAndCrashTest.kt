@@ -89,6 +89,37 @@ class WorldAndCrashTest {
     }
 
     @Test
+    fun `world manager rejects path traversal and hot backups`() {
+        val root = Files.createTempDirectory("air2-worldsafe")
+        try {
+            val saves = root.resolve("saves")
+            Files.createDirectories(saves.resolve("w"))
+            Files.writeString(saves.resolve("w/level.dat"), "x")
+            val manager = WorldManager(saves, root.resolve("backups"))
+            assertEquals(null, manager.backup("../evil", "t"))
+            assertFalse(manager.restore(root.resolve("backups"), "../evil"))
+            Files.writeString(saves.resolve("w/session.lock"), "lock")
+            assertEquals(null, manager.backup("w", "t"))
+            assertFalse(manager.restore(root.resolve("backups/any"), "w"))
+        } finally {
+            root.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `unified redactor covers password uuid and token variants`() {
+        val raw = "password=secretpass session_token=abc123456 uuid=12345678-1234-1234-1234-1234567890ab client_secret=cs123456 api_key=k123456"
+        val out = DiagnosticExporter.redact(raw)
+        assertFalse(out.contains("secretpass"))
+        assertFalse(out.contains("abc123456"))
+        assertFalse(out.contains("cs123456"))
+        assertFalse(out.contains("k123456"))
+        assertFalse(out.contains("12345678-1234-1234-1234-1234567890ab"))
+        assertTrue(DiagnosticExporter.containsSecrets(raw))
+        assertFalse(DiagnosticExporter.containsSecrets("nothing sensitive here"))
+    }
+
+    @Test
     fun `diagnostics redaction and update verification`() {
         val report = DiagnosticExporter.build(
             mapOf("OS" to "Windows"), listOf("Java 21"),
@@ -102,6 +133,8 @@ class WorldAndCrashTest {
         assertFalse(UpdateVerifier.verifyHash("hello".toByteArray(), "bad"))
         assertTrue(UpdateVerifier.isNewer("1.0.10", "1.0.9"))
         assertFalse(UpdateVerifier.isNewer("1.0.9", "1.0.10"))
+        assertTrue(UpdateVerifier.isNewer("1.0.0", "1.0.0-beta.1"))
+        assertFalse(UpdateVerifier.isNewer("1.0.0-beta.1", "1.0.0"))
         assertFalse(UpdateVerifier.verifySignature("x".toByteArray(), "", ByteArray(0)))
     }
 }

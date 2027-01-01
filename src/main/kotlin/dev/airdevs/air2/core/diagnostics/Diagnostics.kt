@@ -5,15 +5,23 @@ import java.nio.file.Path
 data class DiagnosticReport(val fileName: String, val content: String)
 
 /** 诊断包脱敏导出：收集系统/Java/日志信息，导出前扫描并移除 token、密码、UUID 等敏感字段。 */
-object DiagnosticExporter {
+/** 统一脱敏器：日志、诊断包共用同一套规则。 */
+object Redactor {
     private val sensitive = listOf(
         Regex("""(?i)(access[_-]?token["'\s:=]+)([A-Za-z0-9._\-]{6,})"""),
         Regex("""(?i)(refresh[_-]?token["'\s:=]+)([A-Za-z0-9._\-]{6,})"""),
+        Regex("""(?i)(session[_-]?token["'\s:=]+)([A-Za-z0-9._\-]{6,})"""),
+        Regex("""(?i)(client[_-]?secret["'\s:=]+)([A-Za-z0-9._\-]{6,})"""),
+        Regex("""(?i)(api[_-]?key["'\s:=]+)([A-Za-z0-9._\-]{6,})"""),
         Regex("""(?i)(password["'\s:=]+)(\S+)"""),
         Regex("""(?i)(authorization:\s*bearer\s+)(\S+)"""),
         Regex("""(?i)(--accessToken\s+)(\S+)"""),
+        Regex("""(?i)(--refreshToken\s+)(\S+)"""),
+        Regex("""(?i)(--session\s+)([A-Za-z0-9._\-]{6,})"""),
+        Regex("""(?i)\b(token["'\s:=]+)([A-Za-z0-9._\-]{6,})"""),
     )
     private val uuid = Regex("""[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}""")
+    private val secretHint = Regex("""(?i)(access[_-]?token|refresh[_-]?token|session[_-]?token|client[_-]?secret|api[_-]?key|password|authorization:\s*bearer|--accessToken|--refreshToken|--session)""")
 
     fun redact(text: String): String {
         var out = text
@@ -23,7 +31,12 @@ object DiagnosticExporter {
     }
 
     fun containsSecrets(text: String): Boolean =
-        sensitive.any { it.containsMatchIn(text) } || uuid.containsMatchIn(text)
+        secretHint.containsMatchIn(text) || uuid.containsMatchIn(text)
+}
+
+object DiagnosticExporter {
+    fun redact(text: String): String = Redactor.redact(text)
+    fun containsSecrets(text: String): Boolean = Redactor.containsSecrets(text)
 
     fun build(systemInfo: Map<String, String>, javaList: List<String>, logs: List<String>): DiagnosticReport {
         val body = buildString {

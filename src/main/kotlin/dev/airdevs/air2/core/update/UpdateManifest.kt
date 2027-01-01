@@ -52,6 +52,12 @@ object UpdateVerifier {
             val x = a.getOrElse(i) { 0 }; val y = b.getOrElse(i) { 0 }
             if (x != y) return x > y
         }
-        return false
+        // 同版本号时：正式版 > 预发布版；同为预发布则按字典序比较
+        val ra = remote.trim().substringAfter("-", "")
+        val rb = current.trim().substringAfter("-", "")
+        if (ra == rb) return false
+        if (ra.isEmpty()) return true
+        if (rb.isEmpty()) return false
+        return ra > rb
     }
 }

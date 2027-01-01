@@ -82,6 +82,9 @@ class AddonSystemTest {
             assertEquals(ModpackFormat.CURSEFORGE_ZIP, ModpackDetector.parse(cf).format)
 
             assertEquals("UnknownMod", ModTranslations.translate("unknownmod", "UnknownMod"))
+            assertTrue(AddonManager.versionSatisfies("1.2.3", ">=1.2.0"))
+            assertFalse(AddonManager.versionSatisfies("1.2.3", "^2.0.0"))
+            assertTrue(AddonManager.versionSatisfies("1.2.3", "1.2.x"))
             assertEquals("钠 · 渲染优化", ModTranslations.translate("sodium", "x"))
         } finally {
             dir.toFile().deleteRecursively()

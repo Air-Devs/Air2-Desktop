@@ -50,20 +50,48 @@ class WorldManager(private val savesDir: Path, private val backupsDir: Path) {
     }
 
     fun backup(worldName: String, timestamp: String): Path? {
+        if (!isSafeName(worldName) || !isSafeName(timestamp)) return null
         val world = savesDir.resolve(worldName)
         if (!world.exists()) return null
+        // 热备份可能导致存档不一致：存在 session.lock 时拒绝
+        if (world.resolve("session.lock").exists()) return null
         val target = backupsDir.resolve("$worldName-$timestamp")
         copyDirectory(world, target)
         return target
     }
 
     fun restore(backupDir: Path, worldName: String): Boolean {
-        if (!backupDir.exists()) return false
+        if (!isSafeName(worldName)) return false
+        if (!backupDir.exists() || !backupDir.toFile().isDirectory) return false
+        if (!backupDir.startsWith(backupsDir.normalize())) return false
         val target = savesDir.resolve(worldName)
-        if (target.exists()) target.toFile().deleteRecursively()
-        copyDirectory(backupDir, target)
-        return true
+        if (target.resolve("session.lock").exists()) return false
+        // 先复制到临时目录，成功后再替换，失败时保留原存档
+        val staging = savesDir.resolve("$worldName.restoring")
+        return try {
+            if (staging.exists()) staging.toFile().deleteRecursively()
+            copyDirectory(backupDir, staging)
+            if (target.exists()) {
+                val old = savesDir.resolve("$worldName.old")
+                if (old.exists()) old.toFile().deleteRecursively()
+                if (!target.toFile().renameTo(old.toFile())) throw IllegalStateException("无法替换旧存档")
+                if (!staging.toFile().renameTo(target.toFile())) {
+                    old.toFile().renameTo(target.toFile())
+                    throw IllegalStateException("无法写入新存档")
+                }
+                old.toFile().deleteRecursively()
+            } else {
+                if (!staging.toFile().renameTo(target.toFile())) throw IllegalStateException("无法写入存档")
+            }
+            true
+        } catch (_: Exception) {
+            runCatching { if (staging.exists()) staging.toFile().deleteRecursively() }
+            false
+        }
     }
+
+    private fun isSafeName(name: String): Boolean =
+        name.isNotBlank() && name != "." && name != ".." && !name.contains('/') && !name.contains('\\')
 
     fun backups(): List<Path> = if (!backupsDir.exists()) emptyList() else
         backupsDir.toFile().listFiles()?.filter { it.isDirectory }?.map { it.toPath() }?.sortedByDescending { it.name } ?: emptyList()
@@ -98,7 +126,13 @@ object ServerPingParser {
         val desc = root["description"]
         val motd = when (desc) {
             is kotlinx.serialization.json.JsonPrimitive -> desc.content
-            is kotlinx.serialization.json.JsonObject -> desc["text"]?.jsonPrimitive?.content ?: ""
+            is kotlinx.serialization.json.JsonObject -> {
+                val base = desc["text"]?.jsonPrimitive?.content ?: ""
+                val extra = (desc["extra"] as? kotlinx.serialization.json.JsonArray)?.joinToString("") { el ->
+                    (el as? kotlinx.serialization.json.JsonObject)?.get("text")?.jsonPrimitive?.content ?: ""
+                } ?: ""
+                base + extra
+            }
             else -> ""
         }
         val version = (root["version"] as? kotlinx.serialization.json.JsonObject)?.get("name")?.jsonPrimitive?.content ?: ""

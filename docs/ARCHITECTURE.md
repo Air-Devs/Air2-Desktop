@@ -32,7 +32,7 @@ core/          (纯 Kotlin 业务核心，无 Compose / 无 java.awt / 无 UI �
 | `.../core/download/` | 下载缓存（ETag/SHA1 复用、LRU 清理）、可持久化任务队列与并发/限速/代理配置 | JDK、kotlinx-serialization-json |
 | `.../core/account/` | 账户错误类型、多角色选择、皮肤/披风更新 | JDK、kotlinx-serialization-json |
 | `.../core/java/` | JVM 参数预设（含 Log4j 漏洞缓解）、托管 Java 下载描述 | JDK、kotlinx-serialization-json |
-| `.../core/launch/` | 实例锁、进程优先级、退出码解释、常驻日志观察器、日志脱敏 | JDK、kotlinx-serialization-json |
+| `.../core/launch/` | 实例锁、进程优先级枚举、退出码解释、常驻日志观察器、日志脱敏（统一委托 Redactor） | JDK、kotlinx-serialization-json |
 | `.../core/addon/` | Addon 统一抽象、Mod jar 元数据解析、依赖冲突检查、模组中文名映射 | JDK、kotlinx-serialization-json |
 | `.../core/modpack/` | 整合包 provider（Modrinth / CurseForge / HMCL / MultiMC）格式识别与清单解析 | JDK、kotlinx-serialization-json |
 | `.../core/world/` | 世界列表/备份/还原、服务器 ping JSON 解析 | JDK、kotlinx-serialization-json |
@@ -40,7 +40,7 @@ core/          (纯 Kotlin 业务核心，无 Compose / 无 java.awt / 无 UI �
 | `.../core/settings/` | 配置 schema 迁移、导入导出（脱敏）、代理/窗口状态、多语言字符串表 | JDK、kotlinx-serialization-json |
 | `.../core/diagnostics/` | 诊断包生成与脱敏导出 | JDK |
 | `.../core/update/` | 更新清单、SHA-256 与签名校验、版本比较 | JDK、kotlinx-serialization-json |
-| `src/test/kotlin/dev/airdevs/air2/` | JUnit 5 单元测试（与 main 包结构镜像） | `core`、`kotlin.test` |
+| `src/test/kotlin/dev/airdevs/air2/` | JUnit 5 单元测试（覆盖 core 主要模块，部分模块测试合并在同文件） | `core`、`kotlin.test` |
 | `docs/` | 设计文档（`PLUGIN-SYSTEM.md`、`ROADMAP.md`、`ARCHITECTURE.md`）与原型 | 无 |
 
 ## 插件系统

@@ -91,7 +91,13 @@ class DownloadCache(
         Files.createDirectories(root)
         val tmp = root.resolve("cache-index.json.tmp")
         Files.writeString(tmp, json.encodeToString(index))
-        runCatching { Files.move(tmp, indexPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING) }
+        runCatching {
+            try {
+                Files.move(tmp, indexPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            } catch (_: Exception) {
+                Files.move(tmp, indexPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
+        }
     }
 
     companion object {
