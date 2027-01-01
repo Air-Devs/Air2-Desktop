@@ -56,7 +56,7 @@ internal fun PluginExtensionsTab() {
                 CatalogEntryRow(
                     title = slot.title,
                     description = slot.description,
-                    code = slot.slot,
+                    code = slot.id,
                     chips = listOf(if (slot.ios) "iOS 兼容" else "桌面扩展", slot.layer.label),
                 )
                 if (index != PluginSlots.all.lastIndex) CatalogDivider()
@@ -67,7 +67,7 @@ internal fun PluginExtensionsTab() {
                 CatalogEntryRow(
                     title = page.title,
                     description = page.description,
-                    code = page.slot,
+                    code = page.id,
                     chips = listOf(if (page.ios) "iOS 兼容" else "桌面扩展", page.layer.label),
                 )
                 if (index != PluginPages.all.lastIndex) CatalogDivider()
