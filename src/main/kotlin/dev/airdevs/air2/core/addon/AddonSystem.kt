@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.JsonElement
 import java.nio.file.Path
 import java.util.zip.ZipFile
 import kotlin.io.path.exists
@@ -160,6 +161,9 @@ class AddonManager(private val modsDir: Path) {
         }
     }
 }
+
+private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.content
+private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
 
 /** 模组中文名映射（本地静态映射，后续可接远程表）。 */
 object ModTranslations {

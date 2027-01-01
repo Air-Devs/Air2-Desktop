@@ -6,8 +6,9 @@ import kotlin.io.path.exists
 
 data class IntegrityReport(
     val missingFiles: List<String>,
-    val ok: Boolean get() = missingFiles.isEmpty(),
-)
+) {
+    val ok: Boolean get() = missingFiles.isEmpty()
+}
 
 /** 检查实例目录中必要的组件（版本 json、jar、libraries、assets 索引等）是否齐全。 */
 object InstanceIntegrity {
