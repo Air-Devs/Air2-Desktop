@@ -18,6 +18,7 @@ class LaunchCoreTest {
         assertTrue(w.crashSignals >= 1)
         assertTrue(w.looksCrashed())
         assertEquals(3, w.lines)
+        assertEquals("FATAL", w.feed("[10:00:03] [main/FATAL] boom ERROR"))
     }
 
     @Test
@@ -53,6 +54,5 @@ class LaunchCoreTest {
         assertTrue(GameExit(0).explanation.contains("正常"))
         assertTrue(GameExit(-1).crashed)
         assertTrue(GameExit(134).explanation.contains("SIGABRT"))
-        assertEquals("FATAL", w.feed("[10:00:03] [main/FATAL] boom ERROR"))
     }
 }
