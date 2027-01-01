@@ -61,12 +61,12 @@ object JavaRuntimeDetector {
 
     fun detectSystem(env: Map<String, String> = System.getenv()): List<JavaRuntime> {
         val candidates = linkedSetOf<Path>()
-        env["JAVA_HOME"]?.takeIf { it.isNotBlank() }?.let { candidates += Path.of(it) }
+        env["JAVA_HOME"]?.takeIf { it.isNotBlank() }?.let { candidates.add(Path.of(it)) }
         // PATH 中的 java 可执行文件所在目录的上一级作为 home 候选
         val pathKey = env.keys.firstOrNull { it.equals("PATH", ignoreCase = true) }
         env[pathKey]?.split(java.io.File.pathSeparator)?.forEach { dir ->
             val p = Path.of(dir)
-            javaExecutable(p)?.let { exe -> candidates += exe.parent?.parent ?: p }
+            javaExecutable(p)?.let { exe -> candidates.add(exe.parent?.parent ?: p) }
         }
         return candidates.mapNotNull { home ->
             val exe = javaExecutable(home) ?: return@mapNotNull null
@@ -124,7 +124,7 @@ object JavaRuntimeDetector {
         fun walk(dir: Path, depth: Int) {
             if (depth > maxDepth) return
             if (javaExecutable(dir) != null) {
-                homes += dir
+                homes.add(dir)
                 return
             }
             runCatching {
