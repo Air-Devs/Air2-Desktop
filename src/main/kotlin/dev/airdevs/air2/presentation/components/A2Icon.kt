@@ -37,7 +37,7 @@ fun A2IconTile(
     containerColor: Color? = null,
     contentDescription: String? = null,
 ) {
-    val bg = containerColor ?: A2Colors.current.surfaceHigh
+    val bg = containerColor ?: A2Colors.current.surfaceContainerHigh
     Box(
         modifier = modifier
             .size(size)

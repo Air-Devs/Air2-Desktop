@@ -82,7 +82,7 @@ fun A2Chip(
     val colors = A2Colors.current
     Surface(
         modifier = modifier.height(28.dp),
-        color = containerColor ?: colors.surfaceHigh,
+        color = containerColor ?: colors.surfaceContainerHigh,
         contentColor = contentColor ?: colors.onSurfaceVariant,
         shape = RoundedCornerShape(999.dp),
     ) {
@@ -109,7 +109,7 @@ fun A2PrimaryButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = colors.primary,
             contentColor = colors.onPrimary,
-            disabledContainerColor = colors.surfaceHigh,
+            disabledContainerColor = colors.surfaceContainerHigh,
             disabledContentColor = colors.onSurfaceVariant,
         ),
         contentPadding = PaddingValues(horizontal = 20.dp),
@@ -193,7 +193,7 @@ fun A2Switch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Mod
             checkedThumbColor = colors.onPrimary,
             checkedTrackColor = colors.primary,
             uncheckedThumbColor = colors.outline,
-            uncheckedTrackColor = colors.surfaceHighest,
+            uncheckedTrackColor = colors.surfaceContainerHighest,
             uncheckedBorderColor = colors.outlineVariant,
         ),
     )
