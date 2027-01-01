@@ -60,7 +60,7 @@
 
 ### 7. Mod / 资源 / 光影 / 数据包
 - [P1] Mod 启用禁用 / 删除 / 更新提醒 / 依赖冲突｜HMCL / Prism｜按 hash 匹配 Modrinth / CurseForge｜验收：禁用生效、缺依赖有提示 （启停/删除与依赖冲突检查核心逻辑已实现，未接入 UI；更新提醒待资源 API）
-- [P1] Addon 统一抽象（Mod/资源包/光影/数据包）｜HMCL `AddonLoader`、`LocalAddonManager`、`RemoteAddonRepository`、`AddonCheckUpdatesTask`｜统一安装/启停/更新检查｜验收：四类资源共用一套管理流程
+- [P1] Addon 统一抽象（Mod/资源包/光影/数据包）｜HMCL `AddonLoader`、`LocalAddonManager`、`RemoteAddonRepository`、`AddonCheckUpdatesTask`｜统一安装/启停/更新检查｜验收：四类资源共用一套管理流程（核心逻辑已实现多目录扫描与 Mod 启停/删除，未接入 UI；统一安装与远程更新检查待资源 API）
 - [P1] Mod jar 元数据解析与依赖解析｜PCL-CE `ModParser`（JarInJar、Maven 坐标、依赖类型/冲突、问题列表）｜读取 Fabric/Forge/NeoForge/Quilt 元数据｜验收：能识别缺失依赖、重复 Mod 与冲突 （核心逻辑已实现，未接入 UI；解析 Fabric/Quilt/Forge/NeoForge/旧 Forge 元数据，依赖检查支持缺失/重复/简化版本约束/服务端 side 跳过）
 - [P1] 资源包 / 光影 / 数据包排序、截图与存档浏览备份｜Prism / PCL｜拖拽排序与备份还原可用
 - [P1] 模组中文名映射｜HMCL `ModTranslations`｜按 Modrinth/CurseForge 映射中文名｜验收：列表显示中文名 （核心逻辑已实现，当前为内置静态表，未接远程映射）
@@ -88,7 +88,7 @@
 ### 12. 设置与持久化
 - [P0] 补齐下载并发/限速/代理/日志级别/窗口位置记忆/界面缩放并持久化｜A2SettingsStore 已起步｜验收：重启全保留，导入导出可用
 - [P0] 全局默认 + 实例覆盖的继承式设置｜HMCL `InheritableProperty`、`SettingsManager`、`SettingsMap`｜实例可覆盖全局默认｜验收：修改全局不影响已覆盖实例
-- [P1] 代理配置（HTTP/SOCKS5、类型、认证）｜HMCL `ProxyManager/ProxyType`｜下载与登录共用｜验收：代理设置生效并持久化 （配置模型核心逻辑已实现，未接入 UI；代理密码不落盘，导出时脱敏）
+- [P1] 代理配置（HTTP/SOCKS5、类型、认证）｜HMCL `ProxyManager/ProxyType`｜下载与登录共用｜验收：代理设置生效并持久化 （配置模型核心逻辑已实现，未接入 UI；代理地址/端口/用户名写入配置，密码存入 AES-GCM 加密凭据存储并在加载时恢复，导出时脱敏）
 - [P1] 配置迁移与导入导出｜HMCL `LegacyConfigMigrator`、`GameSettingsPresets`｜旧版本配置迁移、预设｜验收：导入后设置完整 （核心逻辑已实现，未接入 UI）
 - [P1] 多语言（zh-CN / en-US）、主题背景、动效开关、无障碍（键盘导航/高对比/减少动态）｜HMCL / Prism、PCL-CE `Theme/Background/IconPacks`｜验收：即时生效
 - [P1] 窗口状态持久化与任务栏进度｜PCL-CE `WindowStateStore`、`TaskbarProgress`（Windows/Linux）、`LinuxDesktopEntry`｜记住位置/大小、任务栏显示下载/启动进度、Linux 桌面入口｜验收：重启恢复窗口位置 （仅窗口状态模型已实现；窗口记忆与任务栏进度待接入）

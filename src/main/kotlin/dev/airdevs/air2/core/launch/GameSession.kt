@@ -45,12 +45,12 @@ class InstanceLockStore(private val dir: Path) {
     }
 
     /** 读取锁记录；若记录中的 PID 已不存在（需由调用方提供存活判定）则视为过期锁。 */
-    fun stale(instanceId: String, isAlive: (Long) -> Boolean): Boolean {
+    fun stale(instanceId: String, isAlive: (Long) -> Boolean): Boolean = runCatching {
         val f = lockFile(instanceId)
         if (!f.exists()) return false
         val pid = f.readText().substringBefore(',').toLongOrNull() ?: return true
-        return pid > 0 && !isAlive(pid)
-    }
+        pid > 0 && !isAlive(pid)
+    }.getOrDefault(false)
 }
 
 /**

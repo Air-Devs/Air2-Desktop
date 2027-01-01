@@ -152,17 +152,22 @@ class AddonManager(private val modsDir: Path) {
                 val base = r.removePrefix("^")
                 return compareVersions(actual, base) >= 0 && majorOf(actual) == majorOf(base)
             }
-            if (r.startsWith("~")) return compareVersions(actual, r.removePrefix("~")) >= 0 && majorOf(actual) == majorOf(r.removePrefix("~"))
+            if (r.startsWith("~")) {
+                val base = r.removePrefix("~")
+                return compareVersions(actual, base) >= 0 && minorOf(actual) == minorOf(base) && majorOf(actual) == majorOf(base)
+            }
             if (r.contains("x") || r.contains("X") || r.contains("*")) {
                 val prefix = r.split('.', '-').takeWhile { it != "x" && it != "X" && it != "*" }
                 val actualParts = actual.split('.', '-')
                 return prefix.indices.all { i -> actualParts.getOrNull(i) == prefix[i] }
             }
             if (r.contains("[") || r.contains(",") || r.contains("(")) return true // Maven 复杂区间暂不判定
-            return actual.isBlank() || compareVersions(actual, r) == 0 || actual.startsWith(r)
+            if (actual.isBlank()) return false
+            return compareVersions(actual, r) == 0 || actual.startsWith(r)
         }
 
         private fun majorOf(v: String): Int = v.trim().removePrefix("v").split('.', '-').firstOrNull()?.toIntOrNull() ?: 0
+        private fun minorOf(v: String): Int = v.trim().removePrefix("v").split('.', '-').getOrNull(1)?.toIntOrNull() ?: 0
 
         fun compareVersions(a: String, b: String): Int {
             fun parts(v: String) = v.trim().removePrefix("v").substringBefore("-").split('.').map { it.toIntOrNull() ?: 0 }

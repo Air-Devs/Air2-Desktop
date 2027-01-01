@@ -86,6 +86,9 @@ class AddonSystemTest {
             assertTrue(AddonManager.versionSatisfies("1.2.3", ">=1.2.0"))
             assertFalse(AddonManager.versionSatisfies("1.2.3", "^2.0.0"))
             assertTrue(AddonManager.versionSatisfies("1.2.3", "1.2.x"))
+            assertTrue(AddonManager.versionSatisfies("1.2.9", "~1.2.3"))
+            assertFalse(AddonManager.versionSatisfies("1.9.0", "~1.2.3"))
+            assertFalse(AddonManager.versionSatisfies("", ">=1.0.0"))
             assertEquals("钠 · 渲染优化", ModTranslations.translate("sodium", "x"))
         } finally {
             dir.toFile().deleteRecursively()

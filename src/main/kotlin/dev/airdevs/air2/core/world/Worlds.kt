@@ -36,7 +36,7 @@ class WorldManager(private val savesDir: Path, private val backupsDir: Path) {
     fun list(): List<WorldInfo> {
         if (!savesDir.exists()) return emptyList()
         return runCatching {
-            savesDir.toFile().listFiles()?.filter { it.isDirectory }?.map { dir ->
+            savesDir.toFile().listFiles()?.filter { it.isDirectory && !it.name.endsWith(".restoring") && !it.name.endsWith(".old") }?.map { dir ->
                 val path = dir.toPath()
                 WorldInfo(
                     name = dir.name,
@@ -56,8 +56,19 @@ class WorldManager(private val savesDir: Path, private val backupsDir: Path) {
         // 热备份可能导致存档不一致：存在 session.lock 时拒绝
         if (world.resolve("session.lock").exists()) return null
         val target = backupsDir.resolve("$worldName-$timestamp")
-        copyDirectory(world, target)
-        return target
+        if (target.exists()) return null
+        val staging = backupsDir.resolve("$worldName-$timestamp.partial")
+        return try {
+            if (staging.exists()) staging.toFile().deleteRecursively()
+            copyDirectory(world, staging)
+            if (!staging.toFile().renameTo(target.toFile())) {
+                staging.toFile().deleteRecursively()
+                null
+            } else target
+        } catch (_: Exception) {
+            runCatching { if (staging.exists()) staging.toFile().deleteRecursively() }
+            null
+        }
     }
 
     fun restore(backupDir: Path, worldName: String): Boolean {
@@ -119,6 +130,14 @@ class WorldManager(private val savesDir: Path, private val backupsDir: Path) {
 /** 服务器状态 ping 响应解析（MOTD / 在线人数 / 延迟）。 */
 data class ServerPingResult(val online: Boolean, val players: Int = 0, val maxPlayers: Int = 0, val motd: String = "", val latencyMs: Long = -1, val version: String = "")
 
+private fun flattenMOTD(el: kotlinx.serialization.json.JsonElement): String {
+    if (el is kotlinx.serialization.json.JsonPrimitive) return el.content
+    val obj = el as? kotlinx.serialization.json.JsonObject ?: return ""
+    val base = obj["text"]?.jsonPrimitive?.content ?: ""
+    val extra = (obj["extra"] as? kotlinx.serialization.json.JsonArray)?.joinToString("") { flattenMOTD(it) } ?: ""
+    return base + extra
+}
+
 object ServerPingParser {
     fun parse(json: String, latencyMs: Long = -1): ServerPingResult = runCatching {
         val root = kotlinx.serialization.json.Json.parseToJsonElement(json).jsonObject
@@ -126,13 +145,7 @@ object ServerPingParser {
         val desc = root["description"]
         val motd = when (desc) {
             is kotlinx.serialization.json.JsonPrimitive -> desc.content
-            is kotlinx.serialization.json.JsonObject -> {
-                val base = desc["text"]?.jsonPrimitive?.content ?: ""
-                val extra = (desc["extra"] as? kotlinx.serialization.json.JsonArray)?.joinToString("") { el ->
-                    (el as? kotlinx.serialization.json.JsonObject)?.get("text")?.jsonPrimitive?.content ?: ""
-                } ?: ""
-                base + extra
-            }
+            is kotlinx.serialization.json.JsonObject -> flattenMOTD(desc)
             else -> ""
         }
         val version = (root["version"] as? kotlinx.serialization.json.JsonObject)?.get("name")?.jsonPrimitive?.content ?: ""

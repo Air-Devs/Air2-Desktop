@@ -30,8 +30,8 @@ object Redactor {
         return out
     }
 
-    fun containsSecrets(text: String): Boolean =
-        secretHint.containsMatchIn(text) || uuid.containsMatchIn(text)
+    /** 仅当文本中仍存在可被脱敏的实际敏感值时返回 true；已脱敏为 *** 的文本返回 false。 */
+    fun containsSecrets(text: String): Boolean = redact(text) != text
 }
 
 object DiagnosticExporter {

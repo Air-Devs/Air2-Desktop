@@ -1,6 +1,13 @@
 package dev.airdevs.air2.core.account
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import dev.airdevs.air2.core.security.CredentialStore
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.exists
+import kotlin.io.path.readText
 import kotlinx.serialization.Transient
 
 /** 账户错误类型：UI 依据类型给出对应中文提示与操作。 */
@@ -97,4 +104,39 @@ class AccountManager(initial: List<AccountProfile> = emptyList()) {
         })
         return true
     }
+}
+
+/**
+ * 账户持久化：账号元数据写入 JSON（accessToken / refreshToken 因 @Transient 不落盘），
+ * 令牌单独存入加密的 CredentialStore，重启后自动恢复登录态。
+ */
+class AccountStore(
+    private val file: Path,
+    private val credentials: CredentialStore,
+    private val json: Json = Json { ignoreUnknownKeys = true; prettyPrint = true; encodeDefaults = true },
+) {
+    private fun tokenKey(id: String, field: String) = "account.$id.$field"
+
+    fun save(manager: AccountManager) {
+        runCatching {
+            Files.createDirectories(file.parent)
+            Files.writeString(file, json.encodeToString(manager.all()))
+            manager.all().forEach { acc ->
+                if (acc.accessToken.isNotEmpty()) credentials.put(tokenKey(acc.id, "access"), acc.accessToken)
+                if (acc.refreshToken.isNotEmpty()) credentials.put(tokenKey(acc.id, "refresh"), acc.refreshToken)
+            }
+        }
+    }
+
+    fun load(): AccountManager = runCatching {
+        if (!file.exists()) return AccountManager()
+        val stored = json.decodeFromString<List<AccountProfile>>(file.readText())
+        val restored = stored.map { acc ->
+            acc.copy(
+                accessToken = credentials.get(tokenKey(acc.id, "access")).orEmpty(),
+                refreshToken = credentials.get(tokenKey(acc.id, "refresh")).orEmpty(),
+            )
+        }
+        AccountManager(restored)
+    }.getOrDefault(AccountManager())
 }

@@ -52,12 +52,22 @@ object UpdateVerifier {
             val x = a.getOrElse(i) { 0 }; val y = b.getOrElse(i) { 0 }
             if (x != y) return x > y
         }
-        // 同版本号时：正式版 > 预发布版；同为预发布则按字典序比较
+        // 同版本号时：正式版 > 预发布版；同为预发布则按 SemVer 分段比较（beta.10 > beta.2）
         val ra = remote.trim().substringAfter("-", "")
         val rb = current.trim().substringAfter("-", "")
         if (ra == rb) return false
         if (ra.isEmpty()) return true
         if (rb.isEmpty()) return false
-        return ra > rb
+        val pa = ra.split('.')
+        val pb = rb.split('.')
+        for (i in 0 until maxOf(pa.size, pb.size)) {
+            val x = pa.getOrNull(i); val y = pb.getOrNull(i)
+            if (x == null) return false
+            if (y == null) return true
+            val xi = x.toIntOrNull(); val yi = y.toIntOrNull()
+            if (xi != null && yi != null) { if (xi != yi) return xi > yi }
+            else { val cmp = x.compareTo(y); if (cmp != 0) return cmp > 0 }
+        }
+        return false
     }
 }

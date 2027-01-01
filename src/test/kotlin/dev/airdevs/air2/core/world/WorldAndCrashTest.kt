@@ -80,6 +80,8 @@ class WorldAndCrashTest {
             store.save(migrated)
             assertEquals(64, store.load().downloadConcurrency)
             assertFalse(store.exportSanitized(migrated).contains("secret"))
+            assertFalse(Files.readString(dir.resolve("config.json")).contains("secret"))
+            assertEquals("secret", store.load().proxy.password)
             assertTrue(store.importConfig(store.exportSanitized(migrated)).isSuccess)
             assertEquals("Home", A2Strings.text("nav.home", "en-US"))
             assertEquals("首页", A2Strings.text("nav.home", "zh-CN"))
@@ -117,6 +119,8 @@ class WorldAndCrashTest {
         assertFalse(out.contains("12345678-1234-1234-1234-1234567890ab"))
         assertTrue(DiagnosticExporter.containsSecrets(raw))
         assertFalse(DiagnosticExporter.containsSecrets("nothing sensitive here"))
+        assertFalse(DiagnosticExporter.containsSecrets(out))
+        assertFalse(DiagnosticExporter.containsSecrets("accessToken=***"))
     }
 
     @Test
@@ -135,6 +139,7 @@ class WorldAndCrashTest {
         assertFalse(UpdateVerifier.isNewer("1.0.9", "1.0.10"))
         assertTrue(UpdateVerifier.isNewer("1.0.0", "1.0.0-beta.1"))
         assertFalse(UpdateVerifier.isNewer("1.0.0-beta.1", "1.0.0"))
+        assertTrue(UpdateVerifier.isNewer("1.0.0-beta.10", "1.0.0-beta.2"))
         assertFalse(UpdateVerifier.verifySignature("x".toByteArray(), "", ByteArray(0)))
     }
 }

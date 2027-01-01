@@ -53,13 +53,23 @@ data class LauncherConfig(
 class LauncherConfigStore(
     private val file: Path,
     private val json: Json = Json { ignoreUnknownKeys = true; prettyPrint = true; encodeDefaults = true },
+    private val credentials: dev.airdevs.air2.core.security.CredentialStore =
+        dev.airdevs.air2.core.security.CredentialStore(file.parent?.resolve(".credentials") ?: Path.of(".credentials")),
 ) {
     fun load(): LauncherConfig = runCatching {
         if (!file.exists()) return LauncherConfig()
-        migrate(json.decodeFromString<LauncherConfig>(file.readText()))
+        val loaded = migrate(json.decodeFromString<LauncherConfig>(file.readText()))
+        // 代理密码不写入配置文件，从加密凭据存储恢复
+        val password = credentials.get(CRED_PROXY_PASSWORD).orEmpty()
+        if (password.isNotEmpty()) loaded.copy(proxy = loaded.proxy.copy(password = password)) else loaded
     }.getOrDefault(LauncherConfig())
 
     fun save(config: LauncherConfig) {
+        if (config.proxy.password.isNotEmpty()) {
+            runCatching { credentials.put(CRED_PROXY_PASSWORD, config.proxy.password) }
+        } else {
+            runCatching { credentials.remove(CRED_PROXY_PASSWORD) }
+        }
         runCatching {
             Files.createDirectories(file.parent)
             val tmp = file.resolveSibling(file.fileName.toString() + ".tmp")
@@ -95,6 +105,10 @@ class LauncherConfigStore(
 
     fun importConfig(text: String): Result<LauncherConfig> = runCatching {
         migrate(json.decodeFromString<LauncherConfig>(text))
+    }
+
+    companion object {
+        const val CRED_PROXY_PASSWORD = "proxy.password"
     }
 }
 

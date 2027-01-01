@@ -65,6 +65,7 @@ class DownloadTest {
             val reopened = DownloadQueue(file)
             assertEquals(2, reopened.settings.concurrency)
             assertTrue(reopened.all().isNotEmpty())
+            assertTrue(reopened.all().none { it.state == TaskState.RUNNING })
         } finally {
             dir.toFile().deleteRecursively()
         }

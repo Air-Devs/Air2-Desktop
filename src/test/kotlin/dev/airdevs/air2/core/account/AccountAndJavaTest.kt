@@ -2,6 +2,8 @@ package dev.airdevs.air2.core.account
 
 import dev.airdevs.air2.core.java.JavaProvisioning
 import dev.airdevs.air2.core.java.JvmPresets
+import dev.airdevs.air2.core.security.CredentialStore
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -29,6 +31,26 @@ class AccountAndJavaTest {
         assertEquals("credential_expired", failed.error()?.code)
         assertEquals(AccountError.Unknown, AccountProfile.errorFor("nope"))
         assertNull(acc.copy(errorCode = null).error())
+    }
+
+    @Test
+    fun `account store persists tokens encrypted and restores them`() {
+        val dir = Files.createTempDirectory("air2-accounts")
+        try {
+            val store = AccountStore(dir.resolve("accounts.json"), CredentialStore(dir.resolve(".credentials")))
+            val acc = AccountProfile(
+                id = "1", type = "microsoft", username = "Steve",
+                accessToken = "access-secret-123", refreshToken = "refresh-secret-456",
+                characters = listOf(CharacterProfile("c1", "Steve")),
+            )
+            store.save(AccountManager(listOf(acc)))
+            assertFalse(Files.readString(dir.resolve("accounts.json")).contains("access-secret-123"))
+            val loaded = store.load().all().single()
+            assertEquals("access-secret-123", loaded.accessToken)
+            assertEquals("refresh-secret-456", loaded.refreshToken)
+        } finally {
+            dir.toFile().deleteRecursively()
+        }
     }
 
     @Test
