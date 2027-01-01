@@ -1,0 +1,212 @@
+package dev.airdevs.air2.core.version
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.jsonObject
+
+data class LibraryArtifact(
+    val path: String,
+    val url: String? = null,
+    val sha1: String? = null,
+    val size: Long? = null,
+)
+
+data class Library(
+    val name: String,
+    val artifact: LibraryArtifact? = null,
+    val rules: List<Rule> = emptyList(),
+    val natives: Map<String, String> = emptyMap(),
+)
+
+data class Rule(
+    val action: String,
+    val osName: String? = null,
+    val osArch: String? = null,
+    val features: Map<String, Boolean> = emptyMap(),
+) {
+    fun matches(osName: String, osArch: String, enabledFeatures: Map<String, Boolean>): Boolean {
+        if (this.osName != null && !this.osName.equals(osName, ignoreCase = true)) return false
+        if (this.osArch != null && !this.osArch.equals(osArch, ignoreCase = true)) return false
+        return features.all { (k, v) -> (enabledFeatures[k] ?: false) == v }
+    }
+}
+
+data class JavaVersion(val majorVersion: Int, val component: String? = null)
+
+data class AssetIndex(val id: String, val url: String? = null, val sha1: String? = null, val size: Long? = null)
+
+data class VersionDownloads(val client: LibraryArtifact? = null)
+
+data class VersionArguments(
+    val game: List<JsonElement> = emptyList(),
+    val jvm: List<JsonElement> = emptyList(),
+    val minecraftArguments: String? = null,
+)
+
+data class VersionJson(
+    val id: String,
+    val type: String? = null,
+    val inheritsFrom: String? = null,
+    val mainClass: String? = null,
+    val assets: String? = null,
+    val assetIndex: AssetIndex? = null,
+    val downloads: VersionDownloads = VersionDownloads(),
+    val javaVersion: JavaVersion? = null,
+    val libraries: List<Library> = emptyList(),
+    val arguments: VersionArguments = VersionArguments(),
+    val raw: JsonObject? = null,
+)
+
+object VersionJsonParser {
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    fun parse(text: String): VersionJson {
+        val root = json.parseToJsonElement(text).jsonObject
+        return parseObject(root)
+    }
+
+    fun parseObject(root: JsonObject): VersionJson {
+        val id = root.str("id") ?: error("version json 缺少 id")
+        val assetIndex = root.obj("assetIndex")?.let {
+            AssetIndex(
+                id = it.str("id") ?: "",
+                url = it.str("url"),
+                sha1 = it.str("sha1"),
+                size = it.long("size"),
+            )
+        }
+        val downloads = root.obj("downloads")?.let { d ->
+            VersionDownloads(client = d.obj("client")?.toArtifact())
+        } ?: VersionDownloads()
+        val javaVersion = root.obj("javaVersion")?.let {
+            JavaVersion(
+                majorVersion = it.int("majorVersion") ?: 8,
+                component = it.str("component"),
+            )
+        }
+        val argsObj = root.obj("arguments")
+        val arguments = VersionArguments(
+            game = argsObj?.arr("game") ?: emptyList(),
+            jvm = argsObj?.arr("jvm") ?: emptyList(),
+            minecraftArguments = root.str("minecraftArguments"),
+        )
+        val libraries = root.arr("libraries")?.mapNotNull { el ->
+            (el as? JsonObject)?.toLibrary()
+        } ?: emptyList()
+
+        return VersionJson(
+            id = id,
+            type = root.str("type"),
+            inheritsFrom = root.str("inheritsFrom"),
+            mainClass = root.str("mainClass"),
+            assets = root.str("assets"),
+            assetIndex = assetIndex,
+            downloads = downloads,
+            javaVersion = javaVersion,
+            libraries = libraries,
+            arguments = arguments,
+            raw = root,
+        )
+    }
+
+    private fun JsonObject.toLibrary(): Library? {
+        val name = str("name") ?: return null
+        val artifact = obj("downloads")?.obj("artifact")?.toArtifact()
+        val rules = arr("rules")?.mapNotNull { el -> (el as? JsonObject)?.toRule() } ?: emptyList()
+        val natives = obj("natives")?.mapNotNull { (k, v) ->
+            val s = v.asStringOrNull() ?: return@mapNotNull null
+            k to s
+        }?.toMap() ?: emptyMap()
+        return Library(name = name, artifact = artifact, rules = rules, natives = natives)
+    }
+
+    private fun JsonObject.toRule(): Rule? {
+        val action = str("action") ?: return null
+        val os = obj("os")
+        val features = obj("features")?.mapNotNull { (k, v) ->
+            v.asBooleanOrNull()?.let { k to it }
+        }?.toMap() ?: emptyMap()
+        return Rule(
+            action = action,
+            osName = os?.str("name"),
+            osArch = os?.str("arch"),
+            features = features,
+        )
+    }
+
+    private fun JsonObject.toArtifact(): LibraryArtifact? {
+        val path = str("path") ?: return null
+        return LibraryArtifact(
+            path = path,
+            url = str("url"),
+            sha1 = str("sha1"),
+            size = long("size"),
+        )
+    }
+}
+
+object VersionMerger {
+    /** 合并 inheritsFrom：父版本在前、子版本覆盖；libraries 去重，参数拼接。 */
+    fun merge(child: VersionJson, parent: VersionJson): VersionJson {
+        val libs = LinkedHashMap<String, Library>()
+        (parent.libraries + child.libraries).forEach { lib -> libs[lib.name] = lib }
+        return child.copy(
+            inheritsFrom = null,
+            mainClass = child.mainClass ?: parent.mainClass,
+            assets = child.assets ?: parent.assets,
+            assetIndex = child.assetIndex ?: parent.assetIndex,
+            downloads = VersionDownloads(client = child.downloads.client ?: parent.downloads.client),
+            javaVersion = child.javaVersion ?: parent.javaVersion,
+            libraries = libs.values.toList(),
+            arguments = VersionArguments(
+                game = parent.arguments.game + child.arguments.game,
+                jvm = parent.arguments.jvm + child.arguments.jvm,
+                minecraftArguments = child.arguments.minecraftArguments ?: parent.arguments.minecraftArguments,
+            ),
+        )
+    }
+}
+
+object VersionClasspath {
+    /** 按当前 OS/架构/feature 过滤 libraries，返回 classpath 顺序（libraries + client jar）。 */
+    fun build(
+        version: VersionJson,
+        librariesDir: java.nio.file.Path,
+        clientJar: java.nio.file.Path,
+        osName: String,
+        osArch: String,
+        features: Map<String, Boolean> = emptyMap(),
+    ): List<String> {
+        val paths = mutableListOf<String>()
+        for (lib in version.libraries) {
+            if (!isAllowed(lib.rules, osName, osArch, features)) continue
+            val artifact = lib.artifact ?: continue
+            paths += librariesDir.resolve(artifact.path).toString()
+        }
+        paths += clientJar.toString()
+        return paths
+    }
+
+    fun isAllowed(rules: List<Rule>, osName: String, osArch: String, features: Map<String, Boolean>): Boolean {
+        if (rules.isEmpty()) return true
+        var allowed = false
+        for (rule in rules) {
+            if (rule.matches(osName, osArch, features)) {
+                allowed = rule.action == "allow"
+            }
+        }
+        return allowed
+    }
+}
+
+private fun JsonElement?.asStringOrNull(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
+private fun JsonElement?.asBooleanOrNull(): Boolean? = (this as? JsonPrimitive)?.booleanOrNull
+private fun JsonObject.str(key: String): String? = this[key].asStringOrNull()
+private fun JsonObject.long(key: String): Long? = (this[key] as? JsonPrimitive)?.content?.toLongOrNull()
+private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.content?.toIntOrNull()
+private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
+private fun JsonObject.arr(key: String): List<JsonElement>? = (this[key] as? JsonArray)?.toList()
