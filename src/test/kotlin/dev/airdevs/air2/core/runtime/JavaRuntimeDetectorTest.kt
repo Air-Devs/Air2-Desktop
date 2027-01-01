@@ -29,13 +29,14 @@ class JavaRuntimeDetectorTest {
 
     @Test
     fun `detects java version from release and path`() {
-        val home = Files.createTempDirectory("jdk-17")
+        val parent = Files.createTempDirectory("air2-java-test")
+        val home = parent.resolve("jdk-17").createDirectories()
         try {
             assertEquals(17, JavaRuntimeDetector.detectMajor(home))
             home.resolve("release").writeText("JAVA_VERSION=\"21.0.5\"\n")
             assertEquals(21, JavaRuntimeDetector.detectMajor(home))
         } finally {
-            home.toFile().deleteRecursively()
+            parent.toFile().deleteRecursively()
         }
     }
 
