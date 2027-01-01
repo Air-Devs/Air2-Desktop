@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -133,7 +137,7 @@ fun Air2HomeScreen(
                     QuickEntry("下载游戏", "原版 / 加载器", "minecraft", Modifier.weight(1f)) { onOpenDownloads() }
                     QuickEntry("整合包", "浏览与导入", "modpack", Modifier.weight(1f)) { onOpenDownloads() }
                     QuickEntry("Mod 管理", "启用 / 禁用", "mod", Modifier.weight(1f)) { onOpenVersions() }
-                    QuickEntry("启动设置", "内存 / Java / 主题", "java", Modifier.weight(1f)) { onOpenSettings() }
+                    QuickEntry("启动设置", "内存 / Java / 主题", Icons.Outlined.Tune, Modifier.weight(1f)) { onOpenSettings() }
                 }
             }
         }
@@ -209,7 +213,7 @@ fun Air2HomeScreen(
             }
             A2Card(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    A2IconTile("datapack", size = 38.dp)
+                    A2IconTile(Icons.Outlined.Schedule, size = 38.dp)
                     Column {
                         Text("今日游玩", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                         Text("0 分钟 · 上次启动 2 小时前", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -247,7 +251,7 @@ private fun RecentCard(item: RecentItem, modifier: Modifier = Modifier, onClick:
 }
 
 @Composable
-private fun QuickEntry(title: String, subtitle: String, icon: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun QuickEntry(title: String, subtitle: String, icon: Any, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = A2Colors.current
     Column(
         modifier
@@ -256,7 +260,10 @@ private fun QuickEntry(title: String, subtitle: String, icon: String, modifier: 
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        A2IconTile(icon, size = 36.dp, containerColor = colors.primaryContainer)
+        when (icon) {
+            is String -> A2IconTile(icon, size = 36.dp, containerColor = colors.primaryContainer)
+            is ImageVector -> A2IconTile(icon, size = 36.dp, containerColor = colors.primaryContainer)
+        }
         Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
         Text(subtitle, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
     }

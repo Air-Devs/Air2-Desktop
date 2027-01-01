@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -317,7 +319,7 @@ private fun WorldPanel() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            A2IconTile("datapack", size = 38.dp)
+            A2IconTile(Icons.Outlined.Warning, size = 38.dp)
             Column(Modifier.weight(1f)) {
                 Text("启动前自动备份", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                 Text("保留最近 5 份 · 上次备份 2 小时前", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -425,7 +427,7 @@ private fun LogPanel() {
         }
         A2Card(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                A2IconTile("datapack", size = 38.dp)
+                A2IconTile(Icons.Outlined.Warning, size = 38.dp)
                 Column(Modifier.weight(1f)) {
                     Text("crash-2027-01-01_10.31.45-client.txt", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                     Text("OutOfMemoryError · 堆内存不足", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)

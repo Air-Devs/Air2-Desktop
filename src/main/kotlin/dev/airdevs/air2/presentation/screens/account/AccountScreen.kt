@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.airdevs.air2.presentation.components.A2Card
@@ -115,7 +121,7 @@ fun AccountScreen(modifier: Modifier = Modifier) {
         A2SectionTitle("认证服务器（authlib-injector）", action = { A2TextButton("管理", onClick = { showAuthlib = true }) })
         A2Card(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                A2IconTile("java", size = 38.dp)
+                A2IconTile(Icons.Outlined.Dns, size = 38.dp)
                 Column(Modifier.weight(1f)) {
                     Text("LittleSkin", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                     Text("https://littleskin.cn/api/yggdrasil", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -127,9 +133,9 @@ fun AccountScreen(modifier: Modifier = Modifier) {
         }
 
         A2SectionTitle("登录方式")
-        LoginOption("微软正版账号", "OAuth 设备码登录 · 自动刷新令牌", "minecraft") { showLogin = true }
-        LoginOption("第三方认证（authlib-injector）", "LittleSkin、Yggdrasil 兼容服务器", "java") { showAuthlib = true }
-        LoginOption("离线账号", "自定义用户名 · 不联网验证 · 仅限单机与离线服", "minecraft") { showLogin = true }
+        LoginOption("微软正版账号", "OAuth 设备码登录 · 自动刷新令牌", Icons.Outlined.AccountCircle) { showLogin = true }
+        LoginOption("第三方认证（authlib-injector）", "LittleSkin、Yggdrasil 兼容服务器", Icons.Outlined.Link) { showAuthlib = true }
+        LoginOption("离线账号", "自定义用户名 · 不联网验证 · 仅限单机与离线服", Icons.Outlined.Person) { showLogin = true }
         A2Card(Modifier.fillMaxWidth()) {
             Text(
                 "凭据仅保存在本机安全存储中，不会写入日志或上传；界面展示与日志输出均自动脱敏。错误提示会区分密码错误、网络不可达、SSL 证书问题与服务器响应异常。",
@@ -172,7 +178,7 @@ fun AccountScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LoginOption(title: String, desc: String, icon: String, onClick: () -> Unit) {
+private fun LoginOption(title: String, desc: String, icon: ImageVector, onClick: () -> Unit) {
     val colors = A2Colors.current
     Row(
         Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(14.dp),

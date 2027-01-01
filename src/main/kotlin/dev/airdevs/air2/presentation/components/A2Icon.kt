@@ -1,6 +1,7 @@
 package dev.airdevs.air2.presentation.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -10,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -49,5 +51,32 @@ fun A2IconTile(
         contentAlignment = Alignment.Center,
     ) {
         A2Icon(name, Modifier.size(size * 0.62f), contentDescription)
+    }
+}
+
+/** 当 Air2-icons 没有对应图标时，使用 Material Design 3 图标放进同样的语义容器。 */
+@Composable
+fun A2IconTile(
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+    containerColor: Color? = null,
+    contentDescription: String? = null,
+    tint: Color? = null,
+) {
+    val colors = A2Colors.current
+    val bg = containerColor ?: colors.surfaceContainerHigh
+    Box(
+        modifier = modifier
+            .size(size)
+            .background(bg, RoundedCornerShape(12.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint ?: colors.onSurface,
+            modifier = Modifier.size(size * 0.58f),
+        )
     }
 }
