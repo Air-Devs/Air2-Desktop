@@ -7,7 +7,9 @@ plugins {
 }
 
 group = "dev.airdevs.air2"
-version = "0.1.0"
+// 每次 CI 构建使用递增的补丁版本（1.0.<run_number>），保证 Windows MSI 能按同一 upgradeUuid 升级覆盖安装
+val appVersion = System.getenv("AIR2_VERSION")?.takeIf { it.isNotBlank() } ?: "1.0.0"
+version = appVersion
 
 repositories {
     google()
@@ -39,7 +41,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Air2"
-            packageVersion = "1.0.0"
+            packageVersion = appVersion
 
             description = "Air2 Minecraft Launcher"
             copyright = "© 2026 Air-Devs"

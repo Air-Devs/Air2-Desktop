@@ -61,11 +61,15 @@ jobs:
 
       - name: 打包当前平台
         shell: bash
+        env:
+          AIR2_VERSION: 1.0.${{ github.run_number }}
         run: ./gradlew :packageDistributionForCurrentOS --stacktrace
 
       - name: 生成 Linux 应用目录
         if: runner.os == 'Linux'
         shell: bash
+        env:
+          AIR2_VERSION: 1.0.${{ github.run_number }}
         run: ./gradlew :createDistributable --stacktrace
 
       - name: 生成 Linux 通用归档（Arch 等）
