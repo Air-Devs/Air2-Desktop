@@ -45,7 +45,7 @@ compose.desktop {
 
             linux {
                 menuGroup = "Games"
-                appCategory = "Game"
+                appCategory = "games"
                 shortcut = true
             }
             windows {

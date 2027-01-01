@@ -50,7 +50,9 @@ java -Xmx4G \
 | macOS | Intel x64 / Apple Silicon arm64 | `.dmg` / `.app` |
 | Linux | x64 / ARM64（实验性） | `.deb` + 通用 `.tar.gz`（Arch 等） |
 
-> 构建使用 JDK 21（Gradle 8.11.1）；游戏运行时按版本 JSON 的 `javaVersion.majorVersion` 匹配，支持 Java 8 / 17 / 21 / 25，并优先探测随启动器分发的内置 Java。
+> 构建使用 JDK 21（Gradle 8.11.1）。游戏运行时按版本 JSON 的 `javaVersion.majorVersion` 匹配，支持 Java 8 / 17 / 21 / 25；内置 Java 探测与分发将在运行时模块中实现（规划中）。
+>
+> Windows 7 不受 JDK 21 / Compose Desktop 支持，当前目标为 Windows 10/11；如需 Win7 需另起兼容构建线。
 
 ### 构建方式
 

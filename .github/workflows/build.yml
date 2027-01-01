@@ -55,6 +55,10 @@ jobs:
         with:
           add-job-summary: "on-failure"
 
+      - name: 运行测试
+        shell: bash
+        run: ./gradlew test --stacktrace
+
       - name: 打包当前平台
         shell: bash
         run: ./gradlew :packageDistributionForCurrentOS --stacktrace
@@ -65,16 +69,27 @@ jobs:
         run: |
           mkdir -p dist
           ARCH="$(uname -m)"
+          case "$ARCH" in
+            x86_64) ARCH=x64 ;;
+            aarch64|arm64) ARCH=arm64 ;;
+          esac
           tar -czf "dist/Air2-linux-${ARCH}.tar.gz" -C build/compose/binaries/main app
           ls -lh dist
 
-      - name: 上传产物
+      - name: 上传安装包
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: air2-desktop-${{ matrix.artifact }}
-          path: |
-            build/compose/binaries/main/
-            dist/
+          path: build/compose/binaries/main/
           retention-days: 30
-          if-no-files-found: warn
+          if-no-files-found: error
+
+      - name: 上传 Linux 通用归档
+        if: success() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: air2-desktop-${{ matrix.artifact }}-tar
+          path: dist/*.tar.gz
+          retention-days: 30
+          if-no-files-found: error
