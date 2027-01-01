@@ -37,7 +37,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Air2"
-            packageVersion = "0.1.0"
+            packageVersion = "1.0.0"
 
             description = "Air2 Minecraft Launcher"
             copyright = "© 2026 Air-Devs"
