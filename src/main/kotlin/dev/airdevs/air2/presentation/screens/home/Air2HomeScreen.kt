@@ -44,6 +44,7 @@ import dev.airdevs.air2.presentation.components.A2IconTile
 import dev.airdevs.air2.presentation.components.A2PrimaryButton
 import dev.airdevs.air2.presentation.components.A2SectionTitle
 import dev.airdevs.air2.presentation.components.LocalToast
+import dev.airdevs.air2.presentation.settings.isWindowsPlatform
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Motion
 import dev.airdevs.air2.presentation.theme.A2Radius
@@ -159,11 +160,12 @@ fun Air2HomeScreen(
             },
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            val useGlass = !isWindowsPlatform
             Surface(
-                color = colors.surfaceContainer.copy(alpha = 0.78f),
+                color = if (useGlass) colors.surfaceContainer.copy(alpha = 0.78f) else colors.surfaceContainer,
                 shape = RoundedCornerShape(A2Radius.XL),
                 tonalElevation = 0.dp,
-                shadowElevation = 8.dp,
+                shadowElevation = if (useGlass) 8.dp else 0.dp,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

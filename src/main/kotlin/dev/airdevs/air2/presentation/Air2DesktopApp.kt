@@ -68,6 +68,7 @@ import dev.airdevs.air2.presentation.components.A2TextButton
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.model.DownloadTask
+import dev.airdevs.air2.presentation.settings.A2SettingsStore
 import dev.airdevs.air2.presentation.navigation.AppDestination
 import dev.airdevs.air2.presentation.screens.account.AccountScreen
 import dev.airdevs.air2.presentation.screens.download.DownloadScreen
@@ -86,15 +87,15 @@ import java.awt.MouseInfo
 
 @Composable
 fun Air2DesktopApp(controller: A2WindowController) {
-    var variant by remember { mutableStateOf(A2ThemeVariant.Embermire) }
-    var darkTheme by remember { mutableStateOf(true) }
+    var variant by remember { mutableStateOf(A2SettingsStore.themeVariant()) }
+    var darkTheme by remember { mutableStateOf(A2SettingsStore.darkTheme()) }
 
     A2Theme(variant = variant, darkTheme = darkTheme) {
         AppContent(
             variant = variant,
             darkTheme = darkTheme,
-            onVariantChange = { variant = it },
-            onDarkThemeChange = { darkTheme = it },
+            onVariantChange = { variant = it; A2SettingsStore.setThemeVariant(it) },
+            onDarkThemeChange = { darkTheme = it; A2SettingsStore.setDarkTheme(it) },
             controller = controller,
         )
     }

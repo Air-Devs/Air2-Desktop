@@ -37,6 +37,8 @@ import dev.airdevs.air2.presentation.components.A2SettingsRow
 import dev.airdevs.air2.presentation.components.A2Switch
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
+import dev.airdevs.air2.presentation.settings.isWindowsPlatform
+import dev.airdevs.air2.presentation.settings.rememberPersistedBoolean
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Radius
 import dev.airdevs.air2.presentation.theme.A2ThemeVariant
@@ -114,18 +116,18 @@ private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun GeneralSettings() {
     val toast = LocalToast.current
-    var autoUpdate by remember { mutableStateOf(true) }
-    var tray by remember { mutableStateOf(false) }
-    var isolation by remember { mutableStateOf(true) }
+    val (autoUpdate, setAutoUpdate) = rememberPersistedBoolean("general.autoUpdate", true)
+    val (tray, setTray) = rememberPersistedBoolean("general.tray", false)
+    val (isolation, setIsolation) = rememberPersistedBoolean("general.isolation", true)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("启动器") {
             A2SettingsRow("语言", "界面显示语言", trailing = { Text("简体中文", color = A2Colors.current.onSurfaceVariant) })
-            A2SettingsRow("启动时检查更新", "在后台检查新版本并提示", trailing = { A2Switch(autoUpdate) { autoUpdate = it } })
-            A2SettingsRow("关闭窗口时最小化到托盘", "游戏运行时保持启动器驻留", trailing = { A2Switch(tray) { tray = it } })
+            A2SettingsRow("启动时检查更新", "在后台检查新版本并提示", trailing = { A2Switch(autoUpdate) { setAutoUpdate(it) } })
+            A2SettingsRow("关闭窗口时最小化到托盘", "游戏运行时保持启动器驻留", trailing = { A2Switch(tray) { setTray(it) } })
         }
         SettingsGroup("游戏目录") {
             A2SettingsRow("默认游戏目录", "D:\\Games\\Air2\\.minecraft", trailing = { A2OutlinedButton("更改", onClick = { toast("示例操作（待接入核心）") }) })
-            A2SettingsRow("版本隔离", "每个实例使用独立的 mods / saves / config", trailing = { A2Switch(isolation) { isolation = it } })
+            A2SettingsRow("版本隔离", "每个实例使用独立的 mods / saves / config", trailing = { A2Switch(isolation) { setIsolation(it) } })
         }
     }
 }
@@ -139,8 +141,8 @@ private fun AppearanceSettings(
 ) {
     val colors = A2Colors.current
     val toast = LocalToast.current
-    var glass by remember { mutableStateOf(true) }
-    var windowMemory by remember { mutableStateOf(true) }
+    val (glass, setGlass) = rememberPersistedBoolean("appearance.glass", true)
+    val (windowMemory, setWindowMemory) = rememberPersistedBoolean("appearance.windowMemory", true)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("主题") {
             A2SettingsRow("暗色模式", "亮 / 暗两套色板", trailing = { A2Switch(darkTheme) { onDarkThemeChange(it) } })
@@ -167,11 +169,13 @@ private fun AppearanceSettings(
                     }
                 }
             }
-            A2SettingsRow("主页液态玻璃", "仅一级页面（主页）使用，二级页面统一 MD3", trailing = { A2Switch(glass) { glass = it } })
+            if (!isWindowsPlatform) {
+                A2SettingsRow("主页液态玻璃", "仅一级页面（主页）使用，二级页面统一 MD3", trailing = { A2Switch(glass) { setGlass(it) } })
+            }
         }
         SettingsGroup("个性化") {
             A2SettingsRow("主页背景", "仅一级页面显示；支持图片或纯色", trailing = { A2OutlinedButton("选择图片", onClick = { toast("示例操作（待接入核心）") }) })
-            A2SettingsRow("窗口记忆", "记住窗口大小与位置，最小 960×600", trailing = { A2Switch(windowMemory) { windowMemory = it } })
+            A2SettingsRow("窗口记忆", "记住窗口大小与位置，最小 960×600", trailing = { A2Switch(windowMemory) { setWindowMemory(it) } })
         }
     }
 }
@@ -179,14 +183,14 @@ private fun AppearanceSettings(
 @Composable
 private fun GameSettings() {
     val toast = LocalToast.current
-    var hideLauncher by remember { mutableStateOf(true) }
-    var keepLogs by remember { mutableStateOf(true) }
+    val (hideLauncher, setHideLauncher) = rememberPersistedBoolean("game.hideLauncher", true)
+    val (keepLogs, setKeepLogs) = rememberPersistedBoolean("game.keepLogs", true)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("游戏启动") {
             A2SettingsRow("默认内存分配", "4 GB（推荐根据物理内存自动设置）", trailing = { Text("4 GB", color = A2Colors.current.onSurfaceVariant) })
             A2SettingsRow("JVM 参数", "使用 G1GC 优化预设，可在实例中覆盖", trailing = { Text("默认（G1GC）", color = A2Colors.current.onSurfaceVariant) })
-            A2SettingsRow("启动后隐藏启动器", "最小化窗口，游戏退出后恢复", trailing = { A2Switch(hideLauncher) { hideLauncher = it } })
-            A2SettingsRow("崩溃后保留日志", "自动收集 crash-report 与最新日志", trailing = { A2Switch(keepLogs) { keepLogs = it } })
+            A2SettingsRow("启动后隐藏启动器", "最小化窗口，游戏退出后恢复", trailing = { A2Switch(hideLauncher) { setHideLauncher(it) } })
+            A2SettingsRow("崩溃后保留日志", "自动收集 crash-report 与最新日志", trailing = { A2Switch(keepLogs) { setKeepLogs(it) } })
         }
     }
 }
@@ -194,13 +198,13 @@ private fun GameSettings() {
 @Composable
 private fun DownloadSettings() {
     val toast = LocalToast.current
-    var verify by remember { mutableStateOf(true) }
+    val (verify, setVerify) = rememberPersistedBoolean("download.verifySha1", true)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("下载") {
             A2SettingsRow("下载源", "官方源失败时自动回退到镜像", trailing = { Text("自动（官方 → BMCLAPI）", color = A2Colors.current.onSurfaceVariant) })
             A2SettingsRow("并发下载数", "同时进行的文件下载任务数", trailing = { Text("8", color = A2Colors.current.onSurfaceVariant) })
             A2SettingsRow("下载限速", "0 表示不限速", trailing = { Text("0 KB/s", color = A2Colors.current.onSurfaceVariant) })
-            A2SettingsRow("下载前校验 SHA1", "文件损坏时自动重新下载", trailing = { A2Switch(verify) { verify = it } })
+            A2SettingsRow("下载前校验 SHA1", "文件损坏时自动重新下载", trailing = { A2Switch(verify) { setVerify(it) } })
             A2SettingsRow("代理", "HTTP / SOCKS5 代理，留空直连", trailing = { Text("未设置", color = A2Colors.current.onSurfaceVariant) })
         }
     }
@@ -210,11 +214,11 @@ private fun DownloadSettings() {
 private fun RuntimeSettings() {
     val toast = LocalToast.current
     val colors = A2Colors.current
-    var autoSelect by remember { mutableStateOf(true) }
-    var maskLogs by remember { mutableStateOf(true) }
+    val (autoSelect, setAutoSelect) = rememberPersistedBoolean("runtime.autoSelect", true)
+    val (maskLogs, setMaskLogs) = rememberPersistedBoolean("runtime.maskLogs", true)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("Java 运行时管理") {
-            A2SettingsRow("自动选择 Java", "按版本 JSON 的 javaVersion.majorVersion 匹配", trailing = { A2Switch(autoSelect) { autoSelect = it } })
+            A2SettingsRow("自动选择 Java", "按版本 JSON 的 javaVersion.majorVersion 匹配", trailing = { A2Switch(autoSelect) { setAutoSelect(it) } })
             A2SettingsRow("手动指定 Java 路径", "留空则使用自动探测结果", trailing = { A2OutlinedButton("浏览", onClick = { toast("示例操作（待接入核心）") }) })
             RuntimeRow("内置 JDK 21", "21.0.5 · Temurin · 默认", "java", "就绪")
             RuntimeRow("Java 17", "17.0.12 · Temurin · 用于 1.17–1.20.4", "java", "已安装")
@@ -222,7 +226,7 @@ private fun RuntimeSettings() {
             RuntimeRow("Java 25", "用于 2026 年新版本", "java", "未安装")
         }
         SettingsGroup("账号安全") {
-            A2SettingsRow("日志脱敏", "隐藏 accessToken、refreshToken、UUID", trailing = { A2Switch(maskLogs) { maskLogs = it } })
+            A2SettingsRow("日志脱敏", "隐藏 accessToken、refreshToken、UUID", trailing = { A2Switch(maskLogs) { setMaskLogs(it) } })
         }
     }
 }
@@ -253,12 +257,12 @@ private fun RuntimeRow(title: String, desc: String, icon: String, status: String
 @Composable
 private fun DiagnosticsSettings() {
     val toast = LocalToast.current
-    var mask by remember { mutableStateOf(true) }
+    val (mask, setMask) = rememberPersistedBoolean("diagnostics.maskLogs", true)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("日志") {
             A2SettingsRow("启动器日志", "logs/air2-desktop.log · 最近更新 2 分钟前", trailing = { A2OutlinedButton("查看", onClick = { toast("示例操作（待接入核心）") }) })
             A2SettingsRow("日志级别", "调试日志仅用于排查问题", trailing = { Text("INFO", color = A2Colors.current.onSurfaceVariant) })
-            A2SettingsRow("日志脱敏", "隐藏 accessToken、refreshToken、UUID", trailing = { A2Switch(mask) { mask = it } })
+            A2SettingsRow("日志脱敏", "隐藏 accessToken、refreshToken、UUID", trailing = { A2Switch(mask) { setMask(it) } })
         }
         SettingsGroup("崩溃与诊断") {
             A2SettingsRow("崩溃报告", "最近 3 份 · 最近一次 OutOfMemoryError", trailing = { A2OutlinedButton("查看", onClick = { toast("示例操作（待接入核心）") }) })

@@ -49,6 +49,7 @@ import dev.airdevs.air2.presentation.components.A2TextField
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.model.DownloadTask
+import dev.airdevs.air2.presentation.settings.rememberPersistedBoolean
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Motion
 import dev.airdevs.air2.presentation.theme.A2Radius
@@ -143,7 +144,8 @@ fun DownloadScreen(
     var idSource by remember { mutableStateOf("Modrinth") }
     var idText by remember { mutableStateOf("") }
     var importPath by remember { mutableStateOf("") }
-    var mirror by remember { mutableStateOf(true) }
+    val (mirror, setMirror) = rememberPersistedBoolean("download.mirror", true)
+    val (verifySha1, setVerifySha1) = rememberPersistedBoolean("download.verifySha1", true)
     var category by remember { mutableStateOf("game") }
     var sourceFilter by remember { mutableStateOf("全部") }
     var query by remember { mutableStateOf("") }
@@ -282,7 +284,7 @@ fun DownloadScreen(
                         Text("优先使用镜像源", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
                         Text("官方源不可用时自动切换 BMCLAPI", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     }
-                    A2Switch(checked = mirror, onCheckedChange = { mirror = it; toast(if (it) "已优先使用镜像源（示例）" else "已切换为官方源优先（示例）") })
+                    A2Switch(checked = mirror, onCheckedChange = { setMirror(it); toast(if (it) "已优先使用镜像源" else "已切换为官方源优先") })
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -290,7 +292,7 @@ fun DownloadScreen(
                         Text("下载前校验 SHA1", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
                         Text("文件损坏时自动重新下载", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     }
-                    A2Switch(checked = true, onCheckedChange = { toast("校验开关（示例）") })
+                    A2Switch(checked = verifySha1, onCheckedChange = { setVerifySha1(it); toast(if (it) "已开启下载前 SHA1 校验" else "已关闭下载前 SHA1 校验") })
                 }
             }
         }
