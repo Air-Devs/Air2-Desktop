@@ -169,7 +169,7 @@ fun Air2HomeScreen(
 
                     Column(
                         Modifier.fillMaxWidth()
-                            .background(colors.surfaceContainer.copy(alpha = 0.55f), RoundedCornerShape(A2Radius.L))
+                            .background(colors.surfaceContainerHigh, RoundedCornerShape(A2Radius.L))
                             .clickable { onOpenVersions() }
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -200,7 +200,7 @@ fun Air2HomeScreen(
 
             A2Card(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    A2IconTile("cleanroom", size = 38.dp)
+                    A2IconTile("java", size = 38.dp)
                     Column {
                         Text(runtimeTitle, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                         Text(runtimeSub, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)

@@ -16,7 +16,17 @@ import java.awt.Dimension
  *
  * 三平台共用一套代码：Windows / Linux / macOS
  */
-fun main() = application {
+fun main() {
+    // Windows 上默认 Direct3D 在部分显卡/DPI 下会出现画面抖动与模糊，改用 OpenGL 渲染后端。
+    if (System.getProperty("os.name").orEmpty().startsWith("Windows", ignoreCase = true) &&
+        System.getProperty("skiko.renderApi").isNullOrBlank()
+    ) {
+        System.setProperty("skiko.renderApi", "OPENGL")
+    }
+    runApp()
+}
+
+private fun runApp() = application {
     val windowState = rememberWindowState(
         size = DpSize(1280.dp, 720.dp),
         position = WindowPosition.Aligned(Alignment.Center),

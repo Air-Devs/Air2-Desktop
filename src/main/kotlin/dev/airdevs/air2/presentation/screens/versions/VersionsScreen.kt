@@ -425,7 +425,7 @@ private fun LogPanel() {
         }
         A2Card(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                A2IconTile("cleanroom", size = 38.dp)
+                A2IconTile("datapack", size = 38.dp)
                 Column(Modifier.weight(1f)) {
                     Text("crash-2027-01-01_10.31.45-client.txt", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                     Text("OutOfMemoryError · 堆内存不足", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)

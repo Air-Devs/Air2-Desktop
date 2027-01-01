@@ -129,7 +129,7 @@ fun AccountScreen(modifier: Modifier = Modifier) {
         A2SectionTitle("登录方式")
         LoginOption("微软正版账号", "OAuth 设备码登录 · 自动刷新令牌", "minecraft") { showLogin = true }
         LoginOption("第三方认证（authlib-injector）", "LittleSkin、Yggdrasil 兼容服务器", "java") { showAuthlib = true }
-        LoginOption("离线账号", "自定义用户名 · 不联网验证 · 仅限单机与离线服", "cleanroom") { showLogin = true }
+        LoginOption("离线账号", "自定义用户名 · 不联网验证 · 仅限单机与离线服", "minecraft") { showLogin = true }
         A2Card(Modifier.fillMaxWidth()) {
             Text(
                 "凭据仅保存在本机安全存储中，不会写入日志或上传；界面展示与日志输出均自动脱敏。错误提示会区分密码错误、网络不可达、SSL 证书问题与服务器响应异常。",
