@@ -41,6 +41,7 @@ import dev.airdevs.air2.presentation.components.A2OutlinedButton
 import dev.airdevs.air2.presentation.components.A2PrimaryButton
 import dev.airdevs.air2.presentation.components.A2SectionTitle
 import dev.airdevs.air2.presentation.components.A2TextButton
+import dev.airdevs.air2.presentation.components.A2TabButton
 import dev.airdevs.air2.presentation.components.A2TextField
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
@@ -58,6 +59,8 @@ fun AccountScreen(repository: AccountRepository, modifier: Modifier = Modifier) 
     var showAuthlib by remember { mutableStateOf(false) }
     var authName by remember { mutableStateOf("") }
     var authUrl by remember { mutableStateOf("") }
+    val characters = remember { listOf("yitenchen1234" to "Y", "Alex" to "A") }
+    var selectedCharacter by remember { mutableStateOf(characters.first()) }
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),

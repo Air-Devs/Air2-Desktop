@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +54,11 @@ import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Radius
+import dev.airdevs.air2.presentation.settings.A2SettingsStore
+import dev.airdevs.air2.presentation.settings.rememberPersistedString
+import dev.airdevs.air2.core.java.JvmPresets
+import dev.airdevs.air2.core.crash.CrashAnalyzer
+import dev.airdevs.air2.core.diagnostics.Redactor
 
 private val versionTabs = listOf("概览", "Mod", "资源包 / 光影", "世界与存档", "实例设置", "日志与崩溃")
 private val loaderOptions = listOf("原版", "Fabric", "Forge", "NeoForge", "Quilt")
@@ -73,7 +79,15 @@ fun VersionsScreen(
     var newVersion by remember { mutableStateOf("") }
     var newLoader by remember { mutableStateOf("原版") }
     var newIsolated by remember { mutableStateOf(true) }
-    val selected = instances.firstOrNull { it.id == selectedId } ?: instances.firstOrNull()
+    var search by remember { mutableStateOf("") }
+    var favoritesOnly by remember { mutableStateOf(false) }
+    val favorites = remember { mutableStateListOf<String>() }
+    val visibleInstances = instances.filter { inst ->
+        (search.isBlank() || inst.name.contains(search, ignoreCase = true) ||
+            inst.gameVersion.contains(search, ignoreCase = true) || inst.loader.contains(search, ignoreCase = true)) &&
+            (!favoritesOnly || favorites.contains(inst.id))
+    }
+    val selected = instances.firstOrNull { it.id == selectedId } ?: visibleInstances.firstOrNull() ?: instances.firstOrNull()
 
     Row(modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.width(290.dp).fillMaxHeight()) {
@@ -83,14 +97,21 @@ fun VersionsScreen(
                 A2TonalButton("新建实例", onClick = { showNew = true }, modifier = Modifier.height(40.dp))
             }
             Spacer(Modifier.height(10.dp))
-            if (instances.isEmpty()) {
-                EmptyState("还没有实例", "点击「新建实例」创建一个游戏实例。")
+            A2TextField(search, { search = it }, modifier = Modifier.fillMaxWidth(), placeholder = "搜索实例 / 版本 / 加载器")
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                A2TabButton("全部", selected = !favoritesOnly, onClick = { favoritesOnly = false })
+                A2TabButton("收藏", selected = favoritesOnly, onClick = { favoritesOnly = true })
+            }
+            Spacer(Modifier.height(8.dp))
+            if (visibleInstances.isEmpty()) {
+                EmptyState("没有匹配的实例", if (instances.isEmpty()) "点击「新建实例」创建一个游戏实例。" else "换个搜索词或取消收藏筛选。")
             } else {
                 Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    instances.forEach { item ->
+                    visibleInstances.forEach { item ->
                         val active = item.id == selected?.id
                         Row(
                             modifier = Modifier
@@ -122,9 +143,15 @@ fun VersionsScreen(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            if (item.lastPlayed.isNotBlank()) {
-                                Text(item.lastPlayed, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                            }
+                            val isFav = favorites.contains(item.id)
+                            Text(
+                                if (isFav) "★" else "☆",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = if (isFav) colors.primary else colors.onSurfaceVariant,
+                                modifier = Modifier.clickable {
+                                    if (isFav) favorites.remove(item.id) else favorites.add(item.id)
+                                }.padding(4.dp),
+                            )
                         }
                     }
                 }
@@ -397,17 +424,34 @@ private fun WorldPanel(worlds: List<WorldEntry>, toast: (String) -> Unit) {
 private fun InstanceSettingsPanel(instance: Instance, repository: InstanceRepository, toast: (String) -> Unit, onChanged: () -> Unit) {
     val colors = A2Colors.current
     var isolated by remember(instance.id) { mutableStateOf(instance.isolated) }
+    val (presetId, setPresetId) = rememberPersistedString("instance.${instance.id}.jvmPreset", JvmPresets.Default.id)
+    val (memoryText, setMemoryText) = rememberPersistedString("instance.${instance.id}.memoryMb", "4096")
+    val memoryMb = memoryText.toIntOrNull() ?: 4096
+    val args = JvmPresets.buildArgs(presetId, memoryMb)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         A2Card(Modifier.fillMaxWidth()) {
             Text("实例设置", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
             Spacer(Modifier.height(6.dp))
             SettingLine("实例名称", instance.name)
             SettingLine("Java 运行时", instance.javaLabel.ifBlank { "自动选择（待接入）" })
-            SettingLine("内存分配", "未设置")
+            SettingLine("内存分配（MB）", "$memoryMb MB", trailing = {
+                A2TextField(memoryText, { input -> setMemoryText(input.filter { it.isDigit() }.take(6)) }, modifier = Modifier.width(100.dp), placeholder = "4096")
+            })
             SettingLine("版本隔离", if (isolated) "开启（独立 mods / saves）" else "关闭", trailing = {
                 A2Switch(checked = isolated, onCheckedChange = { isolated = it; toast("版本隔离设置（待接入）") })
             })
-            SettingLine("JVM 参数", "使用全局默认")
+            Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("JVM 参数预设", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    JvmPresets.all.forEach { preset ->
+                        A2TabButton(preset.name, selected = presetId == preset.id, onClick = {
+                            setPresetId(preset.id)
+                            toast("已切换 JVM 预设：${preset.name}")
+                        })
+                    }
+                }
+                Text("生效参数：${args.joinToString(" ")}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
             SettingLine("游戏窗口", "未设置")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -441,11 +485,36 @@ private fun SettingLine(label: String, value: String, trailing: (@Composable () 
 @Composable
 private fun LogPanel(logs: List<LogEntry>, crashes: List<CrashReport>, toast: (String) -> Unit) {
     val colors = A2Colors.current
+    val logText = logs.joinToString("\n") { it.line }
+    var showAnalysis by remember { mutableStateOf(false) }
+    val findings = remember(logs) { CrashAnalyzer.analyze(logText) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             A2OutlinedButton("导出日志", onClick = { toast("导出日志（待接入）") })
-            A2OutlinedButton("复制", onClick = { toast("复制日志（待接入）") })
-            A2TonalButton("分析崩溃", onClick = { toast("崩溃分析（待接入）") })
+            A2OutlinedButton("复制（已脱敏）", onClick = {
+                val redacted = Redactor.redact(logText)
+                toast(if (redacted.isBlank()) "暂无日志可复制" else "已复制脱敏日志（示例）")
+            })
+            A2TonalButton("分析崩溃", onClick = {
+                showAnalysis = true
+                toast(if (findings.isEmpty()) "未发现常见崩溃特征" else "发现 ${findings.size} 条可能原因")
+            })
+        }
+        if (showAnalysis || findings.isNotEmpty()) {
+            if (findings.isEmpty()) {
+                Text("未发现常见崩溃特征", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            } else {
+                findings.forEach { finding ->
+                    A2Card(Modifier.fillMaxWidth(), color = if (finding.severity == "error") colors.errorContainer else colors.tertiaryContainer) {
+                        Text(finding.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = if (finding.severity == "error") colors.onErrorContainer else colors.onTertiaryContainer)
+                        Text(finding.suggestion, style = MaterialTheme.typography.bodySmall, color = if (finding.severity == "error") colors.onErrorContainer else colors.onTertiaryContainer)
+                    }
+                }
+                val suspicious = CrashAnalyzer.suspiciousMods(logText)
+                if (suspicious.isNotEmpty()) {
+                    Text("可疑文件：${suspicious.joinToString("、")}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+            }
         }
         if (logs.isEmpty()) {
             EmptyState("暂无日志", "启动一次游戏后，这里会显示运行日志。")
