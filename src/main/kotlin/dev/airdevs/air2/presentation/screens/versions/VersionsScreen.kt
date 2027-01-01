@@ -240,6 +240,7 @@ private fun ModPanel() {
 @Composable
 private fun ModRow(name: String, desc: String, icon: String, enabled: Boolean, onToggle: (Boolean) -> Unit, badge: String? = null) {
     val colors = A2Colors.current
+    val toast = LocalToast.current
     Row(
         Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -281,6 +282,7 @@ private fun ResourcePanel() {
 @Composable
 private fun ResourceRow(name: String, desc: String, icon: String, enabled: Boolean, onToggle: (Boolean) -> Unit) {
     val colors = A2Colors.current
+    val toast = LocalToast.current
     Row(
         Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -329,6 +331,7 @@ private fun WorldPanel() {
 @Composable
 private fun WorldRow(name: String, desc: String, badge: String?) {
     val colors = A2Colors.current
+    val toast = LocalToast.current
     Row(
         Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
