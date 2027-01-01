@@ -20,25 +20,36 @@ val LocalA2Colors = staticCompositionLocalOf<A2ColorScheme> {
 }
 
 /** 主题枚举 —— 对应 iOS 的五套 + 动态取色 */
-enum class A2ThemeVariant {
-    Embermire,      // 烈焰红棕（默认）
-    Glacier,        // 冰川蓝
-    VerdantDawn,    // 青野绿
-    VelvetRose,     // 绛紫玫瑰
-    UrbanAsh,       // 都市灰
-    Dynamic,        // 从壁纸提取（Android 12+）
+enum class A2ThemeVariant(val displayName: String) {
+    Embermire("烈焰红棕"),
+    Glacier("冰川蓝"),
+    VerdantDawn("青野绿"),
+    VelvetRose("绛紫玫瑰"),
+    UrbanAsh("都市灰"),
+    BaselineViolet("紫罗兰"),
+    VibrantGreen("翠绿"),
+    ExpressiveOrange("落日橙"),
+    ContentSakura("樱花粉"),
+    TonalTeal("海洋青"),
+    Monochrome("极简灰"),
+    Dynamic("动态"),
 }
 
-/** 按变体 + 亮暗取色板（目前只实现了 Embermire） */
+/** 按变体 + 亮暗取色板；Dynamic 暂回落 Embermire，后续接系统/壁纸取色。 */
 private fun colorSchemeFor(variant: A2ThemeVariant, dark: Boolean): A2ColorScheme {
     return when (variant) {
-        // TODO: 其余四套待从 iOS 提取
-        A2ThemeVariant.Glacier,
-        A2ThemeVariant.VerdantDawn,
-        A2ThemeVariant.VelvetRose,
-        A2ThemeVariant.UrbanAsh,
-        A2ThemeVariant.Dynamic,
-        A2ThemeVariant.Embermire -> if (dark) EmbermireDark else EmbermireLight
+        A2ThemeVariant.Embermire -> if (dark) A2Palettes.EmbermireDark else A2Palettes.EmbermireLight
+        A2ThemeVariant.Glacier -> if (dark) A2Palettes.GlacierDark else A2Palettes.GlacierLight
+        A2ThemeVariant.VerdantDawn -> if (dark) A2Palettes.VerdantDawnDark else A2Palettes.VerdantDawnLight
+        A2ThemeVariant.VelvetRose -> if (dark) A2Palettes.VelvetRoseDark else A2Palettes.VelvetRoseLight
+        A2ThemeVariant.UrbanAsh -> if (dark) A2Palettes.UrbanAshDark else A2Palettes.UrbanAshLight
+        A2ThemeVariant.BaselineViolet -> if (dark) A2Palettes.BaselineVioletDark else A2Palettes.BaselineVioletLight
+        A2ThemeVariant.VibrantGreen -> if (dark) A2Palettes.VibrantGreenDark else A2Palettes.VibrantGreenLight
+        A2ThemeVariant.ExpressiveOrange -> if (dark) A2Palettes.ExpressiveOrangeDark else A2Palettes.ExpressiveOrangeLight
+        A2ThemeVariant.ContentSakura -> if (dark) A2Palettes.ContentSakuraDark else A2Palettes.ContentSakuraLight
+        A2ThemeVariant.TonalTeal -> if (dark) A2Palettes.TonalTealDark else A2Palettes.TonalTealLight
+        A2ThemeVariant.Monochrome -> if (dark) A2Palettes.MonochromeDark else A2Palettes.MonochromeLight
+        A2ThemeVariant.Dynamic -> if (dark) A2Palettes.EmbermireDark else A2Palettes.EmbermireLight
     }
 }
 
