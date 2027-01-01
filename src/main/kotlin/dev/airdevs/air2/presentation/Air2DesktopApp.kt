@@ -28,13 +28,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.airdevs.air2.presentation.components.A2PlaceholderPage
 import dev.airdevs.air2.presentation.navigation.AppDestination
+import dev.airdevs.air2.presentation.screens.account.AccountScreen
+import dev.airdevs.air2.presentation.screens.download.DownloadScreen
 import dev.airdevs.air2.presentation.screens.home.Air2HomeScreen
+import dev.airdevs.air2.presentation.screens.multiplayer.MultiplayerScreen
+import dev.airdevs.air2.presentation.screens.settings.SettingsScreen
+import dev.airdevs.air2.presentation.screens.versions.VersionsScreen
 import dev.airdevs.air2.presentation.theme.A2Colors
+import dev.airdevs.air2.presentation.theme.A2Theme
+import dev.airdevs.air2.presentation.theme.A2ThemeVariant
 
 @Composable
 fun Air2DesktopApp() {
+    var variant by remember { mutableStateOf(A2ThemeVariant.Embermire) }
+    var darkTheme by remember { mutableStateOf(true) }
+
+    A2Theme(variant = variant, darkTheme = darkTheme) {
+        AppContent(
+            variant = variant,
+            darkTheme = darkTheme,
+            onVariantChange = { variant = it },
+            onDarkThemeChange = { darkTheme = it },
+        )
+    }
+}
+
+@Composable
+private fun AppContent(
+    variant: A2ThemeVariant,
+    darkTheme: Boolean,
+    onVariantChange: (A2ThemeVariant) -> Unit,
+    onDarkThemeChange: (Boolean) -> Unit,
+) {
     var destination by remember { mutableStateOf(AppDestination.Home) }
     val colors = A2Colors.current
 
@@ -58,10 +84,19 @@ fun Air2DesktopApp() {
             } else {
                 Column(Modifier.fillMaxSize()) {
                     PageTopBar(destination)
-                    A2PlaceholderPage(
-                        title = destination.title,
-                        subtitle = destination.subtitle,
-                    )
+                    when (destination) {
+                        AppDestination.Versions -> VersionsScreen()
+                        AppDestination.Download -> DownloadScreen()
+                        AppDestination.Multiplayer -> MultiplayerScreen()
+                        AppDestination.Account -> AccountScreen()
+                        AppDestination.Settings -> SettingsScreen(
+                            variant = variant,
+                            darkTheme = darkTheme,
+                            onVariantChange = onVariantChange,
+                            onDarkThemeChange = onDarkThemeChange,
+                        )
+                        else -> Unit
+                    }
                 }
             }
         }

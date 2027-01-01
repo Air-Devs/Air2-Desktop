@@ -1,6 +1,8 @@
 package dev.airdevs.air2.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -226,6 +228,29 @@ fun A2SettingsRow(
         if (trailing != null) {
             Box(Modifier.padding(start = 12.dp)) { trailing() }
         }
+    }
+}
+
+
+/** 胶囊 Tab 按钮（页面内二级切换用）。 */
+@Composable
+fun A2TabButton(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = A2Colors.current
+    val bg = if (selected) colors.secondaryContainer else Color.Transparent
+    val fg = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant
+    Box(
+        modifier = modifier
+            .background(bg, RoundedCornerShape(999.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge, color = fg)
     }
 }
 

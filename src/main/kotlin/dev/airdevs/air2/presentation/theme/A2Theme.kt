@@ -36,7 +36,7 @@ enum class A2ThemeVariant(val displayName: String) {
 }
 
 /** 按变体 + 亮暗取色板；Dynamic 暂回落 Embermire，后续接系统/壁纸取色。 */
-private fun colorSchemeFor(variant: A2ThemeVariant, dark: Boolean): A2ColorScheme {
+fun colorSchemeFor(variant: A2ThemeVariant, dark: Boolean): A2ColorScheme {
     return when (variant) {
         A2ThemeVariant.Embermire -> if (dark) A2Palettes.EmbermireDark else A2Palettes.EmbermireLight
         A2ThemeVariant.Glacier -> if (dark) A2Palettes.GlacierDark else A2Palettes.GlacierLight

@@ -9,8 +9,6 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import dev.airdevs.air2.presentation.Air2DesktopApp
-import dev.airdevs.air2.presentation.theme.A2Theme
-import dev.airdevs.air2.presentation.theme.A2ThemeVariant
 import java.awt.Dimension
 
 /**
@@ -33,11 +31,6 @@ fun main() = application {
             window.minimumSize = Dimension(960, 600)
             onDispose {}
         }
-        A2Theme(
-            variant = A2ThemeVariant.Embermire,
-            darkTheme = true,
-        ) {
-            Air2DesktopApp()
-        }
+        Air2DesktopApp()
     }
 }
