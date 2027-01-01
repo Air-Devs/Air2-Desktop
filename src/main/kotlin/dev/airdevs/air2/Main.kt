@@ -13,6 +13,7 @@ import androidx.compose.ui.window.rememberWindowState
 import dev.airdevs.air2.presentation.Air2DesktopApp
 import dev.airdevs.air2.presentation.window.A2WindowController
 import dev.airdevs.air2.presentation.window.A2WindowFrame
+import dev.airdevs.air2.presentation.settings.A2SettingsStore
 import java.awt.Dimension
 
 /**
@@ -31,9 +32,17 @@ fun main() {
 }
 
 private fun runApp() = application {
+    val rememberWindow = A2SettingsStore.getBoolean("appearance.windowMemory", true)
+    val savedW = if (rememberWindow) A2SettingsStore.getInt(A2SettingsStore.KEY_WINDOW_W, 1280).coerceAtLeast(960) else 1280
+    val savedH = if (rememberWindow) A2SettingsStore.getInt(A2SettingsStore.KEY_WINDOW_H, 720).coerceAtLeast(600) else 720
+    val savedX = if (rememberWindow) A2SettingsStore.getString(A2SettingsStore.KEY_WINDOW_X, "") else ""
+    val savedY = if (rememberWindow) A2SettingsStore.getString(A2SettingsStore.KEY_WINDOW_Y, "") else ""
+    val savedPosition = if (savedX.isNotBlank() && savedY.isNotBlank()) {
+        runCatching { WindowPosition.Absolute(savedX.toInt().dp, savedY.toInt().dp) }.getOrNull()
+    } else null
     val windowState = rememberWindowState(
-        size = DpSize(1280.dp, 720.dp),
-        position = WindowPosition.Aligned(Alignment.Center),
+        size = DpSize(savedW.dp, savedH.dp),
+        position = savedPosition ?: WindowPosition.Aligned(Alignment.Center),
     )
     val controllerRef = remember { mutableStateOf<A2WindowController?>(null) }
 

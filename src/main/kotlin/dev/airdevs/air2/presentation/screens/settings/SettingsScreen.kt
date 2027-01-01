@@ -39,6 +39,9 @@ import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.settings.isWindowsPlatform
 import dev.airdevs.air2.presentation.settings.rememberPersistedBoolean
+import dev.airdevs.air2.presentation.settings.rememberPersistedString
+import dev.airdevs.air2.presentation.settings.A2SettingsStore
+import dev.airdevs.air2.presentation.components.A2TextField
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Radius
 import dev.airdevs.air2.presentation.theme.A2ThemeVariant
@@ -198,14 +201,44 @@ private fun GameSettings() {
 @Composable
 private fun DownloadSettings() {
     val toast = LocalToast.current
+    val colors = A2Colors.current
     val (verify, setVerify) = rememberPersistedBoolean("download.verifySha1", true)
+    val (concurrency, setConcurrency) = rememberPersistedString("download.concurrency", "8")
+    val (rateLimit, setRateLimit) = rememberPersistedString("download.rateLimitKBps", "0")
+    val (proxyType, setProxyType) = rememberPersistedString("download.proxyType", "NONE")
+    val (proxyHost, setProxyHost) = rememberPersistedString("download.proxyHost", "")
+    val (proxyPort, setProxyPort) = rememberPersistedString("download.proxyPort", "")
+    val (proxyUser, setProxyUser) = rememberPersistedString("download.proxyUser", "")
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("下载") {
-            A2SettingsRow("下载源", "官方源失败时自动回退到镜像", trailing = { Text("自动（官方 → BMCLAPI）", color = A2Colors.current.onSurfaceVariant) })
-            A2SettingsRow("并发下载数", "同时进行的文件下载任务数", trailing = { Text("8", color = A2Colors.current.onSurfaceVariant) })
-            A2SettingsRow("下载限速", "0 表示不限速", trailing = { Text("0 KB/s", color = A2Colors.current.onSurfaceVariant) })
+            A2SettingsRow("下载源", "官方源失败时自动回退到镜像", trailing = { Text("自动（官方 → BMCLAPI）", color = colors.onSurfaceVariant) })
+            A2SettingsRow("并发下载数", "1–64，默认 8", trailing = {
+                A2TextField(concurrency, { input ->
+                    val v = input.filter { it.isDigit() }.take(2)
+                    setConcurrency(v)
+                }, modifier = Modifier.width(72.dp), placeholder = "8")
+            })
+            A2SettingsRow("下载限速（KB/s）", "0 表示不限速", trailing = {
+                A2TextField(rateLimit, { input -> setRateLimit(input.filter { it.isDigit() }.take(6)) }, modifier = Modifier.width(90.dp), placeholder = "0")
+            })
             A2SettingsRow("下载前校验 SHA1", "文件损坏时自动重新下载", trailing = { A2Switch(verify) { setVerify(it) } })
-            A2SettingsRow("代理", "HTTP / SOCKS5 代理，留空直连", trailing = { Text("未设置", color = A2Colors.current.onSurfaceVariant) })
+        }
+        SettingsGroup("代理") {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("NONE" to "不使用", "HTTP" to "HTTP", "SOCKS5" to "SOCKS5").forEach { (key, label) ->
+                    dev.airdevs.air2.presentation.components.A2TabButton(label, selected = proxyType == key, onClick = { setProxyType(key) })
+                }
+            }
+            A2SettingsRow("代理地址", "主机名或 IP", trailing = {
+                A2TextField(proxyHost, { setProxyHost(it) }, modifier = Modifier.width(180.dp), placeholder = "127.0.0.1")
+            })
+            A2SettingsRow("端口", "1–65535", trailing = {
+                A2TextField(proxyPort, { setProxyPort(it.filter { c -> c.isDigit() }.take(5)) }, modifier = Modifier.width(90.dp), placeholder = "7890")
+            })
+            A2SettingsRow("用户名", "可选；密码出于安全考虑不保存，重启后需重新输入", trailing = {
+                A2TextField(proxyUser, { setProxyUser(it) }, modifier = Modifier.width(140.dp), placeholder = "user")
+            })
+            A2SettingsRow("生效状态", if (proxyType == "NONE" || proxyHost.isBlank() || proxyPort.isBlank()) "未启用（直连）" else "已配置：$proxyType $proxyHost:$proxyPort")
         }
     }
 }

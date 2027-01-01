@@ -103,8 +103,23 @@ class A2WindowController(
     }
 
     fun exit() {
+        saveBounds()
         removeTray()
         onExit()
+    }
+
+    /** 记录窗口位置/大小（最大化时记录还原后的 bounds）。 */
+    fun saveBounds() {
+        val prefs = dev.airdevs.air2.presentation.settings.A2SettingsStore
+        if (!prefs.getBoolean("appearance.windowMemory", true)) return
+        val b = if (maximized) restoreBounds else window.bounds
+        if (b != null) {
+            prefs.putInt(prefs.KEY_WINDOW_X, b.x)
+            prefs.putInt(prefs.KEY_WINDOW_Y, b.y)
+            prefs.putInt(prefs.KEY_WINDOW_W, b.width)
+            prefs.putInt(prefs.KEY_WINDOW_H, b.height)
+            prefs.putBoolean(prefs.KEY_WINDOW_MAXIMIZED, maximized)
+        }
     }
 
     fun dispose() {

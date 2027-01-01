@@ -45,8 +45,27 @@ object A2SettingsStore {
 
     fun setDarkTheme(dark: Boolean) = putBoolean(KEY_DARK_THEME, dark)
 
+    fun getInt(key: String, default: Int): Int = getString(key, default.toString()).toIntOrNull() ?: default
+
+    fun putInt(key: String, value: Int) = putString(key, value.toString())
+
     const val KEY_THEME_VARIANT = "theme.variant"
     const val KEY_DARK_THEME = "theme.dark"
+    const val KEY_WINDOW_X = "window.x"
+    const val KEY_WINDOW_Y = "window.y"
+    const val KEY_WINDOW_W = "window.width"
+    const val KEY_WINDOW_H = "window.height"
+    const val KEY_WINDOW_MAXIMIZED = "window.maximized"
+}
+
+/** 记住一个字符串设置：首次读取持久化值，修改时立即写回。 */
+@Composable
+fun rememberPersistedString(key: String, default: String): Pair<String, (String) -> Unit> {
+    var value by remember { mutableStateOf(A2SettingsStore.getString(key, default)) }
+    return value to { next ->
+        value = next
+        A2SettingsStore.putString(key, next)
+    }
 }
 
 /** 记住一个布尔设置：首次读取持久化值，修改时立即写回。 */
