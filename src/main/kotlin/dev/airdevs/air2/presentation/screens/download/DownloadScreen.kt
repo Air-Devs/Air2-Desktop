@@ -2,6 +2,7 @@ package dev.airdevs.air2.presentation.screens.download
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -36,6 +36,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.airdevs.air2.core.model.DownloadItem
+import dev.airdevs.air2.core.repository.DownloadRepository
 import dev.airdevs.air2.presentation.components.A2Card
 import dev.airdevs.air2.presentation.components.A2Chip
 import dev.airdevs.air2.presentation.components.A2Dialog
@@ -54,16 +56,6 @@ import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Motion
 import dev.airdevs.air2.presentation.theme.A2Radius
 
-private data class DownloadItem(
-    val icon: String,
-    val name: String,
-    val desc: String,
-    val tags: List<String>,
-    val action: String,
-    val source: String = "官方",
-    val installed: Boolean = false,
-)
-
 private val categories = listOf(
     "game" to "游戏版本",
     "loader" to "加载器",
@@ -74,58 +66,12 @@ private val categories = listOf(
     "datapack" to "数据包",
 )
 
-private val instanceNames = listOf("1.21.1 原版", "Fabulously Optimized", "Create: Above & Beyond", "1.20.4 原版")
-private val loaderOptions = listOf("原版", "Fabric", "Forge", "NeoForge", "Quilt")
-
-private val demoData = mapOf(
-    "game" to listOf(
-        DownloadItem("minecraft", "Minecraft 1.21.4", "最新正式版 · 2024 年 12 月发布 · Java 21", listOf("正式版", "原版"), "安装"),
-        DownloadItem("minecraft", "Minecraft 1.21.1", "1.21 系列稳定版，适合 Fabric / NeoForge", listOf("正式版", "原版"), "安装", installed = true),
-        DownloadItem("minecraft", "Minecraft 1.20.4", "经典稳定版本，生态成熟", listOf("正式版", "原版"), "安装"),
-        DownloadItem("minecraft", "Minecraft 1.16.5", "老版本 · 需要 Java 8", listOf("正式版", "原版"), "安装"),
-        DownloadItem("minecraft", "Minecraft 25w02a", "快照版本 · 尝鲜新特性", listOf("快照"), "安装"),
-    ),
-    "loader" to listOf(
-        DownloadItem("fabric", "Fabric Loader", "轻量 Mod 加载器 · 0.16.5", listOf("加载器", "Fabric"), "安装", "官方"),
-        DownloadItem("forge", "Forge", "经典 Mod 加载器 · 按游戏版本选择", listOf("加载器", "Forge"), "安装", "官方"),
-        DownloadItem("neoforge", "NeoForge", "新一代 Forge 分支 · 1.21.1", listOf("加载器", "NeoForge"), "安装", "官方"),
-        DownloadItem("quilt", "Quilt Loader", "Fabric 分支 · 新一代轻量加载器", listOf("加载器", "Quilt"), "安装", "官方"),
-        DownloadItem("optifine", "OptiFine", "经典优化与光影支持 · 按游戏版本选择", listOf("加载器", "OptiFine"), "安装", "官方"),
-        DownloadItem("cleanroom", "Cleanroom", "适用于老版本的 Mod 加载器", listOf("加载器", "Cleanroom"), "安装", "官方"),
-    ),
-    "mod" to listOf(
-        DownloadItem("mod", "Sodium", "高性能渲染引擎，大幅提升帧率并修复图形问题。", listOf("Fabric", "1.21.1"), "下载", "Modrinth"),
-        DownloadItem("shader", "Iris Shaders", "兼容 OptiFine 光影包的高性能光影加载器。", listOf("Fabric", "1.21.1"), "下载", "Modrinth"),
-        DownloadItem("mod", "Xaero's Minimap", "功能丰富的小地图与路径点模组。", listOf("Fabric", "Forge"), "下载", "CurseForge"),
-        DownloadItem("mod", "JEI", "物品与合成配方查询，Mod 开发者的好帮手。", listOf("Forge", "NeoForge"), "下载", "CurseForge"),
-        DownloadItem("mod", "Lithium", "服务端与客户端通用性能优化模组。", listOf("Fabric", "1.21.1"), "下载", "Modrinth", installed = true),
-    ),
-    "modpack" to listOf(
-        DownloadItem("fabric", "Fabulously Optimized", "轻量优化整合包，保留原版体验的同时大幅提升性能。", listOf("Fabric", "1.21.1"), "安装", "Modrinth"),
-        DownloadItem("modpack", "Create: Above & Beyond", "以机械动力为核心的专家级科技整合包。", listOf("Forge", "1.18.2"), "安装", "CurseForge"),
-        DownloadItem("modpack", "All the Mods 10", "大型综合整合包，包含数百个 Mod。", listOf("NeoForge", "1.21.1"), "安装", "CurseForge"),
-        DownloadItem("modpack", "Better MC", "面向冒险与探索的整合包，增强世界与生物。", listOf("Fabric", "1.21.1"), "安装", "CurseForge"),
-    ),
-    "resource" to listOf(
-        DownloadItem("resourcepack", "Fresh Animations", "为原版生物添加流畅动画，提升沉浸感。", listOf("1.21.1", "资源包"), "下载", "Modrinth"),
-        DownloadItem("resourcepack", "Faithful 32x", "经典 32x 像素风材质包，保留原版美术风格。", listOf("通用"), "下载", "CurseForge"),
-        DownloadItem("resourcepack", "Stay True", "温和改善原版纹理，更自然柔和。", listOf("通用"), "下载", "Modrinth"),
-    ),
-    "shader" to listOf(
-        DownloadItem("shader", "Complementary Reimagined", "自然柔和的光影风格，性能友好，适合日常游玩。", listOf("Iris", "1.21.1"), "下载", "Modrinth"),
-        DownloadItem("shader", "BSL Shaders", "色彩饱满、氛围感强的经典光影。", listOf("Iris", "1.21.1"), "下载", "CurseForge"),
-        DownloadItem("shader", "Photon Shader", "高保真光照与体积云，画面表现力强。", listOf("Iris", "1.21.1"), "下载", "Modrinth"),
-    ),
-    "datapack" to listOf(
-        DownloadItem("datapack", "Terralith", "大规模地形生成数据包，无需 Mod 即可使用。", listOf("1.21.1", "数据包"), "下载", "Modrinth"),
-        DownloadItem("datapack", "Incendium", "改造下界结构的数据包，与 Terralith 兼容。", listOf("1.21.1", "数据包"), "下载", "Modrinth"),
-    ),
-)
-
 @Composable
 fun DownloadScreen(
+    repository: DownloadRepository,
     modifier: Modifier = Modifier,
     tasks: List<DownloadTask> = emptyList(),
+    instanceNames: List<String> = emptyList(),
     onAddTask: (String) -> Unit = {},
     onPauseAll: () -> Unit = {},
     onClearDone: () -> Unit = {},
@@ -137,7 +83,7 @@ fun DownloadScreen(
     var installItem by remember { mutableStateOf<DownloadItem?>(null) }
     var installName by remember { mutableStateOf("") }
     var installLoader by remember { mutableStateOf("原版") }
-    var installTarget by remember { mutableStateOf(instanceNames.first()) }
+    var installTarget by remember { mutableStateOf(instanceNames.firstOrNull().orEmpty()) }
     var isolate by remember { mutableStateOf(true) }
     var showIdSearch by remember { mutableStateOf(false) }
     var showImport by remember { mutableStateOf(false) }
@@ -150,12 +96,13 @@ fun DownloadScreen(
     var sourceFilter by remember { mutableStateOf("全部") }
     var query by remember { mutableStateOf("") }
     var state by remember { mutableStateOf("normal") }
+    val loaderOptions = listOf("原版", "Fabric", "Forge", "NeoForge", "Quilt")
 
     fun startInstall(item: DownloadItem) {
         installItem = item
         installName = item.name
         installLoader = if (category == "loader") item.name.substringBefore(" ") else "原版"
-        installTarget = instanceNames.first()
+        installTarget = instanceNames.firstOrNull().orEmpty()
     }
 
     Row(modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -219,10 +166,15 @@ fun DownloadScreen(
                     StateBox("加载失败", "无法连接到资源源，请检查网络或切换下载源后重试。", "重试") { state = "normal" }
                 }
                 else -> {
-                    val items = demoData[category].orEmpty()
+                    val allItems = repository.list(category)
+                    val items = allItems
                         .filter { category == "game" || category == "loader" || sourceFilter == "全部" || it.source == sourceFilter }
-                        .filter { query.isBlank() || it.name.contains(query, ignoreCase = true) || it.desc.contains(query, ignoreCase = true) }
-                    if (items.isEmpty()) {
+                        .filter { query.isBlank() || it.name.contains(query, ignoreCase = true) || it.description.contains(query, ignoreCase = true) }
+                    if (allItems.isEmpty()) {
+                        Box(Modifier.weight(1f)) {
+                            StateBox("暂无内容", "下载源尚未接入，接入后这里会显示可下载的游戏、加载器与资源。", "按 ID 搜索") { showIdSearch = true }
+                        }
+                    } else if (items.isEmpty()) {
                         Box(Modifier.weight(1f)) {
                             StateBox("没有找到匹配内容", "当前搜索词或来源筛选下没有结果。", "清空筛选") {
                                 query = ""
@@ -310,8 +262,12 @@ fun DownloadScreen(
             },
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { currentDetail.tags.forEach { A2Chip(it) } }
-            Text(currentDetail.desc, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            Text("来源：${currentDetail.source} · 版本、依赖与兼容性信息将在接入资源 API 后展示。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Text(currentDetail.description, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Text(
+                listOfNotNull(currentDetail.source.takeIf { it.isNotBlank() }?.let { "来源：$it" }, "版本、依赖与兼容性信息将在接入资源 API 后展示").joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
         }
     }
 
@@ -325,11 +281,11 @@ fun DownloadScreen(
             onDismiss = { installItem = null },
             confirmText = "开始安装",
             onConfirm = {
+                repository.submit(currentInstall).onFailure { toast("下载器尚未接入") }
                 onAddTask(
                     when {
                         isGame || isModpack -> installName.ifBlank { currentInstall.name }
-                        isLoader -> "${currentInstall.name} → $installTarget"
-                        else -> "${currentInstall.name} → $installTarget"
+                        else -> "${currentInstall.name}${if (installTarget.isNotBlank()) " → $installTarget" else ""}"
                     },
                 )
                 installItem = null
@@ -337,7 +293,7 @@ fun DownloadScreen(
         ) {
             if (isGame) {
                 Text("实例名称", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                A2TextField(installName, { installName = it }, placeholder = "1.21.4 原版")
+                A2TextField(installName, { installName = it }, placeholder = "例如 1.21.4 原版")
                 Text("加载器", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     loaderOptions.forEach { loader ->
@@ -355,34 +311,26 @@ fun DownloadScreen(
                 Text("实例名称", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                 A2TextField(installName, { installName = it }, placeholder = currentInstall.name)
                 Text("安装位置：.minecraft/instances/${installName.ifBlank { currentInstall.name }}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            } else if (isLoader) {
-                Text("目标实例 / 游戏版本", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    instanceNames.forEach { name ->
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            A2TabButton(name, selected = installTarget == name, onClick = { installTarget = name })
-                        }
-                    }
-                }
-                Text("将安装 ${currentInstall.name} 到：${installTarget}（会自动校验与游戏版本的兼容性）", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             } else {
-                Text("目标实例", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    instanceNames.forEach { name ->
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            A2TabButton(name, selected = installTarget == name, onClick = { installTarget = name })
+                Text(if (isLoader) "目标实例 / 游戏版本" else "目标实例", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                if (instanceNames.isEmpty()) {
+                    Text("还没有可用实例，请先创建实例。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        instanceNames.forEach { name ->
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                A2TabButton(name, selected = installTarget == name, onClick = { installTarget = name })
+                            }
                         }
                     }
+                    if (isLoader) {
+                        Text("将安装 ${currentInstall.name} 到：$installTarget（会自动校验与游戏版本的兼容性）", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    }
                 }
-                Text("将安装到：${installTarget} · 自动匹配版本与加载器", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
         }
     }
@@ -397,7 +345,7 @@ fun DownloadScreen(
                     toast("请输入项目 ID")
                 } else {
                     showIdSearch = false
-                    onAddTask("${idSource}:${idText.trim()}")
+                    toast("按 ID 搜索（待接入资源 API）：${idSource}:${idText.trim()}")
                     idText = ""
                 }
             },
@@ -457,13 +405,13 @@ private fun DownloadCard(item: DownloadItem, onClickDetail: () -> Unit, onClickA
                             A2Chip("已安装", containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer)
                         }
                     }
-                    Text(item.desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+                    Text(item.description, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 item.tags.forEach { A2Chip(it) }
                 Spacer(Modifier.weight(1f))
-                Text(item.source, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                if (item.source.isNotBlank()) Text(item.source, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                 A2TonalButton("详情", onClick = onClickDetail, modifier = Modifier.height(40.dp))

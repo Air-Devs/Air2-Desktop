@@ -14,42 +14,35 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.airdevs.air2.core.model.ServerEntry
+import dev.airdevs.air2.core.repository.MultiplayerRepository
 import dev.airdevs.air2.presentation.components.A2Card
 import dev.airdevs.air2.presentation.components.A2Chip
 import dev.airdevs.air2.presentation.components.A2Dialog
-import dev.airdevs.air2.presentation.components.A2TextField
-import dev.airdevs.air2.presentation.components.A2TextButton
-import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.components.A2IconTile
 import dev.airdevs.air2.presentation.components.A2OutlinedButton
 import dev.airdevs.air2.presentation.components.A2PrimaryButton
+import dev.airdevs.air2.presentation.components.A2TextField
+import dev.airdevs.air2.presentation.components.A2TextButton
 import dev.airdevs.air2.presentation.components.A2TonalButton
+import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Radius
 
-private data class ServerInfo(val name: String, val address: String, val ping: String, val online: String, val status: String)
-
-private val initialServers = listOf(
-    ServerInfo("Hypixel", "mc.hypixel.net", "38 ms", "34,215 在线", "ok"),
-    ServerInfo("2b2t", "connect.2b2t.org", "126 ms", "582 在线", "warn"),
-    ServerInfo("Mineplex", "us.mineplex.com", "超时", "不可达", "bad"),
-    ServerInfo("LittleSkin 测试服", "mc.littleskin.cn:25565", "21 ms", "12 在线", "ok"),
-)
-
 @Composable
-fun MultiplayerScreen(modifier: Modifier = Modifier) {
+fun MultiplayerScreen(repository: MultiplayerRepository, modifier: Modifier = Modifier) {
     val colors = A2Colors.current
     val toast = LocalToast.current
-    val servers = remember { mutableStateListOf<ServerInfo>().apply { addAll(initialServers) } }
+    var refresh by remember { mutableStateOf(0) }
+    val servers = remember(refresh) { repository.servers() }
     var showAdd by remember { mutableStateOf(false) }
     var showDirect by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
@@ -60,26 +53,33 @@ fun MultiplayerScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            A2OutlinedButton("刷新延迟", onClick = { toast("正在刷新全部服务器延迟（示例）") })
+            A2OutlinedButton("刷新延迟", onClick = { toast("延迟探测（待接入）") })
             A2TonalButton("直接连接", onClick = { showDirect = true })
             Spacer(Modifier.weight(1f))
             A2PrimaryButton("添加服务器", onClick = { showAdd = true })
         }
-        A2Card(Modifier.fillMaxWidth(), color = colors.tertiaryContainer) {
-            Text(
-                "「LittleSkin 测试服」要求 Minecraft 1.21.1 + Fabric，当前选中实例为 Forge 1.18.2，加入前请切换实例。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onTertiaryContainer,
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            servers.forEach { server ->
-                ServerRow(server, onJoin = { toast("正在加入 ${server.name}（示例）") }, onFavorite = { toast("已收藏 ${server.name}（示例）") }, onDelete = { servers.remove(server); toast("已删除 ${server.name}") })
+        if (servers.isEmpty()) {
+            A2Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("还没有服务器", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                    Text("点击「添加服务器」保存服务器地址，或直接连接。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                servers.forEach { server ->
+                    ServerRow(
+                        server = server,
+                        onJoin = { toast("正在加入 ${server.name}（待接入）") },
+                        onFavorite = { toast("收藏服务器（待接入）") },
+                        onDelete = { repository.remove(server); refresh++; toast("已删除 ${server.name}") },
+                    )
+                }
             }
         }
         A2Card(Modifier.fillMaxWidth()) {
             Text(
-                "服务器延迟通过每个实例的服务器列表实时探测；支持直接加入、收藏与快速连接。",
+                "服务器延迟会在接入多人游戏模块后实时探测；支持直接加入、收藏与快速连接。",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -93,7 +93,8 @@ fun MultiplayerScreen(modifier: Modifier = Modifier) {
             confirmText = "添加",
             onConfirm = {
                 if (newAddress.isNotBlank()) {
-                    servers.add(ServerInfo(newName.ifBlank { newAddress }, newAddress, "— ms", "0 在线", "ok"))
+                    repository.add(ServerEntry(newName.ifBlank { newAddress }, newAddress, "—", "", "unknown"))
+                    refresh++
                     toast("已添加服务器：${newName.ifBlank { newAddress }}")
                 }
                 newName = ""; newAddress = ""; showAdd = false
@@ -110,7 +111,7 @@ fun MultiplayerScreen(modifier: Modifier = Modifier) {
             title = "直接连接",
             onDismiss = { showDirect = false },
             confirmText = "连接",
-            onConfirm = { showDirect = false; toast("正在连接 ${directAddress.ifBlank { "服务器" }}（示例）") },
+            onConfirm = { showDirect = false; toast("正在连接 ${directAddress.ifBlank { "服务器" }}（待接入）") },
         ) {
             Text("输入服务器地址直接进入游戏，可同时保存到服务器列表。", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             A2TextField(directAddress, { directAddress = it }, placeholder = "play.example.com")
@@ -119,7 +120,7 @@ fun MultiplayerScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ServerRow(server: ServerInfo, onJoin: () -> Unit, onFavorite: () -> Unit, onDelete: () -> Unit) {
+private fun ServerRow(server: ServerEntry, onJoin: () -> Unit, onFavorite: () -> Unit, onDelete: () -> Unit) {
     val colors = A2Colors.current
     val pingColor = when (server.status) {
         "bad" -> colors.error
@@ -137,8 +138,8 @@ private fun ServerRow(server: ServerInfo, onJoin: () -> Unit, onFavorite: () -> 
             Text(server.address, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            A2Chip(server.ping, containerColor = colors.surfaceContainerHigh, contentColor = pingColor)
-            Text(server.online, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            if (server.ping.isNotBlank()) A2Chip(server.ping, containerColor = colors.surfaceContainerHigh, contentColor = pingColor)
+            if (server.online.isNotBlank()) Text(server.online, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
         A2TextButton("收藏", onClick = onFavorite)
         A2OutlinedButton("加入", onClick = onJoin)

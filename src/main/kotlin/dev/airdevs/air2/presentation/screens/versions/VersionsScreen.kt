@@ -2,6 +2,7 @@ package dev.airdevs.air2.presentation.screens.versions
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,13 +29,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.airdevs.air2.core.model.ContentEntry
+import dev.airdevs.air2.core.model.CrashReport
+import dev.airdevs.air2.core.model.Instance
+import dev.airdevs.air2.core.model.LogEntry
+import dev.airdevs.air2.core.model.ModEntry
+import dev.airdevs.air2.core.model.WorldEntry
+import dev.airdevs.air2.core.repository.InstanceRepository
 import dev.airdevs.air2.presentation.components.A2Card
 import dev.airdevs.air2.presentation.components.A2Chip
 import dev.airdevs.air2.presentation.components.A2Dialog
-import dev.airdevs.air2.presentation.components.A2TextField
-import dev.airdevs.air2.presentation.components.LocalToast
-import dev.airdevs.air2.presentation.components.A2Icon
 import dev.airdevs.air2.presentation.components.A2IconTile
 import dev.airdevs.air2.presentation.components.A2OutlinedButton
 import dev.airdevs.air2.presentation.components.A2PrimaryButton
@@ -42,38 +48,32 @@ import dev.airdevs.air2.presentation.components.A2SectionTitle
 import dev.airdevs.air2.presentation.components.A2Switch
 import dev.airdevs.air2.presentation.components.A2TabButton
 import dev.airdevs.air2.presentation.components.A2TextButton
+import dev.airdevs.air2.presentation.components.A2TextField
 import dev.airdevs.air2.presentation.components.A2TonalButton
+import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Radius
 
-private data class InstanceInfo(
-    val name: String,
-    val icon: String,
-    val game: String,
-    val loader: String,
-    val java: String,
-    val lastPlayed: String,
-)
-
-private val demoInstances = listOf(
-    InstanceInfo("1.21.1 原版", "minecraft", "1.21.1", "原版（Vanilla）", "Java 21 · 内置 JDK 21.0.5", "2 小时前"),
-    InstanceInfo("Fabulously Optimized", "fabric", "1.21.1", "Fabric 0.16.5 · 42 个 Mod", "Java 21 · 内置 JDK 21.0.5", "昨天"),
-    InstanceInfo("Create: Above & Beyond", "modpack", "1.18.2", "Forge 40.2.0 · 整合包", "Java 17 · 已托管", "3 天前"),
-    InstanceInfo("1.20.4 原版", "minecraft", "1.20.4", "原版（Vanilla）", "Java 17 · 已托管", "1 周前"),
-    InstanceInfo("NeoForge 1.21.1 测试", "neoforge", "1.21.1", "NeoForge 21.1.72", "Java 21 · 内置 JDK 21.0.5", "1 个月前"),
-)
-
 private val versionTabs = listOf("概览", "Mod", "资源包 / 光影", "世界与存档", "实例设置", "日志与崩溃")
+private val loaderOptions = listOf("原版", "Fabric", "Forge", "NeoForge", "Quilt")
 
 @Composable
-fun VersionsScreen(modifier: Modifier = Modifier) {
-    var selectedIndex by remember { mutableStateOf(0) }
-    var selectedTab by remember { mutableStateOf(0) }
-    var showNew by remember { mutableStateOf(false) }
-    var newName by remember { mutableStateOf("1.21.4 原版") }
-    val selected = demoInstances[selectedIndex]
+fun VersionsScreen(
+    repository: InstanceRepository,
+    modifier: Modifier = Modifier,
+) {
     val colors = A2Colors.current
     val toast = LocalToast.current
+    var refresh by remember { mutableStateOf(0) }
+    val instances = remember(refresh) { repository.list() }
+    var selectedId by remember { mutableStateOf<String?>(instances.firstOrNull()?.id) }
+    var selectedTab by remember { mutableStateOf(0) }
+    var showNew by remember { mutableStateOf(false) }
+    var newName by remember { mutableStateOf("") }
+    var newVersion by remember { mutableStateOf("") }
+    var newLoader by remember { mutableStateOf("原版") }
+    var newIsolated by remember { mutableStateOf(true) }
+    val selected = instances.firstOrNull { it.id == selectedId } ?: instances.firstOrNull()
 
     Row(modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.width(290.dp).fillMaxHeight()) {
@@ -83,41 +83,49 @@ fun VersionsScreen(modifier: Modifier = Modifier) {
                 A2TonalButton("新建实例", onClick = { showNew = true }, modifier = Modifier.height(40.dp))
             }
             Spacer(Modifier.height(10.dp))
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                demoInstances.forEachIndexed { index, item ->
-                    val active = index == selectedIndex
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                if (active) colors.secondaryContainer else colors.surfaceContainer,
-                                RoundedCornerShape(A2Radius.M),
-                            )
-                            .clickable { selectedIndex = index }
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        A2IconTile(item.icon, size = 40.dp)
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                item.name,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (active) colors.onSecondaryContainer else colors.onSurface,
-                                maxLines = 1,
-                            )
-                            Text(
-                                item.loader,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (active) colors.onSecondaryContainer else colors.onSurfaceVariant,
-                                maxLines = 1,
-                            )
+            if (instances.isEmpty()) {
+                EmptyState("还没有实例", "点击「新建实例」创建一个游戏实例。")
+            } else {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    instances.forEach { item ->
+                        val active = item.id == selected?.id
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    if (active) colors.secondaryContainer else colors.surfaceContainer,
+                                    RoundedCornerShape(A2Radius.M),
+                                )
+                                .clickable { selectedId = item.id }
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            A2IconTile(item.icon, size = 40.dp)
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    item.name,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (active) colors.onSecondaryContainer else colors.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    listOf(item.gameVersion, item.loader).filter { it.isNotBlank() }.joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (active) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            if (item.lastPlayed.isNotBlank()) {
+                                Text(item.lastPlayed, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                            }
                         }
-                        Text(item.lastPlayed, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                     }
                 }
             }
@@ -127,39 +135,50 @@ fun VersionsScreen(modifier: Modifier = Modifier) {
             Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            A2Card(Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    A2IconTile(selected.icon, size = 68.dp, containerColor = colors.primaryContainer)
-                    Column(Modifier.weight(1f)) {
-                        Text(selected.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                        Text(
-                            "Minecraft ${selected.game} · ${selected.loader} · ${selected.java.substringBefore(" · ")}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 3.dp),
-                        )
-                        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            A2PrimaryButton("启动", onClick = { toast("示例：启动核心尚未接入") })
-                            A2TonalButton("实例设置", onClick = { selectedTab = 4 })
-                            A2OutlinedButton("打开文件夹", onClick = { toast("打开实例文件夹（示例）") })
+            if (selected == null) {
+                EmptyState("未选择实例", "选择左侧实例查看详情，或新建一个实例。")
+            } else {
+                A2Card(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        A2IconTile(selected.icon, size = 68.dp, containerColor = colors.primaryContainer)
+                        Column(Modifier.weight(1f)) {
+                            Text(selected.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                            Text(
+                                listOf("Minecraft ${selected.gameVersion}", selected.loader, selected.javaLabel).filter { it.isNotBlank() }.joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 3.dp),
+                            )
+                            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                A2PrimaryButton("启动", onClick = {
+                                    repository.launch(selected.id)
+                                        .onSuccess { toast("正在启动 ${selected.name}") }
+                                        .onFailure { toast("启动核心尚未接入") }
+                                })
+                                A2TonalButton("实例设置", onClick = { selectedTab = 4 })
+                                A2OutlinedButton("打开文件夹", onClick = { toast("打开实例文件夹（待接入）") })
+                            }
                         }
                     }
                 }
-            }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                versionTabs.forEachIndexed { index, tab ->
-                    A2TabButton(tab, selected = index == selectedTab, onClick = { selectedTab = index })
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    versionTabs.forEachIndexed { index, tab ->
+                        A2TabButton(tab, selected = index == selectedTab, onClick = { selectedTab = index })
+                    }
                 }
-            }
 
-            when (selectedTab) {
-                0 -> OverviewPanel(selected)
-                1 -> ModPanel()
-                2 -> ResourcePanel()
-                3 -> WorldPanel()
-                4 -> InstanceSettingsPanel()
-                else -> LogPanel()
+                when (selectedTab) {
+                    0 -> OverviewPanel(selected, toast)
+                    1 -> ModPanel(repository.mods(selected.id), toast)
+                    2 -> ResourcePanel(repository.resourcePacks(selected.id), repository.shaders(selected.id), toast)
+                    3 -> WorldPanel(repository.worlds(selected.id), toast)
+                    4 -> InstanceSettingsPanel(selected, repository, toast) { refresh++ }
+                    else -> LogPanel(repository.logs(selected.id), repository.crashReports(selected.id), toast)
+                }
             }
         }
     }
@@ -169,41 +188,72 @@ fun VersionsScreen(modifier: Modifier = Modifier) {
             title = "新建实例",
             onDismiss = { showNew = false },
             confirmText = "创建",
-            onConfirm = { showNew = false; toast("已创建实例：$newName（示例）") },
+            onConfirm = {
+                if (newName.isBlank() || newVersion.isBlank()) {
+                    toast("请填写实例名称和游戏版本")
+                } else {
+                    repository.create(
+                        Instance(
+                            id = java.util.UUID.randomUUID().toString(),
+                            name = newName.trim(),
+                            icon = if (newLoader == "原版") "minecraft" else newLoader.lowercase(),
+                            gameVersion = newVersion.trim(),
+                            loader = newLoader,
+                            javaLabel = "",
+                            isolated = newIsolated,
+                        ),
+                    )
+                    showNew = false
+                    newName = ""; newVersion = ""; newLoader = "原版"; newIsolated = true
+                    refresh++
+                    toast("已创建实例（待接入安装流程）")
+                }
+            },
         ) {
-            Text("选择游戏版本与加载器，创建后会按版本 JSON 自动补齐运行时。", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             Text("实例名称", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            A2TextField(newName, { newName = it }, placeholder = "1.21.4 原版")
-            Text("加载器：原版 / Fabric / Forge / NeoForge / Quilt（后续选择）", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            A2TextField(newName, { newName = it }, placeholder = "例如 1.21.1 原版")
+            Text("游戏版本", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            A2TextField(newVersion, { newVersion = it }, placeholder = "例如 1.21.1")
+            Text("加载器", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                loaderOptions.forEach { loader ->
+                    A2TabButton(loader, selected = newLoader == loader, onClick = { newLoader = loader })
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("版本隔离", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
+                    Text("独立 mods / saves / config", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+                A2Switch(checked = newIsolated, onCheckedChange = { newIsolated = it })
+            }
         }
     }
 }
 
 @Composable
-private fun OverviewPanel(instance: InstanceInfo) {
-    val toast = LocalToast.current
-    val colors = A2Colors.current
+private fun OverviewPanel(instance: Instance, toast: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            InfoCard("游戏版本", instance.game, Modifier.weight(1f))
+            InfoCard("游戏版本", instance.gameVersion, Modifier.weight(1f))
             InfoCard("加载器", instance.loader, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            InfoCard("Java 运行时", instance.java, Modifier.weight(1f))
-            InfoCard("内存分配", "4 GB / 16 GB", Modifier.weight(1f))
+            InfoCard("Java 运行时", instance.javaLabel.ifBlank { "未指定" }, Modifier.weight(1f))
+            InfoCard("内存分配", "未设置", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            InfoCard("游戏目录", ".minecraft/instances/1.21.1-vanilla", Modifier.weight(1f))
-            InfoCard("版本隔离", "开启（独立 mods / saves）", Modifier.weight(1f))
+            InfoCard("游戏目录", instance.gameDir.ifBlank { "未设置" }, Modifier.weight(1f))
+            InfoCard("版本隔离", if (instance.isolated) "开启" else "关闭", Modifier.weight(1f))
         }
         A2Card(Modifier.fillMaxWidth()) {
             A2SectionTitle("快速操作")
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                A2TonalButton("Mod 管理", onClick = { toast("示例操作（待接入核心）") })
-                A2TonalButton("世界与存档", onClick = { toast("示例操作（待接入核心）") })
-                A2TonalButton("日志与崩溃", onClick = { toast("示例操作（待接入核心）") })
-                A2OutlinedButton("导出整合包", onClick = { toast("示例操作（待接入核心）") })
+                A2TonalButton("Mod 管理", onClick = { toast("请切换到 Mod 标签") })
+                A2TonalButton("世界与存档", onClick = { toast("请切换到世界与存档标签") })
+                A2TonalButton("日志与崩溃", onClick = { toast("请切换到日志与崩溃标签") })
+                A2OutlinedButton("导出整合包", onClick = { toast("导出整合包（待接入）") })
             }
         }
     }
@@ -219,162 +269,156 @@ private fun InfoCard(label: String, value: String, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun ModPanel() {
-    val toast = LocalToast.current
+private fun ModPanel(mods: List<ModEntry>, toast: (String) -> Unit) {
     val colors = A2Colors.current
-    var sodium by remember { mutableStateOf(true) }
-    var iris by remember { mutableStateOf(true) }
-    var xaero by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("已安装 3 个 Mod", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Text("已安装 ${mods.size} 个 Mod", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             Spacer(Modifier.weight(1f))
-            A2OutlinedButton("检查更新", onClick = { toast("示例操作（待接入核心）") })
+            A2OutlinedButton("检查更新", onClick = { toast("检查更新（待接入）") })
             Spacer(Modifier.width(8.dp))
-            A2TonalButton("从文件安装", onClick = { toast("示例操作（待接入核心）") })
+            A2TonalButton("从文件安装", onClick = { toast("从文件安装（待接入）") })
         }
-        ModRow("Sodium", "0.6.5+mc1.21.1 · 渲染优化", "mod", enabled = sodium, onToggle = { sodium = it }, badge = "可更新 0.6.6")
-        ModRow("Iris Shaders", "1.8.1+mc1.21.1 · 光影支持", "shader", enabled = iris, onToggle = { iris = it })
-        ModRow("Xaero's Minimap", "24.2.0 · 需要 Cloth Config", "mod", enabled = xaero, onToggle = { xaero = it }, badge = "缺少依赖")
-    }
-}
-
-@Composable
-private fun ModRow(name: String, desc: String, icon: String, enabled: Boolean, onToggle: (Boolean) -> Unit, badge: String? = null) {
-    val colors = A2Colors.current
-    val toast = LocalToast.current
-    Row(
-        Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        A2IconTile(icon, size = 38.dp)
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                if (badge != null) {
-                    A2Chip(badge, containerColor = if (badge.startsWith("可更新")) colors.primaryContainer else colors.tertiaryContainer, contentColor = if (badge.startsWith("可更新")) colors.onPrimaryContainer else colors.onTertiaryContainer)
+        if (mods.isEmpty()) {
+            EmptyState("还没有 Mod", "从下载中心安装 Mod，或从文件导入。")
+        } else {
+            mods.forEach { mod ->
+                var enabled by remember(mod) { mutableStateOf(mod.enabled) }
+                Row(
+                    Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    A2IconTile(mod.icon, size = 38.dp)
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(mod.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                            if (mod.badge != null) A2Chip(mod.badge)
+                        }
+                        Text(mod.description, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    }
+                    A2Switch(checked = enabled, onCheckedChange = { enabled = it })
+                    A2TextButton("删除", onClick = { toast("删除 Mod（待接入）") }, color = colors.error)
                 }
             }
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
-        A2Switch(checked = enabled, onCheckedChange = onToggle)
-        A2TextButton("删除", onClick = { toast("示例操作（待接入核心）") }, color = colors.error)
     }
 }
 
 @Composable
-private fun ResourcePanel() {
-    val toast = LocalToast.current
+private fun ResourcePanel(packs: List<ContentEntry>, shaders: List<ContentEntry>, toast: (String) -> Unit) {
     val colors = A2Colors.current
-    var fresh by remember { mutableStateOf(true) }
-    var faithful by remember { mutableStateOf(false) }
-    var comp by remember { mutableStateOf(true) }
-    var bsl by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         A2SectionTitle("资源包")
-        ResourceRow("Fresh Animations", "1.21.1 · 已启用", "resourcepack", fresh) { fresh = it }
-        ResourceRow("Faithful 32x", "通用 · 已禁用", "resourcepack", faithful) { faithful = it }
+        if (packs.isEmpty()) {
+            EmptyState("还没有资源包", "从下载中心安装资源包，或打开文件夹放入。")
+        } else {
+            packs.forEach { pack -> ContentRow(pack, toast) }
+        }
         A2SectionTitle("光影包", modifier = Modifier.padding(top = 6.dp))
-        ResourceRow("Complementary Reimagined", "Iris · 已启用", "shader", comp) { comp = it }
-        ResourceRow("BSL Shaders", "Iris · 已禁用", "shader", bsl) { bsl = it }
+        if (shaders.isEmpty()) {
+            EmptyState("还没有光影包", "从下载中心安装光影包，需要 Iris 等光影加载器。")
+        } else {
+            shaders.forEach { shader -> ContentRow(shader, toast) }
+        }
     }
 }
 
 @Composable
-private fun ResourceRow(name: String, desc: String, icon: String, enabled: Boolean, onToggle: (Boolean) -> Unit) {
+private fun ContentRow(item: ContentEntry, toast: (String) -> Unit) {
     val colors = A2Colors.current
-    val toast = LocalToast.current
+    var enabled by remember(item) { mutableStateOf(item.enabled) }
     Row(
         Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        A2IconTile(icon, size = 38.dp)
+        A2IconTile(item.icon, size = 38.dp)
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+            Text(item.description, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
-        A2Switch(checked = enabled, onCheckedChange = onToggle)
-        A2TextButton("删除", onClick = { toast("示例操作（待接入核心）") }, color = colors.error)
+        A2Switch(checked = enabled, onCheckedChange = { enabled = it })
+        A2TextButton("删除", onClick = { toast("删除（待接入）") }, color = colors.error)
     }
 }
 
 @Composable
-private fun WorldPanel() {
-    val toast = LocalToast.current
+private fun WorldPanel(worlds: List<WorldEntry>, toast: (String) -> Unit) {
     val colors = A2Colors.current
-    var autoBackup by remember { mutableStateOf(true) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("2 个世界 · 共 1.2 GB", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Text("${worlds.size} 个世界", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             Spacer(Modifier.weight(1f))
-            A2OutlinedButton("导入世界", onClick = { toast("示例操作（待接入核心）") })
+            A2OutlinedButton("导入世界", onClick = { toast("导入世界（待接入）") })
         }
-        WorldRow("新的世界", "生存模式 · 1.21.1 · 842 MB · 2 小时前", "最近游玩")
-        WorldRow("创造测试", "创造模式 · 1.21.1 · 356 MB · 3 天前", null)
+        if (worlds.isEmpty()) {
+            EmptyState("还没有世界存档", "启动游戏创建世界，或从文件夹导入存档。")
+        } else {
+            worlds.forEach { world ->
+                Row(
+                    Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    A2IconTile("world", size = 40.dp, containerColor = colors.tertiaryContainer)
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(world.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                            if (world.badge != null) A2Chip(world.badge)
+                        }
+                        Text(world.description, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    }
+                    A2OutlinedButton("备份", onClick = { toast("备份世界（待接入）") })
+                    A2OutlinedButton("导出", onClick = { toast("导出世界（待接入）") })
+                    A2TextButton("删除", onClick = { toast("删除世界（待接入）") }, color = colors.error)
+                }
+            }
+        }
         A2SectionTitle("自动备份", modifier = Modifier.padding(top = 6.dp))
+        var autoBackup by remember { mutableStateOf(false) }
         Row(
             Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            A2IconTile(Icons.Outlined.Warning, size = 38.dp)
+            A2IconTile("datapack", size = 38.dp)
             Column(Modifier.weight(1f)) {
                 Text("启动前自动备份", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                Text("保留最近 5 份 · 上次备份 2 小时前", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text("暂未配置", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
-            A2Switch(checked = autoBackup, onCheckedChange = { autoBackup = it })
-            A2OutlinedButton("备份列表", onClick = { toast("示例操作（待接入核心）") })
+            A2Switch(checked = autoBackup, onCheckedChange = { autoBackup = it; toast("自动备份设置（待接入）") })
+            A2OutlinedButton("备份列表", onClick = { toast("备份列表（待接入）") })
         }
     }
 }
 
 @Composable
-private fun WorldRow(name: String, desc: String, badge: String?) {
+private fun InstanceSettingsPanel(instance: Instance, repository: InstanceRepository, toast: (String) -> Unit, onChanged: () -> Unit) {
     val colors = A2Colors.current
-    val toast = LocalToast.current
-    Row(
-        Modifier.fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(A2Radius.M)).padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        A2IconTile("world", size = 40.dp, containerColor = colors.tertiaryContainer)
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                if (badge != null) A2Chip(badge, containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer)
-            }
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        }
-        A2OutlinedButton("备份", onClick = { toast("示例操作（待接入核心）") })
-        A2OutlinedButton("导出", onClick = { toast("示例操作（待接入核心）") })
-        A2TextButton("删除", onClick = { toast("示例操作（待接入核心）") }, color = colors.error)
-    }
-}
-
-@Composable
-private fun InstanceSettingsPanel() {
-    val toast = LocalToast.current
-    val colors = A2Colors.current
-    var isolated by remember { mutableStateOf(true) }
+    var isolated by remember(instance.id) { mutableStateOf(instance.isolated) }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         A2Card(Modifier.fillMaxWidth()) {
             Text("实例设置", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
             Spacer(Modifier.height(6.dp))
-            SettingLine("Java 运行时", "自动（Java 21）")
-            SettingLine("内存分配", "4 GB / 16 GB")
+            SettingLine("实例名称", instance.name)
+            SettingLine("Java 运行时", instance.javaLabel.ifBlank { "自动选择（待接入）" })
+            SettingLine("内存分配", "未设置")
             SettingLine("版本隔离", if (isolated) "开启（独立 mods / saves）" else "关闭", trailing = {
-                A2Switch(checked = isolated, onCheckedChange = { isolated = it })
+                A2Switch(checked = isolated, onCheckedChange = { isolated = it; toast("版本隔离设置（待接入）") })
             })
-            SettingLine("JVM 参数", "留空使用全局默认（G1GC 预设）")
-            SettingLine("游戏窗口", "854 × 480 窗口")
+            SettingLine("JVM 参数", "使用全局默认")
+            SettingLine("游戏窗口", "未设置")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            A2OutlinedButton("导出整合包", onClick = { toast("示例操作（待接入核心）") })
-            A2OutlinedButton("复制实例", onClick = { toast("示例操作（待接入核心）") })
+            A2OutlinedButton("导出整合包", onClick = { toast("导出整合包（待接入）") })
+            A2OutlinedButton("复制实例", onClick = { toast("复制实例（待接入）") })
             Spacer(Modifier.weight(1f))
-            A2OutlinedButton("删除实例", onClick = { toast("示例操作（待接入核心）") })
+            A2OutlinedButton("删除实例", onClick = {
+                repository.delete(instance.id)
+                onChanged()
+                toast("已删除实例：${instance.name}")
+            })
         }
     }
 }
@@ -395,46 +439,53 @@ private fun SettingLine(label: String, value: String, trailing: (@Composable () 
 }
 
 @Composable
-private fun LogPanel() {
-    val toast = LocalToast.current
+private fun LogPanel(logs: List<LogEntry>, crashes: List<CrashReport>, toast: (String) -> Unit) {
     val colors = A2Colors.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            A2OutlinedButton("导出日志", onClick = { toast("示例操作（待接入核心）") })
-            A2OutlinedButton("复制", onClick = { toast("示例操作（待接入核心）") })
-            A2TonalButton("分析崩溃", onClick = { toast("示例操作（待接入核心）") })
+            A2OutlinedButton("导出日志", onClick = { toast("导出日志（待接入）") })
+            A2OutlinedButton("复制", onClick = { toast("复制日志（待接入）") })
+            A2TonalButton("分析崩溃", onClick = { toast("崩溃分析（待接入）") })
         }
-        A2Card(Modifier.fillMaxWidth(), color = colors.errorContainer) {
-            Text(
-                "最近一次启动异常退出：java.lang.OutOfMemoryError · 建议把内存从 2 GB 调到 4 GB，或检查 Mod 冲突。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onErrorContainer,
-            )
-        }
-        A2Card(Modifier.fillMaxWidth(), color = colors.surfaceContainerLowest) {
-            Text(
-                "[10:22:01] [main/INFO] Launching Minecraft 1.21.1\n" +
-                    "[10:22:01] [main/INFO] Java: 21.0.5 Temurin, 64-bit\n" +
-                    "[10:22:02] [main/INFO] Loading 42 mods from mods/\n" +
-                    "[10:22:04] [Render thread/INFO] Backend: OpenGL 4.6\n" +
-                    "[10:22:06] [Render thread/WARN] Sodium: unsupported GPU driver, falling back\n" +
-                    "[10:22:09] [Render thread/INFO] Sound engine started\n" +
-                    "[10:31:44] [Render thread/ERROR] java.lang.OutOfMemoryError: Java heap space\n" +
-                    "[10:31:45] [main/ERROR] Game crashed with exit code -1",
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-        }
-        A2Card(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                A2IconTile(Icons.Outlined.Warning, size = 38.dp)
-                Column(Modifier.weight(1f)) {
-                    Text("crash-2027-01-01_10.31.45-client.txt", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                    Text("OutOfMemoryError · 堆内存不足", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                }
-                A2OutlinedButton("查看", onClick = { toast("查看崩溃报告（示例）") })
-                A2OutlinedButton("上传", onClick = { toast("上传崩溃报告（示例）") })
+        if (logs.isEmpty()) {
+            EmptyState("暂无日志", "启动一次游戏后，这里会显示运行日志。")
+        } else {
+            A2Card(Modifier.fillMaxWidth(), color = colors.surfaceContainerLowest) {
+                Text(
+                    logs.joinToString("\n") { it.line },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
             }
+        }
+        A2SectionTitle("崩溃报告")
+        if (crashes.isEmpty()) {
+            EmptyState("没有崩溃报告", "游戏异常退出时，这里会显示崩溃报告。")
+        } else {
+            crashes.forEach { report ->
+                A2Card(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        A2IconTile(Icons.Outlined.Warning, size = 38.dp)
+                        Column(Modifier.weight(1f)) {
+                            Text(report.fileName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                            Text(report.summary, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        }
+                        A2OutlinedButton("查看", onClick = { toast("查看崩溃报告（待接入）") })
+                        A2OutlinedButton("上传", onClick = { toast("上传崩溃报告（待接入）") })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyState(title: String, desc: String) {
+    val colors = A2Colors.current
+    A2Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }

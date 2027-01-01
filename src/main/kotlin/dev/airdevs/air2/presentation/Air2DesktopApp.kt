@@ -67,6 +67,7 @@ import dev.airdevs.air2.presentation.components.A2OutlinedButton
 import dev.airdevs.air2.presentation.components.A2TextButton
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
+import dev.airdevs.air2.core.repository.A2Repositories
 import dev.airdevs.air2.presentation.model.DownloadTask
 import dev.airdevs.air2.presentation.settings.A2SettingsStore
 import dev.airdevs.air2.presentation.navigation.AppDestination
@@ -87,7 +88,7 @@ import kotlinx.coroutines.delay
 import java.awt.MouseInfo
 
 @Composable
-fun Air2DesktopApp(controller: A2WindowController) {
+fun Air2DesktopApp(controller: A2WindowController, repositories: A2Repositories = A2Repositories()) {
     var variant by remember { mutableStateOf(A2SettingsStore.themeVariant()) }
     var darkTheme by remember { mutableStateOf(A2SettingsStore.darkTheme()) }
 
@@ -98,6 +99,7 @@ fun Air2DesktopApp(controller: A2WindowController) {
             onVariantChange = { variant = it; A2SettingsStore.setThemeVariant(it) },
             onDarkThemeChange = { darkTheme = it; A2SettingsStore.setDarkTheme(it) },
             controller = controller,
+            repositories = repositories,
         )
     }
 }
@@ -109,20 +111,17 @@ private fun AppContent(
     onVariantChange: (A2ThemeVariant) -> Unit,
     onDarkThemeChange: (Boolean) -> Unit,
     controller: A2WindowController,
+    repositories: A2Repositories,
 ) {
     var destination by remember { mutableStateOf(AppDestination.Home) }
     var showCloseDialog by remember { mutableStateOf(false) }
     var taskDrawerOpen by remember { mutableStateOf(false) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var shownToast by remember { mutableStateOf("") }
-    var nextTaskId by remember { mutableStateOf(4) }
-    val tasks = remember {
-        mutableStateListOf(
-            DownloadTask(1, "Fabric 0.16.5", "下载 libraries · 12.4 / 15.8 MB", 0.78f, "running"),
-            DownloadTask(2, "Sodium 0.6.5", "已保存到 mods/ · 校验通过", 1f, "done"),
-            DownloadTask(3, "1.21.1 assets", "资源索引 · 等待继续", 0.34f, "paused"),
-        )
-    }
+    var nextTaskId by remember { mutableStateOf(1) }
+    val tasks = remember { mutableStateListOf<DownloadTask>() }
+    val homeSummary = remember { repositories.home.summary() }
+    val instances = remember { repositories.instances.list() }
     val colors = A2Colors.current
     val toast: (String) -> Unit = { toastMessage = it }
 
@@ -153,7 +152,7 @@ private fun AppContent(
                         taskCount = tasks.count { it.status != "done" },
                         onOpenSearch = { destination = AppDestination.Download },
                         onOpenTasks = { taskDrawerOpen = true },
-                        onNotify = { toast("有新版本 0.1.1 可用（示例）") },
+                        onNotify = { toast("暂无通知") },
                         onOpenAccount = { destination = AppDestination.Account },
                         onMinimize = { controller.minimize() },
                         onMaximize = { controller.toggleMaximize() },
@@ -176,22 +175,26 @@ private fun AppContent(
                     ) { dest ->
                         when (dest) {
                             AppDestination.Home -> Air2HomeScreen(
-                                versionName = "1.21.1",
-                                versionType = "原版 · 隔离 · 关闭",
-                                accountName = "yitenchen1234",
-                                accountType = "第三方 (littleskin.cn)",
-                                onLaunch = { toast("示例：启动核心尚未接入，已模拟启动流程") },
+                                summary = homeSummary,
+                                onLaunch = {
+                                    homeSummary.currentInstance?.let { inst ->
+                                        repositories.instances.launch(inst.id)
+                                            .onFailure { toast("启动核心尚未接入") }
+                                    }
+                                },
                                 onOpenAccount = { destination = AppDestination.Account },
                                 onOpenDownloads = { destination = AppDestination.Download },
                                 onOpenSettings = { destination = AppDestination.Settings },
                                 onOpenVersions = { destination = AppDestination.Versions },
                             )
-                            AppDestination.Versions -> VersionsScreen()
+                            AppDestination.Versions -> VersionsScreen(repositories.instances)
                             AppDestination.Download -> DownloadScreen(
+                                repository = repositories.downloads,
                                 tasks = tasks,
+                                instanceNames = instances.map { it.name },
                                 onAddTask = { name ->
-                                    tasks.add(0, DownloadTask(nextTaskId++, name, "等待下载 · 已加入队列", 0.06f, "running"))
-                                    toast("已加入下载队列：$name")
+                                    tasks.add(0, DownloadTask(nextTaskId++, name, "等待下载 · 尚未接入下载器", 0f, "paused"))
+                                    toast("已加入下载队列：$name（待接入下载器）")
                                 },
                                 onPauseAll = {
                                     for (i in tasks.indices) {
@@ -206,8 +209,8 @@ private fun AppContent(
                                 },
                                 onOpenTasks = { taskDrawerOpen = true },
                             )
-                            AppDestination.Multiplayer -> MultiplayerScreen()
-                            AppDestination.Account -> AccountScreen()
+                            AppDestination.Multiplayer -> MultiplayerScreen(repositories.multiplayer)
+                            AppDestination.Account -> AccountScreen(repositories.accounts)
                             AppDestination.Plugins -> PluginsScreen()
                             AppDestination.Settings -> SettingsScreen(
                                 variant = variant,
@@ -494,11 +497,11 @@ private fun PageTopBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(Modifier.size(30.dp).background(colors.primaryContainer, RoundedCornerShape(999.dp)), contentAlignment = Alignment.Center) {
-                Text("Y", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                Text("?", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer, fontWeight = FontWeight.Bold)
             }
             Column {
-                Text("yitenchen1234", style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
-                Text("第三方 · littleskin.cn", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                Text("未登录", style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
+                Text("点击添加账号", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
         }
         Spacer(Modifier.width(8.dp))

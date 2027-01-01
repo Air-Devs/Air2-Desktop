@@ -29,7 +29,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +37,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.airdevs.air2.core.model.HomeSummary
+import dev.airdevs.air2.core.model.Instance
 import dev.airdevs.air2.presentation.components.A2Card
 import dev.airdevs.air2.presentation.components.A2Chip
 import dev.airdevs.air2.presentation.components.A2IconTile
@@ -48,24 +49,10 @@ import dev.airdevs.air2.presentation.settings.isWindowsPlatform
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Motion
 import dev.airdevs.air2.presentation.theme.A2Radius
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-
-private data class RecentItem(val name: String, val meta: String, val icon: String, val tag: String)
-
-private val recentItems = listOf(
-    RecentItem("1.21.1 原版", "原版 · 隔离 · 2 小时前", "minecraft", "1.21.1"),
-    RecentItem("Fabulously Optimized", "Fabric 1.21.1 · 42 个 Mod · 昨天", "fabric", "Fabric"),
-    RecentItem("Create: Above & Beyond", "Forge 1.18.2 · 整合包 · 3 天前", "modpack", "Forge"),
-    RecentItem("1.20.4 原版", "原版 · 1 周前", "minecraft", "1.20.4"),
-)
 
 @Composable
 fun Air2HomeScreen(
-    versionName: String = "1.21.1",
-    versionType: String = "原版 · 隔离 · 关闭",
-    accountName: String = "yitenchen1234",
-    accountType: String = "第三方 (littleskin.cn)",
+    summary: HomeSummary = HomeSummary(),
     onLaunch: () -> Unit = {},
     onOpenAccount: () -> Unit = {},
     onOpenDownloads: () -> Unit = {},
@@ -74,38 +61,12 @@ fun Air2HomeScreen(
 ) {
     val colors = A2Colors.current
     val toast = LocalToast.current
-    val scope = rememberCoroutineScope()
-    var launchText by remember { mutableStateOf("启动游戏") }
-    var launching by remember { mutableStateOf(false) }
-    var runtimeTitle by remember { mutableStateOf("运行环境就绪") }
-    var runtimeSub by remember { mutableStateOf("已检测到 Java 21 · 内存可用 12.4 GB") }
-    var currentVersion by remember { mutableStateOf("$versionName 原版") }
     var entered by remember { mutableStateOf(false) }
+    var launching by remember { mutableStateOf(false) }
+    val account = summary.account
+    val current = summary.currentInstance
+    val recent = summary.recentInstances
     LaunchedEffect(Unit) { entered = true }
-
-    fun startLaunch() {
-        if (launching) return
-        launching = true
-        scope.launch {
-            val steps = listOf(
-                "准备中…" to "正在准备「$currentVersion」",
-                "校验中…" to "校验 libraries / assets（SHA1）…",
-                "下载缺失…" to "下载 2 个缺失资源（示例）",
-                "启动中…" to "正在启动 Java 进程…",
-                "游戏运行中" to "「$currentVersion」正在运行 · PID 4821",
-            )
-            for ((idx, step) in steps.withIndex()) {
-                launchText = step.first
-                runtimeTitle = if (idx == steps.lastIndex) "游戏运行中" else step.first
-                runtimeSub = step.second
-                if (idx == steps.lastIndex) toast("启动完成（示例）：$currentVersion")
-                delay(700)
-            }
-            launchText = "启动游戏"
-            launching = false
-            onLaunch()
-        }
-    }
 
     Row(
         Modifier.fillMaxSize().padding(24.dp),
@@ -116,22 +77,35 @@ fun Air2HomeScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Column {
-                Text("下午好，$accountName", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                Text("欢迎回到 Air2，今天想玩点什么？", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                Text("欢迎回到 Air2", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                Text("选择一个实例开始游戏", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
             }
 
             Column {
-                A2SectionTitle("最近游玩", action = { Text("全部实例 →", style = MaterialTheme.typography.labelMedium, color = colors.primary, modifier = Modifier.clickable { onOpenVersions() }) })
+                A2SectionTitle(
+                    "最近游玩",
+                    action = {
+                        Text(
+                            "全部实例 →",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.primary,
+                            modifier = Modifier.clickable { onOpenVersions() },
+                        )
+                    },
+                )
                 Spacer(Modifier.height(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    recentItems.chunked(2).forEachIndexed { rowIndex, rowItems ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            rowItems.forEachIndexed { colIndex, item ->
-                                val order = rowIndex * 2 + colIndex
-                                RecentCard(item, Modifier.weight(1f), entered = entered, order = order) {
-                                    currentVersion = item.name
-                                    toast("已切换实例：${item.name}")
-                                    onOpenVersions()
+                if (recent.isEmpty()) {
+                    EmptyHint("还没有游玩记录", "创建或导入一个实例后，这里会显示最近游玩的实例。")
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        recent.chunked(2).forEachIndexed { rowIndex, rowItems ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                rowItems.forEachIndexed { colIndex, item ->
+                                    val order = rowIndex * 2 + colIndex
+                                    RecentCard(item, Modifier.weight(1f), entered = entered, order = order) {
+                                        toast("已选择实例：${item.name}")
+                                        onOpenVersions()
+                                    }
                                 }
                             }
                         }
@@ -174,15 +148,28 @@ fun Air2HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(
-                            Modifier.size(52.dp).background(colors.primaryContainer, RoundedCornerShape(16.dp)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text("Y", color = colors.onPrimaryContainer, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(accountName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                            Text(accountType, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        if (account != null) {
+                            Box(
+                                Modifier.size(52.dp).background(colors.primaryContainer, RoundedCornerShape(16.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    account.username.take(1).uppercase(),
+                                    color = colors.onPrimaryContainer,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    style = MaterialTheme.typography.titleLarge,
+                                )
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(account.username, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                                Text(account.typeLabel, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            }
+                        } else {
+                            A2IconTile("minecraft", size = 52.dp, containerColor = colors.primaryContainer)
+                            Column(Modifier.weight(1f)) {
+                                Text("添加账号", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                                Text("登录微软 / 第三方 / 离线账号", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            }
                         }
                         Text("›", style = MaterialTheme.typography.titleLarge, color = colors.onSurfaceVariant)
                     }
@@ -197,24 +184,51 @@ fun Air2HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            A2IconTile("minecraft", size = 42.dp, containerColor = colors.primaryContainer)
+                            A2IconTile(current?.icon ?: "minecraft", size = 42.dp, containerColor = colors.primaryContainer)
                             Column(Modifier.weight(1f)) {
-                                Text(currentVersion, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(versionType, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                                Text(
+                                    current?.name ?: "未选择版本",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    current?.let { "${it.gameVersion} · ${it.loader}" } ?: "点击进入版本管理",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                )
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            A2Chip("Minecraft $versionName", containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer)
-                            A2Chip("Java 21")
-                            A2Chip("4 GB")
+                        if (current != null) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                A2Chip("Minecraft ${current.gameVersion}", containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer)
+                                A2Chip(current.javaLabel)
+                                if (current.isolated) A2Chip("版本隔离")
+                            }
                         }
                     }
 
-                    A2PrimaryButton(launchText, onClick = { startLaunch() }, modifier = Modifier.fillMaxWidth().height(52.dp), loading = launching)
+                    A2PrimaryButton(
+                        text = if (launching) "正在启动…" else "启动游戏",
+                        onClick = {
+                            if (current == null) {
+                                toast("请先选择一个实例")
+                            } else {
+                                launching = true
+                                onLaunch()
+                                launching = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        enabled = current != null,
+                        loading = launching,
+                    )
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("版本管理", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.clickable { onOpenVersions() })
-                        Text("打开文件夹", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.clickable { toast("打开实例文件夹（示例）") })
+                        Text("打开文件夹", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.clickable { toast("打开实例文件夹（待接入）") })
                         Text("启动设置", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.clickable { onOpenSettings() })
                     }
                 }
@@ -224,8 +238,17 @@ fun Air2HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     A2IconTile("java", size = 38.dp)
                     Column {
-                        Text(runtimeTitle, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                        Text(runtimeSub, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        Text(
+                            if (summary.javaReady) "运行环境就绪" else "未检测到 Java 运行时",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.onSurface,
+                        )
+                        Text(
+                            summary.javaSummary.ifBlank { if (summary.javaReady) "已就绪" else "请在 设置 → 运行时 中配置 Java" },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -234,7 +257,7 @@ fun Air2HomeScreen(
                     A2IconTile(Icons.Outlined.Schedule, size = 38.dp)
                     Column {
                         Text("今日游玩", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                        Text("0 分钟 · 上次启动 2 小时前", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        Text("暂无记录", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     }
                 }
             }
@@ -243,7 +266,18 @@ fun Air2HomeScreen(
 }
 
 @Composable
-private fun RecentCard(item: RecentItem, modifier: Modifier = Modifier, entered: Boolean = true, order: Int = 0, onClick: () -> Unit) {
+private fun EmptyHint(title: String, desc: String) {
+    val colors = A2Colors.current
+    A2Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
+@Composable
+private fun RecentCard(item: Instance, modifier: Modifier = Modifier, entered: Boolean = true, order: Int = 0, onClick: () -> Unit) {
     val colors = A2Colors.current
     val alpha by animateFloatAsState(if (entered) 1f else 0f, A2Motion.enterTween(260, delayMillis = order * 45), label = "recentAlpha")
     val offset by animateDpAsState(if (entered) 0.dp else 14.dp, A2Motion.enterTween(260, delayMillis = order * 45), label = "recentOffset")
@@ -267,9 +301,15 @@ private fun RecentCard(item: RecentItem, modifier: Modifier = Modifier, entered:
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(item.meta, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    listOfNotNull(item.loader.takeIf { it.isNotBlank() }, item.lastPlayed.takeIf { it.isNotBlank() }).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            A2Chip(item.tag, containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer)
+            A2Chip(item.gameVersion, containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer)
         }
     }
 }

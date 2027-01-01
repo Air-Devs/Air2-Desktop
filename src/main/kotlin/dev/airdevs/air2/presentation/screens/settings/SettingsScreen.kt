@@ -126,7 +126,7 @@ private fun GeneralSettings() {
             A2SettingsRow("关闭窗口时最小化到托盘", "游戏运行时保持启动器驻留", trailing = { A2Switch(tray) { setTray(it) } })
         }
         SettingsGroup("游戏目录") {
-            A2SettingsRow("默认游戏目录", "D:\\Games\\Air2\\.minecraft", trailing = { A2OutlinedButton("更改", onClick = { toast("示例操作（待接入核心）") }) })
+            A2SettingsRow("默认游戏目录", "尚未设置", trailing = { A2OutlinedButton("更改", onClick = { toast("待接入") }) })
             A2SettingsRow("版本隔离", "每个实例使用独立的 mods / saves / config", trailing = { A2Switch(isolation) { setIsolation(it) } })
         }
     }
@@ -174,7 +174,7 @@ private fun AppearanceSettings(
             }
         }
         SettingsGroup("个性化") {
-            A2SettingsRow("主页背景", "仅一级页面显示；支持图片或纯色", trailing = { A2OutlinedButton("选择图片", onClick = { toast("示例操作（待接入核心）") }) })
+            A2SettingsRow("主页背景", "仅一级页面显示；支持图片或纯色", trailing = { A2OutlinedButton("选择图片", onClick = { toast("待接入") }) })
             A2SettingsRow("窗口记忆", "记住窗口大小与位置，最小 960×600", trailing = { A2Switch(windowMemory) { setWindowMemory(it) } })
         }
     }
@@ -219,37 +219,22 @@ private fun RuntimeSettings() {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("Java 运行时管理") {
             A2SettingsRow("自动选择 Java", "按版本 JSON 的 javaVersion.majorVersion 匹配", trailing = { A2Switch(autoSelect) { setAutoSelect(it) } })
-            A2SettingsRow("手动指定 Java 路径", "留空则使用自动探测结果", trailing = { A2OutlinedButton("浏览", onClick = { toast("示例操作（待接入核心）") }) })
-            RuntimeRow("内置 JDK 21", "21.0.5 · Temurin · 默认", "java", "就绪")
-            RuntimeRow("Java 17", "17.0.12 · Temurin · 用于 1.17–1.20.4", "java", "已安装")
-            RuntimeRow("Java 8", "用于 1.16.5 及更早版本、Forge 安装", "java", "未安装")
-            RuntimeRow("Java 25", "用于 2026 年新版本", "java", "未安装")
+            A2SettingsRow("手动指定 Java 路径", "留空则使用自动探测结果", trailing = { A2OutlinedButton("浏览", onClick = { toast("待接入") }) })
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                dev.airdevs.air2.presentation.components.A2IconTile("java", size = 36.dp)
+                Column(Modifier.weight(1f)) {
+                    Text("尚未探测到 Java 运行时", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
+                    Text("接入运行时探测后，这里会列出内置 / 系统 / 托管的 Java", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+                A2OutlinedButton("探测本机 Java", onClick = { toast("待接入") })
+            }
         }
         SettingsGroup("账号安全") {
             A2SettingsRow("日志脱敏", "隐藏 accessToken、refreshToken、UUID", trailing = { A2Switch(maskLogs) { setMaskLogs(it) } })
-        }
-    }
-}
-
-@Composable
-private fun RuntimeRow(title: String, desc: String, icon: String, status: String) {
-    val toast = LocalToast.current
-    val colors = A2Colors.current
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        dev.airdevs.air2.presentation.components.A2IconTile(icon, size = 36.dp)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        }
-        if (status == "未安装") {
-            A2TonalButton("下载安装", onClick = { toast("示例操作（待接入核心）") })
-        } else {
-            Text(status, style = MaterialTheme.typography.labelMedium, color = colors.primary)
-            A2OutlinedButton("管理", onClick = { toast("示例操作（待接入核心）") })
         }
     }
 }
@@ -260,13 +245,13 @@ private fun DiagnosticsSettings() {
     val (mask, setMask) = rememberPersistedBoolean("diagnostics.maskLogs", true)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("日志") {
-            A2SettingsRow("启动器日志", "logs/air2-desktop.log · 最近更新 2 分钟前", trailing = { A2OutlinedButton("查看", onClick = { toast("示例操作（待接入核心）") }) })
+            A2SettingsRow("启动器日志", "logs/air2-desktop.log", trailing = { A2OutlinedButton("查看", onClick = { toast("待接入") }) })
             A2SettingsRow("日志级别", "调试日志仅用于排查问题", trailing = { Text("INFO", color = A2Colors.current.onSurfaceVariant) })
             A2SettingsRow("日志脱敏", "隐藏 accessToken、refreshToken、UUID", trailing = { A2Switch(mask) { setMask(it) } })
         }
         SettingsGroup("崩溃与诊断") {
-            A2SettingsRow("崩溃报告", "最近 3 份 · 最近一次 OutOfMemoryError", trailing = { A2OutlinedButton("查看", onClick = { toast("示例操作（待接入核心）") }) })
-            A2SettingsRow("导出诊断信息", "包含系统信息、Java 列表与脱敏日志", trailing = { A2TonalButton("导出诊断包", onClick = { toast("示例操作（待接入核心）") }) })
+            A2SettingsRow("崩溃报告", "暂无崩溃报告", trailing = { A2OutlinedButton("查看", onClick = { toast("待接入") }) })
+            A2SettingsRow("导出诊断信息", "包含系统信息、Java 列表与脱敏日志", trailing = { A2TonalButton("导出诊断包", onClick = { toast("待接入") }) })
         }
     }
 }
@@ -276,13 +261,13 @@ private fun AboutSettings() {
     val toast = LocalToast.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("Air2 Desktop") {
-            A2SettingsRow("版本", "0.1.0 · 示例原型 · 已是最新", trailing = { A2OutlinedButton("检查更新", onClick = { toast("示例操作（待接入核心）") }) })
-            A2SettingsRow("开源许可", "GPL-3.0-or-later 及第三方组件许可", trailing = { A2OutlinedButton("查看", onClick = { toast("示例操作（待接入核心）") }) })
+            A2SettingsRow("版本", "0.1.0", trailing = { A2OutlinedButton("检查更新", onClick = { toast("待接入") }) })
+            A2SettingsRow("开源许可", "GPL-3.0-or-later 及第三方组件许可", trailing = { A2OutlinedButton("查看", onClick = { toast("待接入") }) })
             A2SettingsRow("项目主页", "github.com/Air-Devs/Air2-Desktop", trailing = { Text("打开", color = A2Colors.current.primary) })
         }
         SettingsGroup("配置") {
-            A2SettingsRow("导入 / 导出配置", "备份设置、实例列表与账号元数据（不含令牌）", trailing = { A2OutlinedButton("导出", onClick = { toast("示例操作（待接入核心）") }) })
-            A2SettingsRow("恢复默认设置", "不会删除实例、存档与账号", trailing = { A2OutlinedButton("恢复默认", onClick = { toast("示例操作（待接入核心）") }) })
+            A2SettingsRow("导入 / 导出配置", "备份设置、实例列表与账号元数据（不含令牌）", trailing = { A2OutlinedButton("导出", onClick = { toast("待接入") }) })
+            A2SettingsRow("恢复默认设置", "不会删除实例、存档与账号", trailing = { A2OutlinedButton("恢复默认", onClick = { toast("待接入") }) })
         }
         SettingsGroup("帮助与反馈") {
             A2SettingsRow("帮助文档", "常见问题、Java 安装与崩溃排查", trailing = { Text("打开", color = A2Colors.current.primary) })
