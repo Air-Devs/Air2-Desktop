@@ -63,6 +63,11 @@ jobs:
         shell: bash
         run: ./gradlew :packageDistributionForCurrentOS --stacktrace
 
+      - name: 生成 Linux 应用目录
+        if: runner.os == 'Linux'
+        shell: bash
+        run: ./gradlew :createDistributable --stacktrace
+
       - name: 生成 Linux 通用归档（Arch 等）
         if: runner.os == 'Linux'
         shell: bash
