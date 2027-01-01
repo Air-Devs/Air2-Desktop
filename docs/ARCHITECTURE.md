@@ -28,6 +28,18 @@ core/          (纯 Kotlin 业务核心，无 Compose / 无 java.awt / 无 UI �
 | `.../presentation/screens/plugins/` | 插件管理页、导入对话框、高危确认、扩展点与安全模型页签 | `core/plugin`、`presentation/components`、`theme` |
 | `.../core/` | 无 UI 业务核心 | JDK、kotlinx-serialization-json、OkHttp |
 | `.../core/plugin/` | 插件契约：24 项权限目录、manifest 解析校验、`.air2plugin` 包校验与 `packageHash`、注册表与 `PluginManager` 生命周期、扩展点目录 | JDK、kotlinx-serialization-json |
+| `.../core/instance/` | 实例分组/排序/收藏/搜索、隔离目录、组件完整性与世界锁检测 | JDK |
+| `.../core/download/` | 下载缓存（ETag/SHA1 复用、LRU 清理）、可持久化任务队列与并发/限速/代理配置 | JDK、kotlinx-serialization-json |
+| `.../core/account/` | 账户错误类型、多角色选择、皮肤/披风更新 | JDK、kotlinx-serialization-json |
+| `.../core/java/` | JVM 参数预设（含 Log4j 漏洞缓解）、托管 Java 下载描述 | JDK、kotlinx-serialization-json |
+| `.../core/launch/` | 实例锁、进程优先级、退出码解释、常驻日志观察器、日志脱敏 | JDK、kotlinx-serialization-json |
+| `.../core/addon/` | Addon 统一抽象、Mod jar 元数据解析、依赖冲突检查、模组中文名映射 | JDK、kotlinx-serialization-json |
+| `.../core/modpack/` | 整合包 provider（Modrinth / CurseForge / HMCL / MultiMC）格式识别与清单解析 | JDK、kotlinx-serialization-json |
+| `.../core/world/` | 世界列表/备份/还原、服务器 ping JSON 解析 | JDK、kotlinx-serialization-json |
+| `.../core/crash/` | 崩溃规则分析与可疑 Mod 提取 | JDK |
+| `.../core/settings/` | 配置 schema 迁移、导入导出（脱敏）、代理/窗口状态、多语言字符串表 | JDK、kotlinx-serialization-json |
+| `.../core/diagnostics/` | 诊断包生成与脱敏导出 | JDK |
+| `.../core/update/` | 更新清单、SHA-256 与签名校验、版本比较 | JDK、kotlinx-serialization-json |
 | `src/test/kotlin/dev/airdevs/air2/` | JUnit 5 单元测试（与 main 包结构镜像） | `core`、`kotlin.test` |
 | `docs/` | 设计文档（`PLUGIN-SYSTEM.md`、`ROADMAP.md`、`ARCHITECTURE.md`）与原型 | 无 |
 
