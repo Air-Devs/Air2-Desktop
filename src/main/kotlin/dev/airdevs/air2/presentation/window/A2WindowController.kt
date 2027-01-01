@@ -3,6 +3,8 @@ package dev.airdevs.air2.presentation.window
 import java.awt.Color
 import java.awt.Frame
 import java.awt.Graphics2D
+import java.awt.GraphicsEnvironment
+import java.awt.Rectangle
 import java.awt.Image
 import java.awt.MenuItem
 import java.awt.Point
@@ -25,9 +27,8 @@ class A2WindowController(
     var onCloseRequest: (() -> Unit)? = null
     private val minWidth = 960
     private val minHeight = 600
-
-    private val isMaximized: Boolean
-        get() = (window.extendedState and Frame.MAXIMIZED_BOTH) == Frame.MAXIMIZED_BOTH
+    private var maximized = false
+    private var restoreBounds: Rectangle? = null
 
     fun requestClose() {
         onCloseRequest?.invoke() ?: hideToTray()
@@ -38,16 +39,31 @@ class A2WindowController(
     }
 
     fun toggleMaximize() {
-        window.extendedState = if (isMaximized) Frame.NORMAL else Frame.MAXIMIZED_BOTH
+        if (maximized) {
+            val bounds = restoreBounds
+            if (bounds != null) {
+                window.setBounds(bounds)
+            } else {
+                window.extendedState = Frame.NORMAL
+            }
+            maximized = false
+        } else {
+            restoreBounds = window.bounds
+            // 无边框窗口不能用 MAXIMIZED_BOTH，否则会连任务栏一起覆盖成全屏；
+            // 改为铺满当前屏幕的可用工作区（保留任务栏/菜单栏）。
+            val workArea = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
+            window.setBounds(workArea)
+            maximized = true
+        }
     }
 
     fun dragBy(dx: Float, dy: Float) {
-        if (isMaximized) return
+        if (maximized) return
         window.location = Point(window.x + dx.roundToInt(), window.y + dy.roundToInt())
     }
 
     fun resizeBy(edge: A2ResizeEdge, dx: Float, dy: Float) {
-        if (isMaximized) return
+        if (maximized) return
         var x = window.x
         var y = window.y
         var w = window.width

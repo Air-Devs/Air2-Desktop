@@ -82,6 +82,7 @@ import dev.airdevs.air2.presentation.theme.A2Theme
 import dev.airdevs.air2.presentation.theme.A2ThemeVariant
 import dev.airdevs.air2.presentation.window.A2WindowController
 import kotlinx.coroutines.delay
+import java.awt.MouseInfo
 
 @Composable
 fun Air2DesktopApp(controller: A2WindowController) {
@@ -446,9 +447,20 @@ private fun PageTopBar(
                 .weight(1f)
                 .fillMaxHeight()
                 .pointerInput(Unit) {
-                    detectDragGestures { change, dragAmount ->
+                    var lastScreenPoint = MouseInfo.getPointerInfo()?.location
+                    detectDragGestures(
+                        onDragStart = { lastScreenPoint = MouseInfo.getPointerInfo()?.location },
+                        onDragEnd = { lastScreenPoint = null },
+                        onDragCancel = { lastScreenPoint = null },
+                    ) { change, _ ->
                         change.consume()
-                        onDragBy(dragAmount.x, dragAmount.y)
+                        // 用屏幕绝对坐标计算增量，避免窗口移动后相对坐标反馈导致窗口“飞出屏幕”
+                        val current = MouseInfo.getPointerInfo()?.location ?: return@detectDragGestures
+                        val last = lastScreenPoint
+                        if (last != null) {
+                            onDragBy((current.x - last.x).toFloat(), (current.y - last.y).toFloat())
+                        }
+                        lastScreenPoint = current
                     }
                 }
                 .pointerInput(Unit) {
