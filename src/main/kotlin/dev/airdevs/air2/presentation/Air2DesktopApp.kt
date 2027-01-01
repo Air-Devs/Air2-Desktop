@@ -62,6 +62,7 @@ import dev.airdevs.air2.presentation.components.A2OutlinedButton
 import dev.airdevs.air2.presentation.components.A2TextButton
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
+import dev.airdevs.air2.presentation.model.DownloadTask
 import dev.airdevs.air2.presentation.navigation.AppDestination
 import dev.airdevs.air2.presentation.screens.account.AccountScreen
 import dev.airdevs.air2.presentation.screens.download.DownloadScreen
@@ -75,14 +76,6 @@ import dev.airdevs.air2.presentation.theme.A2Radius
 import dev.airdevs.air2.presentation.theme.A2Theme
 import dev.airdevs.air2.presentation.theme.A2ThemeVariant
 import kotlinx.coroutines.delay
-
-private data class TaskItem(
-    val id: Int,
-    val name: String,
-    val desc: String,
-    val progress: Float,
-    val status: String,
-)
 
 @Composable
 fun Air2DesktopApp() {
@@ -113,9 +106,9 @@ private fun AppContent(
     var nextTaskId by remember { mutableStateOf(4) }
     val tasks = remember {
         mutableStateListOf(
-            TaskItem(1, "Fabric 0.16.5", "下载 libraries · 12.4 / 15.8 MB", 0.78f, "running"),
-            TaskItem(2, "Sodium 0.6.5", "已保存到 mods/ · 校验通过", 1f, "done"),
-            TaskItem(3, "1.21.1 assets", "资源索引 · 等待继续", 0.34f, "paused"),
+            DownloadTask(1, "Fabric 0.16.5", "下载 libraries · 12.4 / 15.8 MB", 0.78f, "running"),
+            DownloadTask(2, "Sodium 0.6.5", "已保存到 mods/ · 校验通过", 1f, "done"),
+            DownloadTask(3, "1.21.1 assets", "资源索引 · 等待继续", 0.34f, "paused"),
         )
     }
     val colors = A2Colors.current
@@ -174,10 +167,23 @@ private fun AppContent(
                             )
                             AppDestination.Versions -> VersionsScreen()
                             AppDestination.Download -> DownloadScreen(
+                                tasks = tasks,
                                 onAddTask = { name ->
-                                    tasks.add(0, TaskItem(nextTaskId++, name, "等待下载 · 已加入队列", 0.06f, "running"))
+                                    tasks.add(0, DownloadTask(nextTaskId++, name, "等待下载 · 已加入队列", 0.06f, "running"))
                                     toast("已加入下载队列：$name")
                                 },
+                                onPauseAll = {
+                                    for (i in tasks.indices) {
+                                        val t = tasks[i]
+                                        if (t.status == "running") tasks[i] = t.copy(status = "paused", desc = "已暂停 · 点击继续")
+                                    }
+                                    toast("已暂停全部任务")
+                                },
+                                onClearDone = {
+                                    tasks.removeAll { it.status == "done" }
+                                    toast("已清除已完成任务")
+                                },
+                                onOpenTasks = { taskDrawerOpen = true },
                             )
                             AppDestination.Multiplayer -> MultiplayerScreen()
                             AppDestination.Account -> AccountScreen()
@@ -282,7 +288,7 @@ private fun AppContent(
 }
 
 @Composable
-private fun TaskCard(task: TaskItem, onAction: (String) -> Unit) {
+private fun TaskCard(task: DownloadTask, onAction: (String) -> Unit) {
     val colors = A2Colors.current
     val animatedProgress by animateFloatAsState(task.progress.coerceIn(0f, 1f), A2Motion.enterTween(300), label = "taskProgress")
     Column(
