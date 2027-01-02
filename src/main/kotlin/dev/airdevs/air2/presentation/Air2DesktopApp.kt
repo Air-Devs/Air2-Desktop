@@ -143,10 +143,23 @@ private fun AppContent(
         val local = LocalA2Repositories(
             gameRootProvider = { currentGameRoot() },
             launchPrefsProvider = { instanceId ->
+                val autoMemory = runCatching {
+                    val os = java.lang.management.ManagementFactory.getOperatingSystemMXBean() as? com.sun.management.OperatingSystemMXBean
+                    val totalMb = ((os?.totalMemorySize ?: 8L * 1024 * 1024 * 1024) / (1024 * 1024)).toInt()
+                    (totalMb / 4).coerceIn(1024, 8192)
+                }.getOrDefault(4096)
+                val globalMem = A2SettingsStore.getString("game.memoryMb", "").toIntOrNull()
+                val instMem = A2SettingsStore.getString("instance.$instanceId.memoryMb", "").toIntOrNull()
+                val globalPreset = A2SettingsStore.getString("game.jvmPreset", "default")
+                val instPreset = A2SettingsStore.getString("instance.$instanceId.jvmPreset", "")
+                val globalArgs = A2SettingsStore.getString("game.jvmArgs", "").trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+                val instArgs = A2SettingsStore.getString("instance.$instanceId.jvmArgs", "").trim().split(Regex("\\s+")).filter { it.isNotBlank() }
                 LaunchPrefs(
                     username = A2SettingsStore.getString("account.offlineUsername", "Steve"),
-                    memoryMb = A2SettingsStore.getString("instance.$instanceId.memoryMb", "4096").toIntOrNull() ?: 4096,
-                    presetId = A2SettingsStore.getString("instance.$instanceId.jvmPreset", "default"),
+                    memoryMb = instMem ?: globalMem ?: autoMemory,
+                    presetId = instPreset?.takeIf { it.isNotBlank() } ?: globalPreset,
+                    javaOverride = A2SettingsStore.getString("java.manualPath", "").takeIf { it.isNotBlank() }?.let { runCatching { Path.of(it) }.getOrNull() },
+                    extraJvmArgs = if (instArgs.isNotEmpty()) instArgs else globalArgs,
                 )
             },
             onInstallEvent = { ev: LocalInstallEvent -> pendingInstallEvents.add(ev) },
@@ -246,7 +259,7 @@ private fun AppContent(
                                 onOpenSettings = { destination = AppDestination.Settings },
                                 onOpenVersions = { destination = AppDestination.Versions },
                             )
-                            AppDestination.Versions -> VersionsScreen(localRepos.instances)
+                            AppDestination.Versions -> VersionsScreen(localRepos.instances, onOpenDownload = { destination = AppDestination.Download })
                             AppDestination.Download -> DownloadScreen(
                                 repository = localRepos.downloads,
                                 tasks = tasks,

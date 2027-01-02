@@ -88,11 +88,13 @@ class LocalA2Repositories(
                     type to javaMajor
                 }.getOrNull() else null
                 val lower = id.lowercase()
+                val jsonText = if (jsonFile.exists()) runCatching { Files.readString(jsonFile) }.getOrDefault("") else ""
+                val signal = (lower + " " + jsonText.lowercase())
                 val loader = when {
-                    lower.contains("fabric") -> "Fabric"
-                    lower.contains("neoforge") -> "NeoForge"
-                    lower.contains("forge") -> "Forge"
-                    lower.contains("quilt") -> "Quilt"
+                    signal.contains("neoforge") -> "NeoForge"
+                    signal.contains("fabric") || signal.contains("fabricloader") -> "Fabric"
+                    signal.contains("forge") -> "Forge"
+                    signal.contains("quilt") -> "Quilt"
                     else -> "原版"
                 }
                 val icon = when (loader) {
@@ -216,11 +218,17 @@ class LocalA2Repositories(
         val gameRoot = gameRootProvider()
         return versions.map { v ->
             val installed = gameRoot.resolve("versions").resolve(v.id).resolve("${v.id}.json").exists()
+            val typeTag = when (v.type) {
+                "release" -> "正式版"
+                "snapshot" -> "快照"
+                "old_beta", "old_alpha" -> "远古版"
+                else -> v.type
+            }
             DownloadItem(
                 icon = "minecraft",
                 name = "Minecraft ${v.id}",
-                description = if (v.type == "release") "正式版" else if (v.type == "snapshot") "快照" else v.type,
-                tags = listOf(if (v.type == "release") "正式版" else "快照"),
+                description = "$typeTag · ${v.releaseTime.take(10)}",
+                tags = listOf(typeTag),
                 action = "安装",
                 source = "官方",
                 installed = installed,
@@ -233,7 +241,7 @@ class LocalA2Repositories(
 
     init {
         Thread {
-            runCatching { cachedManifest = VersionManifestClient(downloadSupport).fetchManifest().take(60) }
+            runCatching { cachedManifest = VersionManifestClient(downloadSupport).fetchManifest() }
         }.apply { isDaemon = true; name = "air2-manifest-prefetch" }.start()
     }
     private fun fallbackVersions() = listOf(

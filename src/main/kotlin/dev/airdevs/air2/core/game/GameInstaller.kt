@@ -80,7 +80,10 @@ class GameInstaller(
 
     private fun installFromManifestUrl(gameRoot: Path, entry: ManifestVersion, onProgress: (InstallProgress) -> Unit): Path {
         onProgress(InstallProgress("获取版本信息", 0, 1, entry.id))
-        val versionDir = gameRoot.resolve("versions").resolve(entry.id)
+        val versionsRoot = gameRoot.resolve("versions")
+        val finalDir = versionsRoot.resolve(entry.id)
+        val versionDir = versionsRoot.resolve(".staging-${entry.id}")
+        if (versionDir.exists()) versionDir.toFile().deleteRecursively()
         Files.createDirectories(versionDir)
         val jsonFile = versionDir.resolve("${entry.id}.json")
         val dlProgress = { stage: String, cur: Int, total: Int, detail: String -> onProgress(InstallProgress(stage, cur, total, detail)) }
@@ -128,8 +131,12 @@ class GameInstaller(
                 }
             }
         }
+        // 原子发布：全部下载成功后才移动到正式版本目录
+        if (finalDir.exists()) finalDir.toFile().deleteRecursively()
+        runCatching { Files.move(versionDir, finalDir, java.nio.file.StandardCopyOption.ATOMIC_MOVE) }
+            .onFailure { Files.move(versionDir, finalDir, java.nio.file.StandardCopyOption.REPLACE_EXISTING) }
         onProgress(InstallProgress("完成", 1, 1, entry.id))
-        return versionDir
+        return finalDir
     }
 
     /** 收集需要下载的 libraries（artifact 与 natives classifiers）。 */

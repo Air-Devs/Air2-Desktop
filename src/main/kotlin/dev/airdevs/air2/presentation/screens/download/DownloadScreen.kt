@@ -96,6 +96,8 @@ fun DownloadScreen(
     var sourceFilter by remember { mutableStateOf("全部") }
     var query by remember { mutableStateOf("") }
     var state by remember { mutableStateOf("normal") }
+    var versionFilter by remember { mutableStateOf("全部") }
+    var page by remember { mutableStateOf(0) }
     val loaderOptions = listOf("原版", "Fabric", "Forge", "NeoForge", "Quilt")
 
     fun startInstall(item: DownloadItem) {
@@ -116,7 +118,7 @@ fun DownloadScreen(
                     }
                     BasicTextField(
                         value = query,
-                        onValueChange = { query = it; state = "normal" },
+                        onValueChange = { query = it; page = 0 },
                         singleLine = true,
                         textStyle = TextStyle(color = colors.onSurface, fontSize = MaterialTheme.typography.bodyMedium.fontSize),
                         cursorBrush = SolidColor(colors.primary),
@@ -132,7 +134,7 @@ fun DownloadScreen(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 categories.forEach { (key, label) ->
-                    A2TabButton(label, selected = category == key, onClick = { category = key; state = "normal" })
+                    A2TabButton(label, selected = category == key, onClick = { category = key; versionFilter = "全部"; page = 0 })
                 }
             }
             if (category != "game" && category != "loader") {
@@ -143,59 +145,60 @@ fun DownloadScreen(
                     }
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("列表状态：", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                listOf("normal" to "正常", "loading" to "加载", "empty" to "空", "error" to "错误").forEach { (key, label) ->
-                    A2TabButton(label, selected = state == key, onClick = { state = key })
-                }
-                Spacer(Modifier.weight(1f))
-                Text("点击安装/下载会进入任务队列 → 右上角任务按钮", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-            }
-            when (state) {
-                "loading" -> {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        repeat(4) {
-                            Box(Modifier.fillMaxWidth().height(96.dp).background(colors.surfaceContainer, RoundedCornerShape(A2Radius.L)))
-                        }
+            if (category == "game") {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("版本类型：", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    listOf("全部", "正式版", "快照", "远古版").forEach { tag ->
+                        A2TabButton(tag, selected = versionFilter == tag, onClick = { versionFilter = tag; page = 0 })
                     }
                 }
-                "empty" -> Box(Modifier.weight(1f)) {
-                    StateBox("这里还没有内容", "换个分类或搜索关键词，也可以前往 Modrinth / CurseForge 按 ID 查找。", "浏览游戏版本") { category = "game"; state = "normal" }
+            }
+            val allItems = repository.list(category)
+            val filtered = allItems
+                .filter { category != "game" || versionFilter == "全部" || it.tags.contains(versionFilter) }
+                .filter { category == "game" || category == "loader" || sourceFilter == "全部" || it.source == sourceFilter }
+                .filter { query.isBlank() || it.name.contains(query, ignoreCase = true) || it.description.contains(query, ignoreCase = true) }
+            val pageSize = 12
+            val pageCount = maxOf(1, (filtered.size + pageSize - 1) / pageSize)
+            val safePage = page.coerceIn(0, pageCount - 1)
+            val pageItems = filtered.drop(safePage * pageSize).take(pageSize)
+            if (allItems.isEmpty()) {
+                Box(Modifier.weight(1f)) {
+                    StateBox("暂无内容", "下载源正在加载版本列表，请稍候或点击「按 ID 搜索」。", "按 ID 搜索") { showIdSearch = true }
                 }
-                "error" -> Box(Modifier.weight(1f)) {
-                    StateBox("加载失败", "无法连接到资源源，请检查网络或切换下载源后重试。", "重试") { state = "normal" }
+            } else if (filtered.isEmpty()) {
+                Box(Modifier.weight(1f)) {
+                    StateBox("没有找到匹配内容", "当前搜索词、版本类型或来源筛选下没有结果。", "清空筛选") {
+                        query = ""
+                        sourceFilter = "全部"
+                        versionFilter = "全部"
+                        page = 0
+                    }
                 }
-                else -> {
-                    val allItems = repository.list(category)
-                    val items = allItems
-                        .filter { category == "game" || category == "loader" || sourceFilter == "全部" || it.source == sourceFilter }
-                        .filter { query.isBlank() || it.name.contains(query, ignoreCase = true) || it.description.contains(query, ignoreCase = true) }
-                    if (allItems.isEmpty()) {
-                        Box(Modifier.weight(1f)) {
-                            StateBox("暂无内容", "下载源尚未接入，接入后这里会显示可下载的游戏、加载器与资源。", "按 ID 搜索") { showIdSearch = true }
+            } else {
+                Column(Modifier.weight(1f).fillMaxWidth()) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(pageItems) { item ->
+                            DownloadCard(
+                                item = item,
+                                onClickDetail = { detailItem = item },
+                                onClickAction = { startInstall(item) },
+                            )
                         }
-                    } else if (items.isEmpty()) {
-                        Box(Modifier.weight(1f)) {
-                            StateBox("没有找到匹配内容", "当前搜索词或来源筛选下没有结果。", "清空筛选") {
-                                query = ""
-                                sourceFilter = "全部"
-                            }
-                        }
-                    } else {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            items(items) { item ->
-                                DownloadCard(
-                                    item = item,
-                                    onClickDetail = { detailItem = item },
-                                    onClickAction = { startInstall(item) },
-                                )
-                            }
-                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        A2OutlinedButton("上一页", enabled = safePage > 0, onClick = { page = safePage - 1 })
+                        Text("  ${safePage + 1} / $pageCount  （共 ${filtered.size} 个）  ", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                        A2OutlinedButton("下一页", enabled = safePage < pageCount - 1, onClick = { page = safePage + 1 })
                     }
                 }
             }

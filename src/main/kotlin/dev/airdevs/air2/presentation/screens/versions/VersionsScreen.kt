@@ -70,6 +70,7 @@ private val loaderOptions = listOf("原版", "Fabric", "Forge", "NeoForge", "Qui
 fun VersionsScreen(
     repository: InstanceRepository,
     modifier: Modifier = Modifier,
+    onOpenDownload: () -> Unit = {},
 ) {
     val colors = A2Colors.current
     val toast = LocalToast.current
@@ -88,7 +89,12 @@ fun VersionsScreen(
     var newIsolated by remember { mutableStateOf(true) }
     var search by remember { mutableStateOf("") }
     var favoritesOnly by remember { mutableStateOf(false) }
-    val favorites = remember { mutableStateListOf<String>() }
+    val favorites = remember {
+        mutableStateListOf<String>().apply {
+            addAll(A2SettingsStore.getString("instances.favorites", "").split('|').filter { it.isNotBlank() })
+        }
+    }
+    fun persistFavorites() = A2SettingsStore.putString("instances.favorites", favorites.joinToString("|"))
     val gameDirManager = remember {
         GameDirectoryManager(
             defaultDir = AppPaths.defaultMinecraftDir().toString(),
@@ -116,7 +122,7 @@ fun VersionsScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("实例", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                 Spacer(Modifier.weight(1f))
-                A2TonalButton("新建实例", onClick = { showNew = true }, modifier = Modifier.height(40.dp))
+                A2TonalButton("新建实例", onClick = onOpenDownload, modifier = Modifier.height(40.dp))
             }
             Spacer(Modifier.height(10.dp))
             Surface(
@@ -184,6 +190,7 @@ fun VersionsScreen(
                                 color = if (isFav) colors.primary else colors.onSurfaceVariant,
                                 modifier = Modifier.clickable {
                                     if (isFav) favorites.remove(item.id) else favorites.add(item.id)
+                                    persistFavorites()
                                 }.padding(4.dp),
                             )
                         }
@@ -517,18 +524,24 @@ private fun WorldPanel(worlds: List<WorldEntry>, toast: (String) -> Unit) {
 private fun InstanceSettingsPanel(instance: Instance, repository: InstanceRepository, toast: (String) -> Unit, onChanged: () -> Unit) {
     val colors = A2Colors.current
     var isolated by remember(instance.id) { mutableStateOf(instance.isolated) }
-    val (presetId, setPresetId) = rememberPersistedString("instance.${instance.id}.jvmPreset", JvmPresets.Default.id)
-    val (memoryText, setMemoryText) = rememberPersistedString("instance.${instance.id}.memoryMb", "4096")
-    val memoryMb = memoryText.toIntOrNull() ?: 4096
-    val args = JvmPresets.buildArgs(presetId, memoryMb)
+    val (presetIdRaw, setPresetIdRaw) = rememberPersistedString("instance.${instance.id}.jvmPreset", "")
+    val presetId = presetIdRaw.ifBlank { "default" }
+    val (memoryText, setMemoryText) = rememberPersistedString("instance.${instance.id}.memoryMb", "")
+    val globalPreset = A2SettingsStore.getString("game.jvmPreset", "default")
+    val autoMemory = 2048
+    val globalMem = A2SettingsStore.getString("game.memoryMb", "").toIntOrNull()
+    val instanceMem = memoryText.toIntOrNull()
+    val memoryMb = instanceMem ?: globalMem ?: autoMemory
+    val (jvmArgsText, setJvmArgsText) = rememberPersistedString("instance.${instance.id}.jvmArgs", "")
+    val args = JvmPresets.buildArgs(if (presetIdRaw.isBlank()) globalPreset else presetIdRaw, memoryMb, jvmArgsText.trim().split(Regex("\\s+")).filter { it.isNotBlank() })
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         A2Card(Modifier.fillMaxWidth()) {
             Text("实例设置", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
             Spacer(Modifier.height(6.dp))
             SettingLine("实例名称", instance.name)
             SettingLine("Java 运行时", instance.javaLabel.ifBlank { "自动选择（待接入）" })
-            SettingLine("内存分配（MB）", "$memoryMb MB", trailing = {
-                A2TextField(memoryText, { input -> setMemoryText(input.filter { it.isDigit() }.take(6)) }, modifier = Modifier.width(100.dp), placeholder = "4096")
+            SettingLine("内存分配（MB）", if (memoryText.isBlank()) "自动（$memoryMb MB）" else "$memoryMb MB", trailing = {
+                A2TextField(memoryText, { input -> setMemoryText(input.filter { it.isDigit() }.take(6)) }, modifier = Modifier.width(100.dp), placeholder = "自动")
             })
             SettingLine("版本隔离", if (isolated) "开启（独立 mods / saves）" else "关闭", trailing = {
                 A2Switch(checked = isolated, onCheckedChange = { isolated = it; toast("版本隔离设置（待接入）") })
@@ -536,12 +549,20 @@ private fun InstanceSettingsPanel(instance: Instance, repository: InstanceReposi
             Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("JVM 参数预设", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    A2TabButton("跟随全局", selected = presetIdRaw.isBlank(), onClick = {
+                        setPresetIdRaw("")
+                        toast("已改为跟随全局 JVM 预设")
+                    })
                     JvmPresets.all.forEach { preset ->
-                        A2TabButton(preset.name, selected = presetId == preset.id, onClick = {
-                            setPresetId(preset.id)
+                        A2TabButton(preset.name, selected = presetIdRaw == preset.id, onClick = {
+                            setPresetIdRaw(preset.id)
                             toast("已切换 JVM 预设：${preset.name}")
                         })
                     }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("附加 JVM 参数（留空跟随全局）", style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
+                    A2TextField(jvmArgsText, { setJvmArgsText(it) }, modifier = Modifier.weight(1f), placeholder = "例如 -Dfoo=bar")
                 }
                 Text("生效参数：${args.joinToString(" ")}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
