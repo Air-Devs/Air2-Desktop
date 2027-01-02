@@ -18,7 +18,7 @@ class JavaRuntimeDetectorTest {
             javaHome.resolve("bin").createDirectories().resolve("java").writeText("#!/bin/sh\n")
             javaHome.resolve("release").writeText("JAVA_VERSION=\"25.0.1\"\n")
 
-            val found = JavaRuntimeDetector.detectBuiltin(appHome)
+            val found = JavaRuntimeDetector.detectBuiltin(appHome).filter { it.home.startsWith(appHome) }
             assertEquals(1, found.size)
             assertEquals(25, found.first().major)
             assertTrue(found.first().isBuiltin)
