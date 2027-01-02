@@ -550,7 +550,8 @@ private fun InstanceSettingsPanel(instance: Instance, repository: InstanceReposi
     val javaRuntimes = remember {
         JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectSystem()
     }
-    val customJava = A2SettingsStore.getString("java.customList", "").split('|').filter { it.isNotBlank() }
+    val customJavaEntries = A2SettingsStore.getString("java.customList", "").split('|').filter { it.isNotBlank() }
+        .mapNotNull { raw -> JavaRuntimeDetector.inspect(raw)?.let { rt -> raw to rt } }
     val args = JvmPresets.buildArgs(if (presetIdRaw.isBlank()) globalPreset else presetIdRaw, memoryMb, jvmArgsText.trim().split(Regex("\\s+")).filter { it.isNotBlank() })
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         A2Card(Modifier.fillMaxWidth()) {
@@ -559,7 +560,13 @@ private fun InstanceSettingsPanel(instance: Instance, repository: InstanceReposi
             SettingLine("实例名称", instance.name)
             Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val globalDefault = A2SettingsStore.getString("java.manualPath", "")
-                val selectedLabel = javaPathRaw.takeIf { it.isNotBlank() } ?: "跟随全局"
+                val selectedLabel = when {
+                    javaPathRaw.isBlank() -> "跟随全局"
+                    else -> {
+                        val rt = JavaRuntimeDetector.inspect(javaPathRaw)
+                        if (rt != null) "${rt.versionLabel}${if (customJavaEntries.any { it.first == javaPathRaw }) "（自定义）" else ""}" else javaPathRaw
+                    }
+                }
                 Text("Java 运行时：$selectedLabel", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     A2TabButton("跟随全局", selected = javaPathRaw.isBlank(), onClick = {
@@ -570,9 +577,9 @@ private fun InstanceSettingsPanel(instance: Instance, repository: InstanceReposi
                             setJavaPath(rt.executable.toString()); toast("实例 Java 已设为 ${rt.versionLabel}")
                         })
                     }
-                    customJava.forEachIndexed { idx, path ->
-                        A2TabButton("自定义 ${idx + 1}", selected = javaPathRaw == path, onClick = {
-                            setJavaPath(path); toast("实例 Java 已设为自定义 Java")
+                    customJavaEntries.forEach { (raw, rt) ->
+                        A2TabButton("${rt.versionLabel}（自定义）", selected = javaPathRaw == raw || javaPathRaw == rt.executable.toString(), onClick = {
+                            setJavaPath(raw); toast("实例 Java 已设为 ${rt.versionLabel}（自定义）")
                         })
                     }
                 }
