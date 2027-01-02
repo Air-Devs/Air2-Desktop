@@ -109,10 +109,12 @@ class LocalA2Repositories(
                 val baseIcon = when (loader) {
                     "Fabric" -> "fabric"; "Forge" -> "forge"; "NeoForge" -> "neoforge"; "Quilt" -> "quilt"; else -> "minecraft"
                 }
+                val customIcon = listOf("icon.png","icon.jpg","icon.jpeg","icon.bmp","icon.gif","icon.webp")
+                    .map { dir.toPath().resolve(it) }.firstOrNull { it.exists() }
                 Instance(
                     id = id,
                     name = id,
-                    icon = if (loader == "原版" && hasMods) "modpack" else baseIcon,
+                    icon = customIcon?.let { "file:${it.toAbsolutePath()}" } ?: if (loader == "原版" && hasMods) "modpack" else baseIcon,
                     gameVersion = id.substringBefore("-").substringBefore("_"),
                     loader = loader,
                     javaLabel = meta?.second?.let { "Java $it" } ?: "",
