@@ -73,12 +73,13 @@ class InstanceManager(initial: List<ManagedInstance> = emptyList()) {
     }
 
     /**
-     * 计算实例的实际游戏目录：隔离模式使用独立目录，非隔离模式共享根目录。
+     * 计算实例的实际游戏目录：采用官方启动器结构 `.minecraft/versions/<实例名>`。
+     * 隔离模式使用版本独立目录，非隔离模式共享游戏根目录（.minecraft）。
      */
-    fun gameDir(instance: ManagedInstance, sharedRoot: String, instancesRoot: String): String =
+    fun gameDir(instance: ManagedInstance, gameRoot: String): String =
         if (instance.isolated) {
-            instance.gameDir.ifBlank { "$instancesRoot/${instance.id}" }
+            instance.gameDir.ifBlank { "$gameRoot/versions/${instance.id}" }
         } else {
-            sharedRoot
+            gameRoot
         }
 }

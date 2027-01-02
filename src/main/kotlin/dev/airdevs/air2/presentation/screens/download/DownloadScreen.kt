@@ -310,7 +310,7 @@ fun DownloadScreen(
             } else if (isModpack) {
                 Text("实例名称", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                 A2TextField(installName, { installName = it }, placeholder = currentInstall.name)
-                Text("安装位置：.minecraft/instances/${installName.ifBlank { currentInstall.name }}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text("安装位置：.minecraft/versions/${installName.ifBlank { currentInstall.name }}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             } else {
                 Text(if (isLoader) "目标实例 / 游戏版本" else "目标实例", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                 if (instanceNames.isEmpty()) {

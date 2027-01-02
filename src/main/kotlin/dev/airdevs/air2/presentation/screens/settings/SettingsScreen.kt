@@ -128,9 +128,8 @@ private fun GeneralSettings() {
             A2SettingsRow("启动时检查更新", "在后台检查新版本并提示", trailing = { A2Switch(autoUpdate) { setAutoUpdate(it) } })
             A2SettingsRow("关闭窗口时最小化到托盘", "游戏运行时保持启动器驻留", trailing = { A2Switch(tray) { setTray(it) } })
         }
-        SettingsGroup("游戏目录") {
-            A2SettingsRow("默认游戏目录", "尚未设置", trailing = { A2OutlinedButton("更改", onClick = { toast("待接入") }) })
-            A2SettingsRow("版本隔离", "每个实例使用独立的 mods / saves / config", trailing = { A2Switch(isolation) { setIsolation(it) } })
+        SettingsGroup("游戏") {
+            A2SettingsRow("版本隔离", "每个实例使用独立的 mods / saves / config（切换游戏目录请前往「版本与实例」页）", trailing = { A2Switch(isolation) { setIsolation(it) } })
         }
     }
 }

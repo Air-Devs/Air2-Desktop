@@ -38,9 +38,9 @@ class InstanceManagerTest {
     fun `resolves isolated and shared game directories`() {
         val m = InstanceManager(sample())
         val iso = m.all().first { it.id == "a" }
-        assertEquals("/root/instances/a", m.gameDir(iso, "/root", "/root/instances"))
+        assertEquals("/root/.minecraft/versions/a", m.gameDir(iso, "/root/.minecraft"))
         val shared = iso.copy(isolated = false)
-        assertEquals("/root", m.gameDir(shared, "/root", "/root/instances"))
+        assertEquals("/root/.minecraft", m.gameDir(shared, "/root/.minecraft"))
     }
 
     @Test

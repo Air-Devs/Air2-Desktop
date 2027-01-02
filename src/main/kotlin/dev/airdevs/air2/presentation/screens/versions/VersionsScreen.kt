@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,6 +58,8 @@ import dev.airdevs.air2.presentation.theme.A2Radius
 import dev.airdevs.air2.presentation.settings.A2SettingsStore
 import dev.airdevs.air2.presentation.settings.rememberPersistedString
 import dev.airdevs.air2.core.java.JvmPresets
+import dev.airdevs.air2.core.paths.AppPaths
+import dev.airdevs.air2.core.paths.GameDirectoryManager
 import dev.airdevs.air2.core.crash.CrashAnalyzer
 import dev.airdevs.air2.core.diagnostics.Redactor
 
@@ -82,6 +85,21 @@ fun VersionsScreen(
     var search by remember { mutableStateOf("") }
     var favoritesOnly by remember { mutableStateOf(false) }
     val favorites = remember { mutableStateListOf<String>() }
+    val gameDirManager = remember {
+        GameDirectoryManager(
+            defaultDir = AppPaths.defaultMinecraftDir().toString(),
+            officialDir = AppPaths.detectOfficialMinecraftDir()?.toString(),
+        ).also { it.load(A2SettingsStore.getString("gameDirectories.state", "")) }
+    }
+    var gameDirVersion by remember { mutableStateOf(0) }
+    var selectedGameDir by remember { mutableStateOf(gameDirManager.selected()) }
+    var showGameDirDialog by remember { mutableStateOf(false) }
+    var newGameDirName by remember { mutableStateOf("") }
+    var newGameDirPath by remember { mutableStateOf("") }
+    fun persistGameDirs() {
+        A2SettingsStore.putString("gameDirectories.state", gameDirManager.export())
+        gameDirVersion++
+    }
     val visibleInstances = instances.filter { inst ->
         (search.isBlank() || inst.name.contains(search, ignoreCase = true) ||
             inst.gameVersion.contains(search, ignoreCase = true) || inst.loader.contains(search, ignoreCase = true)) &&
@@ -97,6 +115,18 @@ fun VersionsScreen(
                 A2TonalButton("新建实例", onClick = { showNew = true }, modifier = Modifier.height(40.dp))
             }
             Spacer(Modifier.height(10.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth().clickable { showGameDirDialog = true },
+                color = colors.surfaceContainer,
+                shape = RoundedCornerShape(A2Radius.M),
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    val label = gameDirManager.directories().firstOrNull { it.path == selectedGameDir.path }?.name ?: selectedGameDir.name
+                    Text("游戏目录：$label", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                    Text(selectedGameDir.path, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             A2TextField(search, { search = it }, modifier = Modifier.fillMaxWidth(), placeholder = "搜索实例 / 版本 / 加载器")
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -207,6 +237,65 @@ fun VersionsScreen(
                     else -> LogPanel(repository.logs(selected.id), repository.crashReports(selected.id), toast)
                 }
             }
+        }
+    }
+
+    if (showGameDirDialog) {
+        val entries = gameDirManager.directories()
+        A2Dialog(
+            title = "游戏目录",
+            onDismiss = { showGameDirDialog = false },
+            confirmText = "完成",
+            onConfirm = { showGameDirDialog = false },
+            dismissText = "关闭",
+        ) {
+            entries.forEach { entry ->
+                val selected = entry.path == selectedGameDir.path
+                Row(
+                    Modifier.fillMaxWidth()
+                        .background(if (selected) colors.secondaryContainer else colors.surfaceContainer, RoundedCornerShape(A2Radius.M))
+                        .clickable {
+                            if (gameDirManager.select(entry.path)) {
+                                selectedGameDir = entry
+                                persistGameDirs()
+                                toast("已切换游戏目录：${entry.name}")
+                            }
+                        }
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(entry.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = if (selected) colors.onSecondaryContainer else colors.onSurface)
+                        Text(entry.path, style = MaterialTheme.typography.labelSmall, color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    if (selected) A2Chip("当前", containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer)
+                    if (entry.kind == "custom") {
+                        A2TextButton("移除", onClick = {
+                            if (gameDirManager.removeCustom(entry.path)) {
+                                selectedGameDir = gameDirManager.selected()
+                                persistGameDirs()
+                                toast("已移除自定义目录")
+                            }
+                        }, color = colors.error)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+            Text("添加自定义目录", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            A2TextField(newGameDirName, { newGameDirName = it }, placeholder = "名称（可选）")
+            Spacer(Modifier.height(6.dp))
+            A2TextField(newGameDirPath, { newGameDirPath = it }, placeholder = "例如 D:\\Games\\.minecraft")
+            Spacer(Modifier.height(6.dp))
+            A2TonalButton("添加", onClick = {
+                val added = gameDirManager.addCustom(newGameDirName, newGameDirPath)
+                added.onSuccess { entry ->
+                    if (gameDirManager.select(entry.path)) selectedGameDir = entry
+                    persistGameDirs()
+                    newGameDirName = ""; newGameDirPath = ""
+                    toast("已添加并切换到：${entry.name}")
+                }.onFailure { toast(it.message ?: "添加失败") }
+            })
         }
     }
 
