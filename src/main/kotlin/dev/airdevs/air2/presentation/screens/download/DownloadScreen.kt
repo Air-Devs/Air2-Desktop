@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.airdevs.air2.core.model.DownloadItem
 import dev.airdevs.air2.core.repository.DownloadRepository
+import dev.airdevs.air2.core.repository.DownloadOptions
 import dev.airdevs.air2.presentation.components.A2Card
 import dev.airdevs.air2.presentation.components.A2Chip
 import dev.airdevs.air2.presentation.components.A2Dialog
@@ -287,7 +288,7 @@ fun DownloadScreen(
             onDismiss = { installItem = null },
             confirmText = "开始安装",
             onConfirm = {
-                repository.submit(currentInstall).onFailure { toast("下载器尚未接入") }
+                repository.submit(currentInstall, DownloadOptions(instanceName = if (isGame) installName else "", loader = installLoader, isolated = isolate)).onFailure { toast("下载器尚未接入：${it.message ?: ""}") }
                 onAddTask(
                     when {
                         isGame || isModpack -> installName.ifBlank { currentInstall.name }

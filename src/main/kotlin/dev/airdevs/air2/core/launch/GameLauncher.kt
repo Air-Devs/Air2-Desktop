@@ -113,6 +113,7 @@ class GameLauncher(
 
         // 1) Java 选择：手动指定 > 内置/系统匹配
         val java = selectJava(request, version)
+        val effectivePreset = if ((java.major ?: 99) <= 8 && request.presetId == "zgc") "default" else request.presetId
 
         // 2) 解压 natives
         extractNatives(version, librariesDir, nativesDir)
@@ -173,7 +174,7 @@ class GameLauncher(
             jvmArgs += "-Djava.library.path=${nativesDir}"
         }
         // 内存与预设
-        jvmArgs += dev.airdevs.air2.core.java.JvmPresets.buildArgs(request.presetId, request.memoryMb, request.extraJvmArgs)
+        jvmArgs += dev.airdevs.air2.core.java.JvmPresets.buildArgs(effectivePreset, request.memoryMb, request.extraJvmArgs)
 
         // 6) 游戏参数
         val gameArgs = mutableListOf<String>()

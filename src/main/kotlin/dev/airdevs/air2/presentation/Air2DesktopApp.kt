@@ -141,8 +141,21 @@ private fun AppContent(
 
     val pendingInstallEvents = remember { java.util.concurrent.ConcurrentLinkedQueue<LocalInstallEvent>() }
     val localRepos = remember {
+        val proxyType = A2SettingsStore.getString("download.proxyType", "NONE")
+        val proxyHost = A2SettingsStore.getString("download.proxyHost", "")
+        val proxyPort = A2SettingsStore.getString("download.proxyPort", "").toIntOrNull() ?: 0
+        val okClient = okhttp3.OkHttpClient.Builder()
+            .connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+            .apply {
+                if (proxyType != "NONE" && proxyHost.isNotBlank() && proxyPort in 1..65535) {
+                    proxy(java.net.Proxy(java.net.Proxy.Type.valueOf(if (proxyType == "SOCKS5") "SOCKS" else "HTTP"), java.net.InetSocketAddress(proxyHost, proxyPort)))
+                }
+            }
+            .build()
         val local = LocalA2Repositories(
             gameRootProvider = { currentGameRoot() },
+            downloadSupport = dev.airdevs.air2.core.game.DownloadSupport(okClient),
             launchPrefsProvider = { instanceId ->
                 val autoMemory = runCatching {
                     val os = java.lang.management.ManagementFactory.getOperatingSystemMXBean() as? com.sun.management.OperatingSystemMXBean

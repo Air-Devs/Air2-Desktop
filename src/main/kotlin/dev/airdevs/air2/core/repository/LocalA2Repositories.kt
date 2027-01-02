@@ -263,9 +263,10 @@ class LocalA2Repositories(
         dev.airdevs.air2.core.game.ManifestVersion("1.16.5", "release", ""),
     )
 
-    override fun submit(item: DownloadItem): Result<Unit> = runCatching {
+    override fun submit(item: DownloadItem, options: dev.airdevs.air2.core.repository.DownloadOptions): Result<Unit> = runCatching {
         if (!item.name.startsWith("Minecraft ")) error("当前仅接入原版游戏下载安装")
         val versionId = item.name.removePrefix("Minecraft ").trim()
+        if (options.loader != "原版" && options.loader.isNotBlank()) error("${options.loader} 加载器安装器尚未接入，请先安装原版")
         val gameRoot = gameRootProvider()
         val installer = GameInstaller(downloadSupport)
         Thread {
@@ -273,6 +274,20 @@ class LocalA2Repositories(
                 installer.installVersion(gameRoot, versionId) { p: InstallProgress ->
                     val progress = if (p.total > 0) (p.current.toFloat() / p.total).coerceIn(0f, 1f) else 0f
                     onInstallEvent(LocalInstallEvent(item.name, "running", progress, "${p.stage}${if (p.detail.isNotBlank()) " · ${p.detail}" else ""}"))
+                }
+                // 自定义实例名：安装完成后重命名版本目录与 json，并更新内部 id
+                val wanted = options.instanceName.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_")
+                if (wanted.isNotBlank() && wanted != versionId && !wanted.startsWith("Minecraft ")) {
+                    val vroot = gameRoot.resolve("versions")
+                    val srcDir = vroot.resolve(versionId); val dstDir = vroot.resolve(wanted)
+                    runCatching {
+                        if (dstDir.exists()) dstDir.toFile().deleteRecursively()
+                        java.nio.file.Files.move(srcDir, dstDir)
+                        val oldJson = dstDir.resolve("$versionId.json"); val newJson = dstDir.resolve("$wanted.json")
+                        val text = java.nio.file.Files.readString(oldJson).replaceFirst("\"id\"\\s*:\\s*\"$versionId\"", "\"id\": \"$wanted\"")
+                        java.nio.file.Files.writeString(newJson, text); java.nio.file.Files.deleteIfExists(oldJson)
+                        val oldJar = dstDir.resolve("$versionId.jar"); if (oldJar.exists()) java.nio.file.Files.move(oldJar, dstDir.resolve("$wanted.jar"))
+                    }
                 }
                 onInstallEvent(LocalInstallEvent(item.name, "done", 1f, "安装完成，可在版本与实例页启动"))
             }.onFailure { e ->

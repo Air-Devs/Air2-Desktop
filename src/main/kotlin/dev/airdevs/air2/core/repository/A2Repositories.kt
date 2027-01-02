@@ -33,10 +33,16 @@ interface InstanceRepository {
     fun launch(instanceId: String): Result<Unit> = Result.failure(NotImplementedError("启动核心尚未接入"))
 }
 
+data class DownloadOptions(
+    val instanceName: String = "",
+    val loader: String = "原版",
+    val isolated: Boolean = true,
+)
+
 interface DownloadRepository {
     /** category: game / loader / mod / modpack / resource / shader / datapack */
     fun list(category: String): List<DownloadItem> = emptyList()
-    fun submit(item: DownloadItem): Result<Unit> = Result.failure(NotImplementedError("下载器尚未接入"))
+    fun submit(item: DownloadItem, options: DownloadOptions = DownloadOptions()): Result<Unit> = Result.failure(NotImplementedError("下载器尚未接入"))
     fun reload() {}
 }
 
