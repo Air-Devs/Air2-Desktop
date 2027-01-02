@@ -283,67 +283,82 @@ private fun RuntimeSettings() {
     val detected = remember(javaRefresh) {
         JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectSystem()
     }
+    val customRuntimes = remember(javaRefresh, customListRaw) {
+        customList.mapNotNull { path -> JavaRuntimeDetector.inspect(path)?.let { it to path } }
+    }
+    fun addJavaByPicker() {
+        runCatching {
+            val chooser = javax.swing.JFileChooser()
+            chooser.dialogTitle = "添加 Java 运行时（选择 java.exe 或 javaw.exe）"
+            chooser.fileSelectionMode = javax.swing.JFileChooser.FILES_ONLY
+            chooser.fileFilter = object : javax.swing.filechooser.FileFilter() {
+                override fun accept(f: java.io.File) = f.isDirectory || f.extension.lowercase() in setOf("exe", "")
+                override fun getDescription() = "Java 可执行文件 (java.exe / javaw.exe)"
+            }
+            if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
+                val path = chooser.selectedFile?.absolutePath ?: return@runCatching
+                if (customList.contains(path)) {
+                    toast("该 Java 已在列表中")
+                } else {
+                    val inspect = JavaRuntimeDetector.inspect(path)
+                    setCustomListRaw((customList + path).joinToString("|"))
+                    toast("已添加 " + (inspect?.versionLabel ?: "自定义 Java"))
+                }
+            }
+        }.onFailure { toast("无法打开文件选择器：${it.message}") }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("Java 运行时管理") {
-            A2SettingsRow("自动选择 Java", "按版本 JSON 的 javaVersion.majorVersion 匹配，缺失时回退可用版本", trailing = { A2Switch(autoSelect) { setAutoSelect(it) } })
-            A2SettingsRow("手动指定 Java 路径", "填 java / javaw 可执行文件或 JAVA_HOME，留空自动探测", trailing = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    A2TextField(manualPath, { setManualPath(it) }, modifier = Modifier.width(220.dp), placeholder = "C:\\Program Files\\Java\\jdk-21\\bin\\javaw.exe")
-                    A2OutlinedButton("选择文件", onClick = {
-                        runCatching {
-                            val chooser = javax.swing.JFileChooser()
-                            chooser.dialogTitle = "选择 java.exe 或 javaw.exe"
-                            chooser.fileSelectionMode = javax.swing.JFileChooser.FILES_ONLY
-                            chooser.fileFilter = object : javax.swing.filechooser.FileFilter() {
-                                override fun accept(f: java.io.File) = f.isDirectory || f.extension.lowercase() in setOf("exe", "")
-                                override fun getDescription() = "Java 可执行文件 (java.exe / javaw.exe)"
-                            }
-                            if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
-                                chooser.selectedFile?.absolutePath?.let { setManualPath(it); toast("已选择 Java：${chooser.selectedFile.name}") }
-                            }
-                        }.onFailure { toast("无法打开文件选择器：${it.message}") }
-                    })
-                    A2OutlinedButton("重新探测", onClick = { javaRefresh++; toast("已重新探测 Java 运行时") })
-                    A2OutlinedButton("添加自定义", onClick = {
-                        runCatching {
-                            val chooser = javax.swing.JFileChooser()
-                            chooser.dialogTitle = "选择 java.exe 或 javaw.exe"
-                            chooser.fileSelectionMode = javax.swing.JFileChooser.FILES_ONLY
-                            if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
-                                val path = chooser.selectedFile?.absolutePath ?: return@runCatching
-                                if (customList.none { it == path } && manualPath != path) {
-                                    setCustomListRaw((customList + path).joinToString("|"))
-                                    toast("已添加自定义 Java：${chooser.selectedFile.name}")
-                                } else toast("该 Java 已存在")
-                            }
-                        }.onFailure { toast("无法打开文件选择器：${it.message}") }
-                    })
-                }
-            })
-            if (detected.isEmpty() && customList.isEmpty()) {
-                A2SettingsRow("已检测到的 Java", "未检测到 Java，请手动指定路径")
+            A2SettingsRow("自动选择 Java", "按版本 JSON 的 javaVersion.majorVersion 自动匹配", trailing = { A2Switch(autoSelect) { setAutoSelect(it) } })
+            A2SettingsRow(
+                "全局默认 Java",
+                manualPath.ifBlank { "自动探测（未手动指定）" },
+                trailing = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (manualPath.isNotBlank()) A2TextButton("设为自动", onClick = { setManualPath(""); toast("已恢复自动探测") })
+                        A2OutlinedButton("添加 Java", onClick = { addJavaByPicker() })
+                        A2OutlinedButton("重新探测", onClick = { javaRefresh++; toast("已重新探测 Java 运行时") })
+                    }
+                },
+            )
+            if (detected.isEmpty() && customRuntimes.isEmpty()) {
+                A2SettingsRow("已检测到的 Java", "未检测到 Java，请点击「添加 Java」手动添加")
             } else {
-                detected.forEachIndexed { index, rt ->
+                detected.forEach { rt ->
+                    val isDefault = rt.executable.toString() == manualPath
                     A2SettingsRow(
-                        title = "${rt.versionLabel}${if (rt.isBuiltin) "（内置）" else ""}${if (index == 0) " · 优先" else ""}",
+                        title = "${rt.versionLabel}${if (rt.isBuiltin) "（内置）" else ""}",
                         description = "${rt.source.name.lowercase()} · ${rt.executable}",
-                        trailing = { if (rt.executable.toString() == manualPath) Text("全局默认", color = colors.primary) else Text("设为默认", color = colors.primary, modifier = Modifier.clickable { setManualPath(rt.executable.toString()); toast("已设为全局默认 Java") }) }
+                        trailing = {
+                            if (isDefault) Text("全局默认", color = colors.primary)
+                            else A2TextButton("设为默认", onClick = { setManualPath(rt.executable.toString()); toast("已设为全局默认 Java") })
+                        },
                     )
                 }
-                customList.forEach { path ->
+                customRuntimes.forEach { (rt, rawPath) ->
+                    val isDefault = rawPath == manualPath || rt.executable.toString() == manualPath
                     A2SettingsRow(
-                        title = "自定义 Java",
-                        description = path,
+                        title = "${rt.versionLabel} · 自定义",
+                        description = rawPath,
                         trailing = {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                A2TextButton("设为默认", onClick = { setManualPath(path); toast("已设为全局默认 Java") })
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (isDefault) Text("全局默认", color = colors.primary)
+                                else A2TextButton("设为默认", onClick = { setManualPath(rawPath); toast("已设为全局默认 Java") })
                                 A2TextButton("移除", onClick = {
-                                    setCustomListRaw(customList.filterNot { it == path }.joinToString("|"))
-                                    if (manualPath == path) setManualPath("")
+                                    setCustomListRaw(customList.filterNot { it == rawPath }.joinToString("|"))
+                                    if (manualPath == rawPath) setManualPath("")
                                     toast("已移除自定义 Java")
                                 }, color = colors.error)
                             }
-                        }
+                        },
+                    )
+                }
+                // 添加了路径但无法解析出 Java 的项也列出，便于移除
+                customList.filter { p -> customRuntimes.none { it.second == p } }.forEach { bad ->
+                    A2SettingsRow(
+                        title = "自定义 Java（无法识别）",
+                        description = bad,
+                        trailing = { A2TextButton("移除", onClick = { setCustomListRaw(customList.filterNot { it == bad }.joinToString("|")) }, color = colors.error) },
                     )
                 }
             }

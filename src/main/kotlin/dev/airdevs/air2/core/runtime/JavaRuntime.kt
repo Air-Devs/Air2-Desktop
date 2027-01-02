@@ -107,6 +107,17 @@ object JavaRuntimeDetector {
             ?: system.maxByOrNull { it.major ?: -1 }
     }
 
+    /** 解析用户指定的路径（可执行文件、bin 目录或 JAVA_HOME），识别版本与来源。 */
+    fun inspect(rawPath: String): JavaRuntime? = runCatching {
+        var p = Path.of(rawPath.trim())
+        if (!p.exists()) return null
+        if (!Files.isDirectory(p)) p = p.parent ?: return null
+        // 若指向 bin 目录，回退到 JAVA_HOME
+        val home = if (p.fileName?.toString().equals("bin", true) && p.parent != null) p.parent!! else p
+        val exe = javaExecutable(home) ?: return null
+        JavaRuntime(detectMajor(home), home, exe, JavaRuntime.Source.MANAGED)
+    }.getOrNull()
+
     /** 从 JAVA_HOME 目录读取 release 文件或目录名推断主版本。 */
     fun detectMajor(home: Path): Int? {
         val release = home.resolve("release")
