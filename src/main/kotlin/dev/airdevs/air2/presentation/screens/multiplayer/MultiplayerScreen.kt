@@ -35,6 +35,12 @@ import dev.airdevs.air2.presentation.components.A2TextButton
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.settings.A2SettingsStore
+import dev.airdevs.air2.core.server.ServerPinger
+import dev.airdevs.air2.core.server.ServersDat
+import dev.airdevs.air2.core.paths.AppPaths
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Radius
 
@@ -42,7 +48,9 @@ import dev.airdevs.air2.presentation.theme.A2Radius
 fun MultiplayerScreen(repository: MultiplayerRepository, modifier: Modifier = Modifier) {
     val colors = A2Colors.current
     val toast = LocalToast.current
+    val scope = rememberCoroutineScope()
     var refresh by remember { mutableStateOf(0) }
+    var pinging by remember { mutableStateOf(false) }
     fun loadServers(): List<ServerEntry> = A2SettingsStore.getString("multiplayer.servers", "")
         .split('\n').filter { it.contains('|') }.map { line ->
             val (name, address) = line.split('|', limit = 2)
@@ -50,6 +58,7 @@ fun MultiplayerScreen(repository: MultiplayerRepository, modifier: Modifier = Mo
         }
     fun saveServers(list: List<ServerEntry>) {
         A2SettingsStore.putString("multiplayer.servers", list.joinToString("\n") { "${it.name}|${it.address}" })
+        ServersDat.write(AppPaths.defaultMinecraftDir(), list)
     }
     val servers = remember(refresh) { loadServers() }
     var showAdd by remember { mutableStateOf(false) }
@@ -62,7 +71,19 @@ fun MultiplayerScreen(repository: MultiplayerRepository, modifier: Modifier = Mo
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            A2OutlinedButton("刷新延迟", onClick = { toast("延迟探测（待接入）") })
+            A2OutlinedButton(if (pinging) "探测中…" else "刷新延迟", enabled = !pinging, onClick = {
+                if (servers.isEmpty()) { toast("还没有服务器"); return@A2OutlinedButton }
+                pinging = true
+                scope.launch(Dispatchers.IO) {
+                    val updated = servers.map { ServerPinger.ping(it.address) }
+                    kotlinx.coroutines.withContext(Dispatchers.Main) {
+                        saveServers(updated)
+                        refresh++
+                        pinging = false
+                        toast("延迟探测完成")
+                    }
+                }
+            })
             A2TonalButton("直接连接", onClick = { showDirect = true })
             Spacer(Modifier.weight(1f))
             A2PrimaryButton("添加服务器", onClick = { showAdd = true })
@@ -79,7 +100,7 @@ fun MultiplayerScreen(repository: MultiplayerRepository, modifier: Modifier = Mo
                 servers.forEach { server ->
                     ServerRow(
                         server = server,
-                        onJoin = { toast("正在加入 ${server.name}（待接入）") },
+                        onJoin = { toast("请先在版本与实例页启动游戏后加入 ${server.name}") },
                         onFavorite = { toast("收藏服务器（待接入）") },
                         onDelete = { saveServers(servers - server); refresh++; toast("已删除 ${server.name}") },
                     )
