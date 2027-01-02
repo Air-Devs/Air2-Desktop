@@ -231,9 +231,9 @@ class GameLauncher(
         val builtin = JavaRuntimeDetector.detectBuiltin(appHome)
         val system = JavaRuntimeDetector.detectSystem()
         val selected = if (required != null) {
-            // 优先使用 JavaRuntimeDetector 的匹配与回退逻辑，避免仅安装相近版本时无法启动
-            JavaRuntimeDetector.selectForMajor(required, builtin, system)
-                ?: error("未找到 Java $required 运行时，请在设置 → 运行时中安装/指定，或安装内置 Java")
+            // Minecraft 版本对 Java 主版本有严格要求（如 26.x 需要 Java 25），不能用低版本顶替
+            (builtin + system).firstOrNull { it.major == required }
+                ?: error("未找到 Java $required 运行时，请在设置 → 运行时中安装/指定对应版本的 Java")
         } else {
             (builtin + system).maxByOrNull { it.major ?: -1 } ?: error("未找到可用的 Java 运行时")
         }
