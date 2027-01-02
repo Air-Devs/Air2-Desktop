@@ -160,7 +160,7 @@ fun VersionsScreen(
                                     if (active) colors.secondaryContainer else colors.surfaceContainer,
                                     RoundedCornerShape(A2Radius.M),
                                 )
-                                .clickable { selectedId = item.id }
+                                .clickable { selectedId = item.id; A2SettingsStore.putString("home.currentInstanceId", item.id) }
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),

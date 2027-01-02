@@ -53,6 +53,7 @@ private fun fmtTime(ms: Long): String = SimpleDateFormat("yyyy-MM-dd HH:mm").for
 class LocalA2Repositories(
     private val gameRootProvider: () -> Path,
     private val launchPrefsProvider: (String) -> LaunchPrefs = { LaunchPrefs() },
+    private val selectedInstanceProvider: () -> String? = { null },
     private val onInstallEvent: (LocalInstallEvent) -> Unit = {},
     private val downloadSupport: DownloadSupport = DownloadSupport(),
 ) : HomeRepository, InstanceRepository, DownloadRepository, MultiplayerRepository, AccountRepository, RuntimeRepository {
@@ -61,13 +62,15 @@ class LocalA2Repositories(
 
     override fun summary(): HomeSummary {
         val instances = list()
+        val selectedId = selectedInstanceProvider()
+        val current = instances.firstOrNull { it.id == selectedId } ?: instances.firstOrNull()
         val account = Account(username = launchPrefsProvider("").username, typeLabel = "离线账号", isCurrent = true, isOffline = true)
         val java = JavaRuntimeDetector.detectBuiltin(dev.airdevs.air2.core.paths.AppPaths.installDir()) +
             JavaRuntimeDetector.detectSystem()
         val best = java.maxByOrNull { it.major ?: -1 }
         return HomeSummary(
             account = account,
-            currentInstance = instances.firstOrNull(),
+            currentInstance = current,
             recentInstances = instances.take(4),
             javaReady = best != null,
             javaSummary = if (best != null) "已检测到 ${best.versionLabel}${if (best.isBuiltin) "（内置）" else ""}" else "未检测到 Java，请在设置中指定",

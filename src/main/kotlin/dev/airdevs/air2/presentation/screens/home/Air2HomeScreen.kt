@@ -58,6 +58,7 @@ fun Air2HomeScreen(
     onOpenDownloads: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenVersions: () -> Unit = {},
+    onSelectInstance: (String) -> Unit = { onOpenVersions() },
 ) {
     val colors = A2Colors.current
     val toast = LocalToast.current

@@ -158,6 +158,7 @@ private fun AppContent(
             .build()
         val local = LocalA2Repositories(
             gameRootProvider = { currentGameRoot() },
+            selectedInstanceProvider = { A2SettingsStore.getString("home.currentInstanceId", "").takeIf { it.isNotBlank() } },
             downloadSupport = dev.airdevs.air2.core.game.DownloadSupport(okClient),
             launchPrefsProvider = { instanceId ->
                 val autoMemory = runCatching {
@@ -288,6 +289,11 @@ private fun AppContent(
                                 onOpenDownloads = { destination = AppDestination.Download },
                                 onOpenSettings = { destination = AppDestination.Settings },
                                 onOpenVersions = { destination = AppDestination.Versions },
+                                onSelectInstance = { id ->
+                                    A2SettingsStore.putString("home.currentInstanceId", id)
+                                    dataRefresh++
+                                    toast("已切换主页实例：$id")
+                                },
                             )
                             AppDestination.Versions -> VersionsScreen(localRepos.instances, onOpenDownload = { destination = AppDestination.Download })
                             AppDestination.Download -> DownloadScreen(
