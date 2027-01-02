@@ -42,6 +42,7 @@ import dev.airdevs.air2.core.model.Instance
 import dev.airdevs.air2.presentation.components.A2Card
 import dev.airdevs.air2.presentation.components.A2Chip
 import dev.airdevs.air2.presentation.components.A2IconTile
+import dev.airdevs.air2.presentation.components.A2Dialog
 import dev.airdevs.air2.presentation.components.A2PrimaryButton
 import dev.airdevs.air2.presentation.components.A2SectionTitle
 import dev.airdevs.air2.presentation.components.LocalToast
@@ -59,10 +60,12 @@ fun Air2HomeScreen(
     onOpenSettings: () -> Unit = {},
     onOpenVersions: () -> Unit = {},
     onSelectInstance: (String) -> Unit = { onOpenVersions() },
+    allInstances: List<dev.airdevs.air2.core.model.Instance> = emptyList(),
 ) {
     val colors = A2Colors.current
     val toast = LocalToast.current
     var entered by remember { mutableStateOf(false) }
+    var showInstancePicker by remember { mutableStateOf(false) }
     var launching by remember { mutableStateOf(false) }
     val account = summary.account
     val current = summary.currentInstance
@@ -179,7 +182,7 @@ fun Air2HomeScreen(
                     Column(
                         Modifier.fillMaxWidth()
                             .background(colors.surfaceContainerHigh, RoundedCornerShape(A2Radius.L))
-                            .clickable { onOpenVersions() }
+                            .clickable { showInstancePicker = true }
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -279,6 +282,41 @@ private fun EmptyHint(title: String, desc: String) {
         }
     }
 }
+
+    if (showInstancePicker) {
+        dev.airdevs.air2.presentation.components.A2Dialog(
+            title = "选择主页实例",
+            onDismiss = { showInstancePicker = false },
+            confirmText = "进入版本管理",
+            onConfirm = { showInstancePicker = false; onOpenVersions() },
+            dismissText = "关闭",
+        ) {
+            if (allInstances.isEmpty()) {
+                Text("还没有实例", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            } else {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    allInstances.forEach { inst ->
+                        val selected = inst.id == summary.currentInstance?.id
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .background(if (selected) colors.secondaryContainer else colors.surfaceContainer, RoundedCornerShape(A2Radius.M))
+                                .clickable { onSelectInstance(inst.id); showInstancePicker = false }
+                                .padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            A2IconTile(inst.icon, size = 32.dp)
+                            Column(Modifier.weight(1f)) {
+                                Text(inst.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = if (selected) colors.onSecondaryContainer else colors.onSurface)
+                                Text(listOf(inst.gameVersion, inst.loader).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            }
+                            if (selected) A2Chip("当前", containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer)
+                        }
+                    }
+                }
+            }
+        }
+    }
 
 @Composable
 private fun RecentCard(item: Instance, modifier: Modifier = Modifier, entered: Boolean = true, order: Int = 0, onClick: () -> Unit) {

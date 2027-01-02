@@ -81,7 +81,12 @@ fun VersionsScreen(
         @Suppress("UNUSED_EXPRESSION") refresh
         repository.list()
     }
-    var selectedId by remember { mutableStateOf<String?>(instances.firstOrNull()?.id) }
+    var selectedId by remember {
+        mutableStateOf<String?>(
+            A2SettingsStore.getString("home.currentInstanceId", "").takeIf { id -> instances.any { it.id == id } }
+                ?: instances.firstOrNull()?.id,
+        )
+    }
     var selectedTab by remember { mutableStateOf(0) }
     var showNew by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }

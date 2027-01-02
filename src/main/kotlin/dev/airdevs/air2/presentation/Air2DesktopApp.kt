@@ -297,6 +297,7 @@ private fun AppContent(
                                     dataRefresh++
                                     toast("已切换主页实例：$id")
                                 },
+                                allInstances = instances,
                             )
                             AppDestination.Versions -> VersionsScreen(localRepos.instances, onOpenDownload = { destination = AppDestination.Download })
                             AppDestination.Download -> DownloadScreen(
