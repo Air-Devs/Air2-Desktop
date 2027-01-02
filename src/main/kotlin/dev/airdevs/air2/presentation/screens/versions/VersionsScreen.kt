@@ -60,6 +60,7 @@ import dev.airdevs.air2.presentation.settings.rememberPersistedString
 import dev.airdevs.air2.core.java.JvmPresets
 import dev.airdevs.air2.core.paths.AppPaths
 import dev.airdevs.air2.core.paths.GameDirectoryManager
+import dev.airdevs.air2.core.runtime.JavaRuntimeDetector
 import dev.airdevs.air2.core.crash.CrashAnalyzer
 import dev.airdevs.air2.core.diagnostics.Redactor
 
@@ -540,13 +541,38 @@ private fun InstanceSettingsPanel(instance: Instance, repository: InstanceReposi
     val instanceMem = memoryText.toIntOrNull()
     val memoryMb = instanceMem ?: globalMem ?: autoMemory
     val (jvmArgsText, setJvmArgsText) = rememberPersistedString("instance.${instance.id}.jvmArgs", "")
+    val (javaPathRaw, setJavaPath) = rememberPersistedString("instance.${instance.id}.javaPath", "")
+    val javaRuntimes = remember {
+        JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectSystem()
+    }
+    val customJava = A2SettingsStore.getString("java.customList", "").split('|').filter { it.isNotBlank() }
     val args = JvmPresets.buildArgs(if (presetIdRaw.isBlank()) globalPreset else presetIdRaw, memoryMb, jvmArgsText.trim().split(Regex("\\s+")).filter { it.isNotBlank() })
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         A2Card(Modifier.fillMaxWidth()) {
             Text("实例设置", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
             Spacer(Modifier.height(6.dp))
             SettingLine("实例名称", instance.name)
-            SettingLine("Java 运行时", instance.javaLabel.ifBlank { "自动选择（待接入）" })
+            Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val globalDefault = A2SettingsStore.getString("java.manualPath", "")
+                val selectedLabel = javaPathRaw.takeIf { it.isNotBlank() } ?: "跟随全局"
+                Text("Java 运行时：$selectedLabel", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    A2TabButton("跟随全局", selected = javaPathRaw.isBlank(), onClick = {
+                        setJavaPath(""); toast("Java 运行时：跟随全局")
+                    })
+                    javaRuntimes.forEach { rt ->
+                        A2TabButton("${rt.versionLabel}${if (rt.isBuiltin) "（内置）" else ""}", selected = javaPathRaw == rt.executable.toString(), onClick = {
+                            setJavaPath(rt.executable.toString()); toast("实例 Java 已设为 ${rt.versionLabel}")
+                        })
+                    }
+                    customJava.forEachIndexed { idx, path ->
+                        A2TabButton("自定义 ${idx + 1}", selected = javaPathRaw == path, onClick = {
+                            setJavaPath(path); toast("实例 Java 已设为自定义 Java")
+                        })
+                    }
+                }
+                Text("全局默认：${globalDefault.ifBlank { "自动探测" }}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
             SettingLine("内存分配（MB）", if (memoryText.isBlank()) "自动（$memoryMb MB）" else "$memoryMb MB", trailing = {
                 A2TextField(memoryText, { input -> setMemoryText(input.filter { it.isDigit() }.take(6)) }, modifier = Modifier.width(100.dp), placeholder = "自动")
             })

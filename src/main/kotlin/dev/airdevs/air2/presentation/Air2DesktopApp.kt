@@ -177,7 +177,9 @@ private fun AppContent(
                     memoryMb = instMem ?: globalMem ?: autoMemory,
                     presetId = instPreset?.takeIf { it.isNotBlank() } ?: globalPreset,
                     javaOverride = run {
-                        A2SettingsStore.getString("java.manualPath", "").takeIf { it.isNotBlank() }?.let { raw ->
+                        val rawPath = A2SettingsStore.getString("instance.$instanceId.javaPath", "").takeIf { it.isNotBlank() }
+                            ?: A2SettingsStore.getString("java.manualPath", "").takeIf { it.isNotBlank() }
+                        rawPath?.let { raw ->
                             runCatching {
                                 val p = Path.of(raw.trim())
                                 when {

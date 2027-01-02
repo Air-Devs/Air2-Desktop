@@ -42,6 +42,7 @@ import dev.airdevs.air2.presentation.components.A2SettingsRow
 import dev.airdevs.air2.presentation.components.A2Switch
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.A2TabButton
+import dev.airdevs.air2.presentation.components.A2TextButton
 import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.settings.isWindowsPlatform
 import dev.airdevs.air2.presentation.settings.rememberPersistedBoolean
@@ -276,6 +277,8 @@ private fun RuntimeSettings() {
     val (autoSelect, setAutoSelect) = rememberPersistedBoolean("runtime.autoSelect", true)
     val (maskLogs, setMaskLogs) = rememberPersistedBoolean("runtime.maskLogs", true)
     val (manualPath, setManualPath) = rememberPersistedString("java.manualPath", "")
+    val (customListRaw, setCustomListRaw) = rememberPersistedString("java.customList", "")
+    val customList = customListRaw.split('|').filter { it.isNotBlank() }
     var javaRefresh by remember { mutableStateOf(0) }
     val detected = remember(javaRefresh) {
         JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectSystem()
@@ -301,15 +304,46 @@ private fun RuntimeSettings() {
                         }.onFailure { toast("无法打开文件选择器：${it.message}") }
                     })
                     A2OutlinedButton("重新探测", onClick = { javaRefresh++; toast("已重新探测 Java 运行时") })
+                    A2OutlinedButton("添加自定义", onClick = {
+                        runCatching {
+                            val chooser = javax.swing.JFileChooser()
+                            chooser.dialogTitle = "选择 java.exe 或 javaw.exe"
+                            chooser.fileSelectionMode = javax.swing.JFileChooser.FILES_ONLY
+                            if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
+                                val path = chooser.selectedFile?.absolutePath ?: return@runCatching
+                                if (customList.none { it == path } && manualPath != path) {
+                                    setCustomListRaw((customList + path).joinToString("|"))
+                                    toast("已添加自定义 Java：${chooser.selectedFile.name}")
+                                } else toast("该 Java 已存在")
+                            }
+                        }.onFailure { toast("无法打开文件选择器：${it.message}") }
+                    })
                 }
             })
-            if (detected.isEmpty()) {
+            if (detected.isEmpty() && customList.isEmpty()) {
                 A2SettingsRow("已检测到的 Java", "未检测到 Java，请手动指定路径")
             } else {
                 detected.forEachIndexed { index, rt ->
                     A2SettingsRow(
                         title = "${rt.versionLabel}${if (rt.isBuiltin) "（内置）" else ""}${if (index == 0) " · 优先" else ""}",
                         description = "${rt.source.name.lowercase()} · ${rt.executable}",
+                        trailing = { if (rt.executable.toString() == manualPath) Text("全局默认", color = colors.primary) else Text("设为默认", color = colors.primary, modifier = Modifier.clickable { setManualPath(rt.executable.toString()); toast("已设为全局默认 Java") }) }
+                    )
+                }
+                customList.forEach { path ->
+                    A2SettingsRow(
+                        title = "自定义 Java",
+                        description = path,
+                        trailing = {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                A2TextButton("设为默认", onClick = { setManualPath(path); toast("已设为全局默认 Java") })
+                                A2TextButton("移除", onClick = {
+                                    setCustomListRaw(customList.filterNot { it == path }.joinToString("|"))
+                                    if (manualPath == path) setManualPath("")
+                                    toast("已移除自定义 Java")
+                                }, color = colors.error)
+                            }
+                        }
                     )
                 }
             }
