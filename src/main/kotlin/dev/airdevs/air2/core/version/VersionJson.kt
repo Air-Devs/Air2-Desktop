@@ -183,10 +183,12 @@ object VersionJsonParser {
     }
 
     private fun JsonObject.toArtifact(): LibraryArtifact? {
-        val path = str("path") ?: return null
+        val url = str("url")
+        // 新版版本 JSON 的 downloads.client 只有 sha1/size/url，不再带 path 字段
+        val path = str("path") ?: url?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: return null
         return LibraryArtifact(
             path = path,
-            url = str("url"),
+            url = url,
             sha1 = str("sha1"),
             size = long("size"),
         )
