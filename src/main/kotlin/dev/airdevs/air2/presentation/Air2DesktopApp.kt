@@ -160,6 +160,7 @@ private fun AppContent(
             gameRootProvider = { currentGameRoot() },
             selectedInstanceProvider = { A2SettingsStore.getString("home.currentInstanceId", "").takeIf { it.isNotBlank() } },
             downloadSupport = dev.airdevs.air2.core.game.DownloadSupport(okClient),
+            downloadConcurrencyProvider = { A2SettingsStore.getString("download.concurrency", "8").toIntOrNull() ?: 8 },
             launchPrefsProvider = { instanceId ->
                 val autoMemory = runCatching {
                     val os = java.lang.management.ManagementFactory.getOperatingSystemMXBean() as? com.sun.management.OperatingSystemMXBean

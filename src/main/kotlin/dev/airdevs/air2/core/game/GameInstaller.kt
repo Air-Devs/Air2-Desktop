@@ -47,6 +47,7 @@ class GameInstaller(
     private val dl: DownloadSupport = DownloadSupport(),
     private val osName: String = System.getProperty("os.name").orEmpty(),
     private val osArch: String = System.getProperty("os.arch").orEmpty(),
+    private val concurrency: Int = 8,
 ) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -101,13 +102,7 @@ class GameInstaller(
         val librariesDir = gameRoot.resolve("libraries").normalize()
         val libs = expandLibraries(version.libraries)
         onProgress(InstallProgress("下载 libraries", 0, libs.size, ""))
-        libs.forEachIndexed { idx, entryLib ->
-            val (url, path, sha1) = entryLib
-            val dest = librariesDir.resolve(path).normalize()
-            if (!dest.startsWith(librariesDir)) error("非法的库路径：$path")
-            dl.download(url, dest, sha1) {}
-            onProgress(InstallProgress("下载 libraries", idx + 1, libs.size, path.substringAfterLast('/')))
-        }
+        downloadParallel(libs, librariesDir, "下载 libraries", onProgress)
 
         // asset index + objects
         val assetIndex = version.assetIndex
@@ -119,18 +114,11 @@ class GameInstaller(
             val indexRoot = json.parseToJsonElement(Files.readString(indexFile)).jsonObject
             val objects = indexRoot["objects"]?.jsonObject ?: JsonObject(emptyMap())
             onProgress(InstallProgress("下载 assets", 0, objects.size, ""))
-            var done = 0
-            for ((name, el) in objects) {
-                val obj = el.jsonObject
-                val hash = obj["hash"]?.jsonPrimitive?.content ?: continue
-                val dest = gameRoot.resolve("assets").resolve("objects").resolve(hash.take(2)).resolve(hash)
-                val url = "https://resources.download.minecraft.net/${hash.take(2)}/$hash"
-                dl.download(url, dest, hash) {}
-                done++
-                if (done % 25 == 0 || done == objects.size) {
-                    onProgress(InstallProgress("下载 assets", done, objects.size, name))
-                }
+            val assetTasks = objects.mapNotNull { (name, el) ->
+                val hash = el.jsonObject["hash"]?.jsonPrimitive?.content ?: return@mapNotNull null
+                Triple("https://resources.download.minecraft.net/${hash.take(2)}/$hash", "objects/${hash.take(2)}/$hash", hash)
             }
+            downloadParallel(assetTasks, gameRoot.resolve("assets"), "下载 assets", onProgress)
         }
         // 原子发布：先备份旧目录，成功移动后再删除旧备份，失败恢复旧目录
         val backupDir = versionsRoot.resolve(".old-${entry.id}")
@@ -146,6 +134,32 @@ class GameInstaller(
         }
         onProgress(InstallProgress("完成", 1, 1, entry.id))
         return finalDir
+    }
+
+    private fun downloadParallel(
+        tasks: List<Triple<String, String, String?>>,
+        destRoot: Path,
+        stage: String,
+        onProgress: (InstallProgress) -> Unit,
+    ) {
+        if (tasks.isEmpty()) return
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(concurrency.coerceIn(1, 32))
+        val done = java.util.concurrent.atomic.AtomicInteger(0)
+        val errors = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+        val futures = tasks.map { (url, path, sha1) ->
+            pool.submit {
+                try {
+                    val dest = destRoot.resolve(path).normalize()
+                    if (!dest.startsWith(destRoot.normalize())) error("非法路径：$path")
+                    dl.download(url, dest, sha1) {}
+                    val c = done.incrementAndGet()
+                    onProgress(InstallProgress(stage, c, tasks.size, path.substringAfterLast('/')))
+                } catch (e: Throwable) { errors += e }
+            }
+        }
+        futures.forEach { runCatching { it.get() } }
+        pool.shutdown()
+        if (errors.isNotEmpty()) throw errors.first()
     }
 
     /** 收集需要下载的 libraries（artifact 与 natives classifiers）。 */

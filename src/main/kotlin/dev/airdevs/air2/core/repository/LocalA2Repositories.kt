@@ -56,6 +56,7 @@ class LocalA2Repositories(
     private val selectedInstanceProvider: () -> String? = { null },
     private val onInstallEvent: (LocalInstallEvent) -> Unit = {},
     private val downloadSupport: DownloadSupport = DownloadSupport(),
+    private val downloadConcurrencyProvider: () -> Int = { 8 },
 ) : HomeRepository, InstanceRepository, DownloadRepository, MultiplayerRepository, AccountRepository, RuntimeRepository {
 
 
@@ -291,7 +292,7 @@ class LocalA2Repositories(
         val versionId = item.name.removePrefix("Minecraft ").trim()
         if (options.loader.isNotBlank() && options.loader !in setOf("原版", "Fabric", "Quilt", "Forge", "NeoForge")) error("${options.loader} 加载器安装器尚未接入，当前支持 原版 / Fabric / Quilt / Forge / NeoForge")
         val gameRoot = gameRootProvider()
-        val installer = GameInstaller(downloadSupport)
+        val installer = GameInstaller(downloadSupport, concurrency = downloadConcurrencyProvider())
         Thread {
             runCatching {
                 val progressHandler: (InstallProgress) -> Unit = { p ->
