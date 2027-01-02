@@ -94,12 +94,14 @@ class GameInstaller(
         dl.download(clientInfo.url ?: error("client url missing"), clientJar, clientInfo.sha1) {}
 
         // libraries
-        val librariesDir = gameRoot.resolve("libraries")
+        val librariesDir = gameRoot.resolve("libraries").normalize()
         val libs = expandLibraries(version.libraries)
         onProgress(InstallProgress("下载 libraries", 0, libs.size, ""))
         libs.forEachIndexed { idx, entryLib ->
             val (url, path, sha1) = entryLib
-            dl.download(url, librariesDir.resolve(path), sha1) {}
+            val dest = librariesDir.resolve(path).normalize()
+            if (!dest.startsWith(librariesDir)) error("非法的库路径：$path")
+            dl.download(url, dest, sha1) {}
             onProgress(InstallProgress("下载 libraries", idx + 1, libs.size, path.substringAfterLast('/')))
         }
 
@@ -107,7 +109,8 @@ class GameInstaller(
         val assetIndex = version.assetIndex
         if (assetIndex?.url != null) {
             val indexDir = gameRoot.resolve("assets").resolve("indexes")
-            val indexFile = indexDir.resolve("${assetIndex.id}.json")
+            val safeIndexId = assetIndex.id.replace(Regex("[^A-Za-z0-9_.-]"), "_")
+            val indexFile = indexDir.resolve("$safeIndexId.json")
             dl.download(assetIndex.url, indexFile, assetIndex.sha1) {}
             val indexRoot = json.parseToJsonElement(Files.readString(indexFile)).jsonObject
             val objects = indexRoot["objects"]?.jsonObject ?: JsonObject(emptyMap())
@@ -141,9 +144,12 @@ class GameInstaller(
             }
             // natives classifiers：新格式 downloads.classifiers[natives-<os>]；旧格式 natives.<os> 指定 classifier 名
             val classifierKeys = mutableListOf<String>()
+            val clsOs = if (os == "osx") "macos" else os
+            val armSuffix = if (platformArch() == "arm64") "-arm64" else ""
+            if (armSuffix.isNotEmpty()) classifierKeys += "natives-$clsOs$armSuffix"
+            classifierKeys += "natives-$clsOs"
             val nativeKey = lib.natives[os]
             if (nativeKey != null) classifierKeys += nativeKey.replace("\${arch}", if (platformArch().contains("64")) "64" else "32")
-            lib.classifiers.keys.firstOrNull { it == "natives-$os" || it == "natives-${if (os == "osx") "macos" else os}" }?.let { classifierKeys += it }
             for (key in classifierKeys.distinct()) {
                 val cls = lib.classifiers[key] ?: continue
                 val url = cls.url ?: mavenUrl(lib.name, key)

@@ -180,29 +180,42 @@ class LocalA2Repositories(
     override fun launch(instanceId: String): Result<Unit> = runCatching {
         val gameRoot = gameRootProvider()
         val prefs = launchPrefsProvider(instanceId)
-        val launcher = GameLauncher()
-        val request = LaunchRequest(
-            gameRoot = gameRoot,
-            versionId = instanceId,
-            account = LaunchAccount(prefs.username),
-            memoryMb = prefs.memoryMb,
-            presetId = prefs.presetId,
-            javaOverride = prefs.javaOverride,
-            versionType = prefs.versionType,
-        )
-        // 先准备（可能耗时：解压 natives）
-        val prepared = launcher.prepare(request)
-        val pb = ProcessBuilder(prepared.command)
-        pb.directory(gameRoot.toFile())
-        pb.redirectErrorStream(true)
-        val process = pb.start()
-        ProcessLogPump(gameRoot, instanceId).start(process) {}
+        val lockStore = dev.airdevs.air2.core.launch.InstanceLockStore(gameRoot.resolve(".air2-locks"))
+        if (!lockStore.lock(instanceId, nowMs = System.currentTimeMillis())) {
+            error("实例 $instanceId 已在运行中，请先关闭该游戏实例")
+        }
+        try {
+            val launcher = GameLauncher()
+            val versionDir = versionDir(instanceId)
+            val request = LaunchRequest(
+                gameRoot = gameRoot,
+                gameDir = versionDir.takeIf { it.exists() } ?: gameRoot,
+                versionId = instanceId,
+                account = LaunchAccount(prefs.username),
+                memoryMb = prefs.memoryMb,
+                presetId = prefs.presetId,
+                javaOverride = prefs.javaOverride,
+                versionType = prefs.versionType,
+            )
+            val process = launcher.launch(request)
+            val watcher = dev.airdevs.air2.core.launch.GameLogWatcher()
+            ProcessLogPump(gameRoot, instanceId).start(process) { line -> watcher.feed(line) }
+            Thread {
+                runCatching { process.waitFor() }
+                lockStore.unlock(instanceId)
+            }.apply { isDaemon = true; name = "air2-wait-$instanceId" }.start()
+        } catch (e: Throwable) {
+            lockStore.unlock(instanceId)
+            throw e
+        }
     }
 
     override fun list(category: String): List<DownloadItem> {
         if (category != "game") return emptyList()
         val versions = cachedManifest ?: fallbackVersions()
+        val gameRoot = gameRootProvider()
         return versions.map { v ->
+            val installed = gameRoot.resolve("versions").resolve(v.id).resolve("${v.id}.json").exists()
             DownloadItem(
                 icon = "minecraft",
                 name = "Minecraft ${v.id}",
@@ -210,10 +223,12 @@ class LocalA2Repositories(
                 tags = listOf(if (v.type == "release") "正式版" else "快照"),
                 action = "安装",
                 source = "官方",
+                installed = installed,
             )
         }
     }
 
+    @Volatile
     private var cachedManifest: List<dev.airdevs.air2.core.game.ManifestVersion>? = null
 
     init {

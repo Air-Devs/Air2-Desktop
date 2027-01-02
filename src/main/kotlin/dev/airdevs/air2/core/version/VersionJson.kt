@@ -39,12 +39,34 @@ data class Rule(
     val action: String,
     val osName: String? = null,
     val osArch: String? = null,
+    val osVersion: String? = null,
     val features: Map<String, Boolean> = emptyMap(),
 ) {
-    fun matches(osName: String, osArch: String, enabledFeatures: Map<String, Boolean>): Boolean {
+    fun matches(
+        osName: String,
+        osArch: String,
+        enabledFeatures: Map<String, Boolean>,
+        osVersionString: String = System.getProperty("os.version").orEmpty(),
+    ): Boolean {
         if (this.osName != null && !this.osName.equals(osName, ignoreCase = true)) return false
-        if (this.osArch != null && !this.osArch.equals(osArch, ignoreCase = true)) return false
+        if (this.osArch != null && !archMatches(this.osArch, osArch)) return false
+        if (!this.osVersion.isNullOrBlank() && osVersionString.isNotBlank()) {
+            val matched = runCatching { Regex(this.osVersion).containsMatchIn(osVersionString) }.getOrDefault(true)
+            if (!matched) return false
+        }
         return features.all { (k, v) -> (enabledFeatures[k] ?: false) == v }
+    }
+
+    private fun archMatches(ruleArch: String, actualArch: String): Boolean {
+        val r = ruleArch.lowercase().replace("-", "").replace("_", "")
+        val a = actualArch.lowercase().replace("-", "").replace("_", "")
+        fun group(v: String) = when {
+            v.contains("arm64") || v.contains("aarch64") -> "arm64"
+            v == "x86" || v == "i386" || v == "i686" || v == "x8632" -> "x86"
+            v.contains("x8664") || v.contains("amd64") || v.contains("x64") -> "x8664"
+            else -> v
+        }
+        return group(r) == group(a)
     }
 }
 
@@ -154,6 +176,7 @@ object VersionJsonParser {
             action = action,
             osName = os?.str("name"),
             osArch = os?.str("arch"),
+            osVersion = os?.str("version"),
             features = features,
         )
     }

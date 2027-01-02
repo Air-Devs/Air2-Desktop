@@ -41,6 +41,7 @@ data class LaunchAccount(
 
 data class LaunchRequest(
     val gameRoot: Path,
+    val gameDir: Path? = null,
     val versionId: String,
     val account: LaunchAccount = LaunchAccount("Steve"),
     val memoryMb: Int = 4096,
@@ -89,10 +90,22 @@ class GameLauncher(
         return VersionMerger.merge(child, parent)
     }
 
+    /** 找到真正拥有 client 下载信息的版本（inheritsFrom 时在父版本目录）。 */
+    private fun findClientJar(gameRoot: Path, versionId: String): Path {
+        val jsonFile = gameRoot.resolve("versions").resolve(versionId).resolve("$versionId.json")
+        if (!jsonFile.exists()) return gameRoot.resolve("versions").resolve(versionId).resolve("$versionId.jar")
+        val parsed = VersionJsonParser.parse(Files.readString(jsonFile))
+        if (parsed.downloads.client != null || parsed.inheritsFrom == null) {
+            return gameRoot.resolve("versions").resolve(versionId).resolve("$versionId.jar")
+        }
+        return findClientJar(gameRoot, parsed.inheritsFrom)
+    }
+
     fun prepare(request: LaunchRequest): PreparedLaunch {
         val version = resolveVersion(request.gameRoot, request.versionId)
         val versionDir = request.gameRoot.resolve("versions").resolve(request.versionId)
-        val clientJar = versionDir.resolve("${request.versionId}.jar")
+        val gameDir = request.gameDir ?: request.gameRoot
+        val clientJar = findClientJar(request.gameRoot, request.versionId)
         val librariesDir = request.gameRoot.resolve("libraries")
         val assetsDir = request.gameRoot.resolve("assets")
         val nativesDir = versionDir.resolve("natives")
@@ -123,7 +136,7 @@ class GameLauncher(
         val params = mapOf(
             "auth_player_name" to request.account.username,
             "version_name" to version.id,
-            "game_directory" to request.gameRoot.toString(),
+            "game_directory" to gameDir.toString(),
             "assets_root" to assetsDir.toString(),
             "game_assets" to assetsDir.toString(),
             "assets_index_name" to (version.assetIndex?.id ?: version.assets ?: "legacy"),
@@ -201,7 +214,7 @@ class GameLauncher(
     ): Process {
         val prepared = prepare(request)
         val pb = ProcessBuilder(prepared.command)
-        pb.directory(request.gameRoot.toFile())
+        pb.directory((request.gameDir ?: request.gameRoot).toFile())
         pb.redirectErrorStream(true)
         val process = pb.start()
         onProcess(process, prepared)
@@ -216,13 +229,19 @@ class GameLauncher(
         val appHome = dev.airdevs.air2.core.paths.AppPaths.installDir()
         val builtin = JavaRuntimeDetector.detectBuiltin(appHome)
         val system = JavaRuntimeDetector.detectSystem()
-        val all = builtin + system
-        return if (required != null) {
-            all.firstOrNull { it.major == required }
+        val selected = if (required != null) {
+            // 优先使用 JavaRuntimeDetector 的匹配与回退逻辑，避免仅安装相近版本时无法启动
+            JavaRuntimeDetector.selectForMajor(required, builtin, system)
                 ?: error("未找到 Java $required 运行时，请在设置 → 运行时中安装/指定，或安装内置 Java")
         } else {
-            all.maxByOrNull { it.major ?: -1 } ?: error("未找到可用的 Java 运行时")
+            (builtin + system).maxByOrNull { it.major ?: -1 } ?: error("未找到可用的 Java 运行时")
         }
+        // Windows 优先使用 javaw.exe，避免出现控制台黑框
+        val exe = if (platformOs() == "windows") {
+            val javaw = selected.executable.resolveSibling("javaw.exe")
+            if (javaw.exists()) javaw else selected.executable
+        } else selected.executable
+        return selected.copy(executable = exe)
     }
 
     private fun extractArgs(elements: List<JsonElement>, version: VersionJson): List<String> {

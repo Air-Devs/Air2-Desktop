@@ -138,6 +138,7 @@ private fun AppContent(
         Path.of(mgr.selected().path)
     }.getOrDefault(AppPaths.defaultMinecraftDir())
 
+    val pendingInstallEvents = remember { java.util.concurrent.ConcurrentLinkedQueue<LocalInstallEvent>() }
     val localRepos = remember {
         val local = LocalA2Repositories(
             gameRootProvider = { currentGameRoot() },
@@ -148,13 +149,7 @@ private fun AppContent(
                     presetId = A2SettingsStore.getString("instance.$instanceId.jvmPreset", "default"),
                 )
             },
-            onInstallEvent = { ev: LocalInstallEvent ->
-                val idx = tasks.indexOfFirst { it.name == ev.name || it.name.startsWith(ev.name) }
-                if (idx >= 0) {
-                    val old = tasks[idx]
-                    tasks[idx] = old.copy(progress = ev.progress, status = ev.status, desc = ev.desc)
-                }
-            },
+            onInstallEvent = { ev: LocalInstallEvent -> pendingInstallEvents.add(ev) },
         )
         repositories ?: A2Repositories(
             home = local,
@@ -164,6 +159,23 @@ private fun AppContent(
             accounts = local,
             runtimes = local,
         )
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(150)
+            while (true) {
+                val ev = pendingInstallEvents.poll() ?: break
+                var idx = tasks.indexOfFirst { it.name == ev.name }
+                if (idx < 0) idx = tasks.indexOfFirst { it.status == "running" && it.desc == "准备安装…" }
+                if (idx < 0) idx = tasks.indexOfFirst { it.status == "running" }
+                if (idx >= 0) {
+                    val old = tasks[idx]
+                    tasks[idx] = old.copy(progress = ev.progress, status = ev.status, desc = ev.desc, name = old.name)
+                }
+                if (ev.status == "done") toast(ev.desc)
+                if (ev.status == "error") toast(ev.desc)
+            }
+        }
     }
     val homeSummary = remember { localRepos.home.summary() }
     val instances = remember { localRepos.instances.list() }

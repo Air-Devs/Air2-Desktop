@@ -74,7 +74,11 @@ fun VersionsScreen(
     val colors = A2Colors.current
     val toast = LocalToast.current
     var refresh by remember { mutableStateOf(0) }
-    val instances = remember(refresh) { repository.list() }
+    // 每次重组/切换到本页都重新读取，保证安装完成后的新实例立即可见
+    val instances = run {
+        @Suppress("UNUSED_EXPRESSION") refresh
+        repository.list()
+    }
     var selectedId by remember { mutableStateOf<String?>(instances.firstOrNull()?.id) }
     var selectedTab by remember { mutableStateOf(0) }
     var showNew by remember { mutableStateOf(false) }

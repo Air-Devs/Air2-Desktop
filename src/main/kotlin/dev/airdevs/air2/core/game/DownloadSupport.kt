@@ -76,7 +76,7 @@ class DownloadSupport(
             when {
                 url.startsWith("https://piston-meta.mojang.com") -> add(url.replace("https://piston-meta.mojang.com", "https://bmclapi2.bangbang93.com"))
                 url.startsWith("https://launchermeta.mojang.com") -> add(url.replace("https://launchermeta.mojang.com", "https://bmclapi2.bangbang93.com"))
-                url.startsWith("https://libraries.minecraft.net") -> add(url.replace("https://libraries.minecraft.net", "https://bmclapi2.bangbang93.com/maven"))
+                url.startsWith("https://libraries.minecraft.net") -> add(url.replace("https://libraries.minecraft.net", "https://bmclapi2.bangbang93.com/libraries"))
                 url.startsWith("https://resources.download.minecraft.net") -> add(url.replace("https://resources.download.minecraft.net", "https://bmclapi2.bangbang93.com/assets"))
                 url.startsWith("https://piston-data.mojang.com") -> add(url.replace("https://piston-data.mojang.com", "https://bmclapi2.bangbang93.com"))
             }
