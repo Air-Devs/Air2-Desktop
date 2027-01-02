@@ -126,6 +126,7 @@ private fun AppContent(
     var shownToast by remember { mutableStateOf("") }
     var nextTaskId by remember { mutableStateOf(1) }
     val tasks = remember { mutableStateListOf<DownloadTask>() }
+    var dataRefresh by remember { mutableStateOf(0) }
     val colors = A2Colors.current
     val toast: (String) -> Unit = { toastMessage = it }
 
@@ -198,13 +199,13 @@ private fun AppContent(
                     val old = tasks[idx]
                     tasks[idx] = old.copy(progress = ev.progress, status = ev.status, desc = ev.desc, name = old.name)
                 }
-                if (ev.status == "done") toast(ev.desc)
+                if (ev.status == "done") { toast(ev.desc); dataRefresh++ }
                 if (ev.status == "error") toast(ev.desc)
             }
         }
     }
-    val homeSummary = remember { localRepos.home.summary() }
-    val instances = remember { localRepos.instances.list() }
+    val homeSummary = remember(dataRefresh) { localRepos.home.summary() }
+    val instances = remember(dataRefresh) { localRepos.instances.list() }
 
     DisposableEffect(controller) {
         controller.onCloseRequest = { showCloseDialog = true }
