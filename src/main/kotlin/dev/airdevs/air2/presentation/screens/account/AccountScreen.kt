@@ -50,7 +50,7 @@ import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Radius
 
 @Composable
-fun AccountScreen(repository: AccountRepository, modifier: Modifier = Modifier) {
+fun AccountScreen(repository: AccountRepository, modifier: Modifier = Modifier, onAccountChanged: () -> Unit = {}) {
     val colors = A2Colors.current
     val toast = LocalToast.current
     val repositoryAccounts = remember { repository.accounts() }
@@ -68,6 +68,7 @@ fun AccountScreen(repository: AccountRepository, modifier: Modifier = Modifier) 
         currentOffline = if (clean.contains(current)) current else clean.first()
         A2SettingsStore.putString("account.offline.list", clean.joinToString("|"))
         A2SettingsStore.putString("account.offlineUsername", currentOffline)
+        onAccountChanged()
     }
     val accounts: List<Account> = offlineList.map { name ->
         Account(

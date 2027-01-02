@@ -250,6 +250,7 @@ private fun AppContent(
                 Column(Modifier.fillMaxSize()) {
                     PageTopBar(
                         destination = destination,
+                        accountName = remember(dataRefresh) { A2SettingsStore.getString("account.offlineUsername", "Steve") },
                         taskCount = tasks.count { it.status != "done" },
                         onOpenSearch = { destination = AppDestination.Download },
                         onOpenTasks = { taskDrawerOpen = true },
@@ -320,7 +321,7 @@ private fun AppContent(
                                 onOpenTasks = { taskDrawerOpen = true },
                             )
                             AppDestination.Multiplayer -> MultiplayerScreen(localRepos.multiplayer)
-                            AppDestination.Account -> AccountScreen(localRepos.accounts)
+                            AppDestination.Account -> AccountScreen(localRepos.accounts, onAccountChanged = { dataRefresh++ })
                             AppDestination.Plugins -> PluginsScreen()
                             AppDestination.Settings -> SettingsScreen(
                                 variant = variant,
@@ -548,6 +549,7 @@ private fun AppNavRail(
 @Composable
 private fun PageTopBar(
     destination: AppDestination,
+    accountName: String,
     taskCount: Int,
     onOpenSearch: () -> Unit,
     onOpenTasks: () -> Unit,
@@ -615,11 +617,11 @@ private fun PageTopBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(Modifier.size(30.dp).background(colors.primaryContainer, RoundedCornerShape(999.dp)), contentAlignment = Alignment.Center) {
-                Text("?", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                Text(accountName.take(1).uppercase(), style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer, fontWeight = FontWeight.Bold)
             }
             Column {
-                Text("未登录", style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
-                Text("点击添加账号", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                Text(accountName, style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
+                Text("离线账号", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
         }
         Spacer(Modifier.width(8.dp))
