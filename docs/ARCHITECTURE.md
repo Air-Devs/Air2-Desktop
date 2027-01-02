@@ -51,3 +51,11 @@ core/          (纯 Kotlin 业务核心，无 Compose / 无 java.awt / 无 UI �
 - 注册表是唯一事实来源，写操作先原子落盘再更新内存；
 - 新扩展点（slot / page slot / override target / hook）在 `PluginExtensionPoints.kt` 登记，并同步更新 `docs/PLUGIN-SYSTEM.md` 的贡献点表；
 - 新权限在 `PluginPermission.kt` 登记，并同步 iOS 契约与 `docs/PLUGIN-SYSTEM.md` 的权限表。
+
+## 启动与下载核心（进行中）
+
+- `core/game/DownloadSupport.kt`：HTTP 下载封装，支持 SHA1 校验、已存在跳过、官方源失败回退 BMCLAPI 镜像。
+- `core/game/GameInstaller.kt`：版本清单获取、版本 JSON、client jar、libraries（含 natives classifiers）、assets 索引与对象下载，进度回调。
+- `core/launch/GameLauncher.kt`：版本 `inheritsFrom` 合并、Java 选择（内置/系统/指定）、natives 解压、classpath 与 JVM/游戏参数拼装、`ProcessBuilder` 启动与日志泵。
+- `core/repository/LocalA2Repositories.kt`：从当前游戏目录读取 versions/mods/resourcepacks/shaderpacks/saves/logs/crash-reports，提供原版版本列表与后台下载安装，离线账号启动。
+- 注意：当前仅实现了原版安装与离线账号启动；微软正版登录、第三方认证、加载器安装与 Mod/整合包下载仍待接入。
