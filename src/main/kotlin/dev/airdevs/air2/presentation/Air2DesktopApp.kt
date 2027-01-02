@@ -158,7 +158,20 @@ private fun AppContent(
                     username = A2SettingsStore.getString("account.offlineUsername", "Steve"),
                     memoryMb = instMem ?: globalMem ?: autoMemory,
                     presetId = instPreset?.takeIf { it.isNotBlank() } ?: globalPreset,
-                    javaOverride = A2SettingsStore.getString("java.manualPath", "").takeIf { it.isNotBlank() }?.let { runCatching { Path.of(it) }.getOrNull() },
+                    javaOverride = if (A2SettingsStore.getBoolean("runtime.autoSelect", true)) {
+                        A2SettingsStore.getString("java.manualPath", "").takeIf { it.isNotBlank() }?.let { raw ->
+                            runCatching {
+                                val p = Path.of(raw.trim())
+                                when {
+                                    p.resolve("bin").resolve("javaw.exe").toFile().exists() -> p.resolve("bin/javaw.exe")
+                                    p.resolve("bin").resolve("java.exe").toFile().exists() -> p.resolve("bin/java.exe")
+                                    p.resolve("bin").resolve("javaw").toFile().exists() -> p.resolve("bin/javaw")
+                                    p.resolve("bin").resolve("java").toFile().exists() -> p.resolve("bin/java")
+                                    else -> p
+                                }
+                            }.getOrNull()
+                        }
+                    } else null,
                     extraJvmArgs = if (instArgs.isNotEmpty()) instArgs else globalArgs,
                 )
             },

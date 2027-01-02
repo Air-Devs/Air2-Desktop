@@ -132,10 +132,18 @@ class GameInstaller(
                 }
             }
         }
-        // 原子发布：全部下载成功后才移动到正式版本目录
-        if (finalDir.exists()) finalDir.toFile().deleteRecursively()
-        runCatching { Files.move(versionDir, finalDir, java.nio.file.StandardCopyOption.ATOMIC_MOVE) }
-            .onFailure { Files.move(versionDir, finalDir, java.nio.file.StandardCopyOption.REPLACE_EXISTING) }
+        // 原子发布：先备份旧目录，成功移动后再删除旧备份，失败恢复旧目录
+        val backupDir = versionsRoot.resolve(".old-${entry.id}")
+        if (backupDir.exists()) backupDir.toFile().deleteRecursively()
+        if (finalDir.exists()) Files.move(finalDir, backupDir, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        try {
+            runCatching { Files.move(versionDir, finalDir, java.nio.file.StandardCopyOption.ATOMIC_MOVE) }
+                .onFailure { Files.move(versionDir, finalDir, java.nio.file.StandardCopyOption.REPLACE_EXISTING) }
+            if (backupDir.exists()) backupDir.toFile().deleteRecursively()
+        } catch (e: Exception) {
+            if (!finalDir.exists() && backupDir.exists()) runCatching { Files.move(backupDir, finalDir) }
+            throw e
+        }
         onProgress(InstallProgress("完成", 1, 1, entry.id))
         return finalDir
     }

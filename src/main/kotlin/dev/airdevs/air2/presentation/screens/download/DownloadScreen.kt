@@ -98,6 +98,7 @@ fun DownloadScreen(
     var state by remember { mutableStateOf("normal") }
     var versionFilter by remember { mutableStateOf("全部") }
     var page by remember { mutableStateOf(0) }
+    var listRefresh by remember { mutableStateOf(0) }
     val loaderOptions = listOf("原版", "Fabric", "Forge", "NeoForge", "Quilt")
 
     fun startInstall(item: DownloadItem) {
@@ -125,6 +126,7 @@ fun DownloadScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                A2OutlinedButton("刷新列表", onClick = { repository.reload(); listRefresh++; toast("正在刷新版本列表…") })
                 A2OutlinedButton("按 ID 搜索", onClick = { showIdSearch = true })
                 A2TonalButton("导入本地整合包", onClick = { showImport = true })
             }
@@ -153,6 +155,7 @@ fun DownloadScreen(
                     }
                 }
             }
+            @Suppress("UNUSED_EXPRESSION") listRefresh
             val allItems = repository.list(category)
             val filtered = allItems
                 .filter { category != "game" || versionFilter == "全部" || it.tags.contains(versionFilter) }

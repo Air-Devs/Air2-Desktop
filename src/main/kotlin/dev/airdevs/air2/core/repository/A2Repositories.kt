@@ -37,6 +37,7 @@ interface DownloadRepository {
     /** category: game / loader / mod / modpack / resource / shader / datapack */
     fun list(category: String): List<DownloadItem> = emptyList()
     fun submit(item: DownloadItem): Result<Unit> = Result.failure(NotImplementedError("下载器尚未接入"))
+    fun reload() {}
 }
 
 interface MultiplayerRepository {

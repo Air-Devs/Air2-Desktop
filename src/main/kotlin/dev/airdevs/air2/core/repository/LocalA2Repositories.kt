@@ -79,7 +79,7 @@ class LocalA2Repositories(
         val versionsDir = gameRoot.resolve("versions")
         if (!versionsDir.exists()) return emptyList()
         return runCatching {
-            versionsDir.toFile().listFiles()?.filter { it.isDirectory }?.mapNotNull { dir ->
+            versionsDir.toFile().listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.mapNotNull { dir ->
                 val id = dir.name
                 val jsonFile = dir.toPath().resolve("$id.json")
                 val meta = if (jsonFile.exists()) runCatching {
@@ -241,10 +241,17 @@ class LocalA2Repositories(
     @Volatile
     private var cachedManifest: List<dev.airdevs.air2.core.game.ManifestVersion>? = null
 
-    init {
+    init { prefetchManifest() }
+
+    private fun prefetchManifest() {
         Thread {
             runCatching { cachedManifest = VersionManifestClient(downloadSupport).fetchManifest() }
         }.apply { isDaemon = true; name = "air2-manifest-prefetch" }.start()
+    }
+
+    override fun reload() {
+        cachedManifest = null
+        prefetchManifest()
     }
     private fun fallbackVersions() = listOf(
         dev.airdevs.air2.core.game.ManifestVersion("1.21.1", "release", ""),
