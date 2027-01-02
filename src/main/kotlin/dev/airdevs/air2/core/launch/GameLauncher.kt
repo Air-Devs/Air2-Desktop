@@ -228,7 +228,7 @@ class GameLauncher(
             return JavaRuntime(required, request.javaOverride.parent?.parent ?: request.javaOverride.parent, request.javaOverride, JavaRuntime.Source.MANAGED)
         }
         val appHome = dev.airdevs.air2.core.paths.AppPaths.installDir()
-        val builtin = (JavaRuntimeDetector.detectBuiltin(appHome) + JavaRuntimeDetector.detectBuiltin(dev.airdevs.air2.core.paths.AppPaths.dataDir()))
+        val builtin = (JavaRuntimeDetector.detectBuiltin(appHome) + JavaRuntimeDetector.detectBuiltin(dev.airdevs.air2.core.paths.AppPaths.dataDir(), dev.airdevs.air2.core.runtime.JavaRuntime.Source.MANAGED))
             .distinctBy { it.home }
         val system = JavaRuntimeDetector.detectSystem()
         val selected = if (required != null) {

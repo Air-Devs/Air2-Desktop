@@ -283,7 +283,7 @@ private fun RuntimeSettings() {
     var javaBusy by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val detected = remember(javaRefresh) {
-        (JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectBuiltin(AppPaths.dataDir()) + JavaRuntimeDetector.detectSystem()).distinctBy { it.home }
+        (JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectBuiltin(AppPaths.dataDir(), dev.airdevs.air2.core.runtime.JavaRuntime.Source.MANAGED) + JavaRuntimeDetector.detectSystem()).distinctBy { it.home }
     }
     val customRuntimes = remember(javaRefresh, customListRaw) {
         customList.mapNotNull { path -> JavaRuntimeDetector.inspect(path)?.let { it to path } }

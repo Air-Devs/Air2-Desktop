@@ -39,7 +39,7 @@ data class JavaRuntime(
 object JavaRuntimeDetector {
     private val builtinRoots = listOf("runtime", "jre", "java", "runtimes")
 
-    fun detectBuiltin(appHome: Path): List<JavaRuntime> {
+    fun detectBuiltin(appHome: Path, source: JavaRuntime.Source = JavaRuntime.Source.BUILTIN): List<JavaRuntime> {
         val result = linkedSetOf<JavaRuntime>()
         // 首选当前进程正在使用的 Java 运行时（jpackage 的共享 runtime 在
         // Windows/macOS/Linux 上的布局不同，但 java.home 始终指向它）
@@ -61,7 +61,7 @@ object JavaRuntimeDetector {
                         major = detectMajor(home),
                         home = home,
                         executable = exe,
-                        source = JavaRuntime.Source.BUILTIN,
+                        source = source,
                     )
                 }
             }
