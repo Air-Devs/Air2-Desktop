@@ -65,6 +65,7 @@ import dev.airdevs.air2.presentation.components.A2Chip
 import dev.airdevs.air2.presentation.components.A2Switch
 import dev.airdevs.air2.presentation.components.A2Dialog
 import dev.airdevs.air2.presentation.components.A2OutlinedButton
+import dev.airdevs.air2.presentation.components.A2PrimaryButton
 import dev.airdevs.air2.presentation.components.A2TextButton
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast

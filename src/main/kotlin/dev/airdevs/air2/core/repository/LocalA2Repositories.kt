@@ -90,7 +90,6 @@ class LocalA2Repositories(
                 }.getOrNull() else null
                 val lower = id.lowercase()
                 val jsonText = if (jsonFile.exists()) runCatching { Files.readString(jsonFile) }.getOrDefault("") else ""
-                val signal = (lower + " " + jsonText.lowercase())
                 val inherit = if (jsonFile.exists()) runCatching {
                     val root = Json.parseToJsonElement(Files.readString(jsonFile)).jsonObject
                     root["inheritsFrom"]?.jsonPrimitive?.content.orEmpty()
@@ -104,7 +103,6 @@ class LocalA2Repositories(
                     else -> "原版"
                 }
                 val hasMods = dir.toPath().resolve("mods").toFile().listFiles()?.isNotEmpty() == true
-                val icon2 = if (loader == "原版" && hasMods) "modpack" else icon
                 val baseIcon = when (loader) {
                     "Fabric" -> "fabric"; "Forge" -> "forge"; "NeoForge" -> "neoforge"; "Quilt" -> "quilt"; else -> "minecraft"
                 }
