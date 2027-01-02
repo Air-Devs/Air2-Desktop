@@ -289,7 +289,7 @@ class LocalA2Repositories(
     override fun submit(item: DownloadItem, options: dev.airdevs.air2.core.repository.DownloadOptions): Result<Unit> = runCatching {
         if (!item.name.startsWith("Minecraft ")) error("当前仅接入原版游戏下载安装")
         val versionId = item.name.removePrefix("Minecraft ").trim()
-        if (options.loader.isNotBlank() && options.loader != "原版" && options.loader != "Fabric") error("${options.loader} 加载器安装器尚未接入，当前支持 原版 / Fabric")
+        if (options.loader.isNotBlank() && options.loader !in setOf("原版", "Fabric", "Quilt", "Forge", "NeoForge")) error("${options.loader} 加载器安装器尚未接入，当前支持 原版 / Fabric / Quilt / Forge / NeoForge")
         val gameRoot = gameRootProvider()
         val installer = GameInstaller(downloadSupport)
         Thread {
@@ -298,11 +298,11 @@ class LocalA2Repositories(
                     val progress = if (p.total > 0) (p.current.toFloat() / p.total).coerceIn(0f, 1f) else 0f
                     onInstallEvent(LocalInstallEvent(item.name, "running", progress, "${p.stage}${if (p.detail.isNotBlank()) " · ${p.detail}" else ""}"))
                 }
-                val installedVersionId = if (options.loader == "Fabric") {
-                    dev.airdevs.air2.core.game.FabricInstaller(downloadSupport).install(gameRoot, versionId, onProgress = progressHandler).versionId
-                } else {
-                    installer.installVersion(gameRoot, versionId, progressHandler).getOrThrow()
-                    versionId
+                val installedVersionId = when (options.loader) {
+                    "Fabric" -> dev.airdevs.air2.core.game.FabricInstaller(downloadSupport).install(gameRoot, versionId, onProgress = progressHandler).versionId
+                    "Quilt" -> dev.airdevs.air2.core.game.QuiltInstaller(downloadSupport).install(gameRoot, versionId, onProgress = progressHandler)
+                    "Forge", "NeoForge" -> dev.airdevs.air2.core.game.ForgeLikeInstaller(downloadSupport).install(gameRoot, versionId, options.loader, onProgress = progressHandler)
+                    else -> { installer.installVersion(gameRoot, versionId, progressHandler).getOrThrow(); versionId }
                 }
                 // 自定义实例名：安装完成后重命名版本目录与 json，并更新内部 id
                 val wanted = options.instanceName.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_")
