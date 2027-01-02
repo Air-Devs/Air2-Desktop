@@ -70,6 +70,40 @@ class DownloadSupport(
         throw lastError ?: IllegalStateException("下载失败：$url")
     }
 
+    /** 流式下载到文件（带进度），返回 SHA-256；先写 .part 再原子替换。 */
+    fun downloadStreaming(url: String, dest: Path, onBytes: ((Long) -> Unit)? = null): String {
+        var lastError: Exception? = null
+        for (candidate in candidates(url)) {
+            try {
+                val req = Request.Builder().url(candidate).header("User-Agent", "Air2-Desktop/0.1").build()
+                client.newCall(req).execute().use { resp ->
+                    if (!resp.isSuccessful) error("HTTP ${resp.code} for $candidate")
+                    Files.createDirectories(dest.parent)
+                    val part = dest.resolveSibling(dest.fileName.toString() + ".part")
+                    val md = MessageDigest.getInstance("SHA-256")
+                    var total = 0L
+                    resp.body?.byteStream()?.use { input ->
+                        Files.newOutputStream(part).use { output ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n <= 0) break
+                                output.write(buf, 0, n)
+                                md.update(buf, 0, n)
+                                total += n
+                                onBytes?.invoke(total)
+                            }
+                        }
+                    } ?: error("empty body: $candidate")
+                    runCatching { Files.move(part, dest, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE) }
+                        .onFailure { Files.move(part, dest, StandardCopyOption.REPLACE_EXISTING) }
+                    return md.digest().joinToString("") { "%02x".format(it) }
+                }
+            } catch (e: Exception) { lastError = e }
+        }
+        throw lastError ?: IllegalStateException("下载失败：$url")
+    }
+
     fun candidates(url: String): List<String> {
         if (!mirrorEnabled) return listOf(url)
         val mirrors = buildList {

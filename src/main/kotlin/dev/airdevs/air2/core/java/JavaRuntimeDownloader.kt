@@ -53,43 +53,66 @@ class JavaRuntimeDownloader(
     fun install(major: Int, onProgress: (String) -> Unit = {}): Result {
         onProgress("查询 Adoptium Java $major…")
         val asset = resolveAsset(major)
+        if (asset.checksum.isBlank()) error("Adoptium 未返回 SHA-256，无法校验 Java 安装包")
         val downloadDir = dataDir.resolve("downloads")
         Files.createDirectories(downloadDir)
-        val archive = downloadDir.resolve(asset.name)
-        onProgress("下载 ${asset.name}…")
-        if (!archive.exists()) {
-            val bytes = dl.fetchBytes(asset.link)
-            if (asset.checksum.isNotBlank()) {
-                val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-                if (!sha.equals(asset.checksum, ignoreCase = true)) error("Java 安装包 SHA-256 校验失败")
+        val safeName = java.nio.file.Path.of(asset.name).fileName.toString().replace(Regex("[^A-Za-z0-9_.-]"), "_")
+        val archive = downloadDir.resolve(safeName).normalize()
+        if (!archive.startsWith(downloadDir.normalize())) error("非法的 Java 安装包文件名")
+        val lowerName = archive.fileName.toString().lowercase()
+        if (!lowerName.endsWith(".zip") && !lowerName.endsWith(".tar.gz")) error("不支持的 Java 安装包格式：${asset.name}")
+        fun sha256Of(path: Path): String = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path)).joinToString("") { "%02x".format(it) }
+        val validCached = archive.exists() && sha256Of(archive).equals(asset.checksum, ignoreCase = true)
+        if (!validCached) {
+            if (archive.exists()) Files.delete(archive)
+            var ok = false
+            var lastErr: Exception? = null
+            repeat(2) {
+                if (ok) return@repeat
+                onProgress("下载 ${asset.name}…")
+                try {
+                    val sha = dl.downloadStreaming(asset.link, archive) { bytes ->
+                        onProgress("下载 ${asset.name}… ${bytes / (1024 * 1024)} MB")
+                    }
+                    if (sha.equals(asset.checksum, ignoreCase = true)) ok = true
+                    else { Files.deleteIfExists(archive); lastErr = IllegalStateException("SHA-256 校验失败") }
+                } catch (e: Exception) { lastErr = e; runCatching { Files.deleteIfExists(archive) } }
             }
-            Files.write(archive, bytes)
-        } else if (asset.checksum.isNotBlank()) {
-            val sha = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(archive)).joinToString("") { "%02x".format(it) }
-            if (!sha.equals(asset.checksum, ignoreCase = true)) Files.delete(archive)
+            if (!ok) throw lastErr ?: IllegalStateException("Java 安装包下载失败")
         }
         val runtimesRoot = dataDir.resolve("runtimes")
         Files.createDirectories(runtimesRoot)
         val target = runtimesRoot.resolve("jdk-$major")
         val extractTmp = runtimesRoot.resolve(".extract-jdk-$major")
-        if (extractTmp.exists()) extractTmp.toFile().deleteRecursively()
-        Files.createDirectories(extractTmp)
-        onProgress("解压 ${asset.name}…")
-        val lower = asset.name.lowercase()
-        if (lower.endsWith(".zip")) extractZip(archive, extractTmp)
-        else extractTarGz(archive, extractTmp)
-        // 找到包含 bin/java(w) 的根目录
-        val home = extractTmp.walkTopDown().filter { it.isDirectory }
-            .firstOrNull { JavaRuntimeDetector.inspect(it.toString()) != null }
-            ?: error("解压后未找到 Java 运行时目录")
-        onProgress("安装到 runtimes/jdk-$major…")
-        if (target.exists()) target.toFile().deleteRecursively()
-        runCatching { Files.move(home, target, StandardCopyOption.ATOMIC_MOVE) }
-            .onFailure { Files.move(home, target, StandardCopyOption.REPLACE_EXISTING) }
-        extractTmp.toFile().deleteRecursively()
-        runCatching { Files.deleteIfExists(archive) }
-        val rt = JavaRuntimeDetector.inspect(target.toString()) ?: error("安装后无法识别 Java 运行时")
-        return Result(rt, target)
+        val backup = runtimesRoot.resolve(".old-jdk-$major")
+        try {
+            if (extractTmp.exists()) extractTmp.toFile().deleteRecursively()
+            Files.createDirectories(extractTmp)
+            onProgress("解压 ${asset.name}…")
+            if (lowerName.endsWith(".zip")) extractZip(archive, extractTmp)
+            else extractTarGz(archive, extractTmp)
+            // 找到包含 bin/java(w) 的根目录（优先含 javac 的完整 JDK）
+            val homes = extractTmp.walkTopDown().filter { it.isDirectory }
+                .filter { JavaRuntimeDetector.inspect(it.toString()) != null }.toList()
+            val home = homes.firstOrNull { it.resolve("bin/javac").exists() || it.resolve("bin/javac.exe").exists() }
+                ?: homes.firstOrNull() ?: error("解压后未找到 Java 运行时目录")
+            onProgress("安装到 runtimes/jdk-$major…")
+            if (backup.exists()) backup.toFile().deleteRecursively()
+            if (target.exists()) Files.move(target, backup, StandardCopyOption.REPLACE_EXISTING)
+            try {
+                runCatching { Files.move(home, target, StandardCopyOption.ATOMIC_MOVE) }
+                    .onFailure { Files.move(home, target, StandardCopyOption.REPLACE_EXISTING) }
+                if (backup.exists()) backup.toFile().deleteRecursively()
+            } catch (e: Exception) {
+                if (!target.exists() && backup.exists()) runCatching { Files.move(backup, target) }
+                throw e
+            }
+            runCatching { Files.deleteIfExists(archive) }
+            val rt = JavaRuntimeDetector.inspect(target.toString()) ?: error("安装后无法识别 Java 运行时")
+            return Result(rt, target)
+        } finally {
+            runCatching { if (extractTmp.exists()) extractTmp.toFile().deleteRecursively() }
+        }
     }
 
     private fun extractZip(zipFile: Path, dest: Path) {
@@ -102,14 +125,14 @@ class JavaRuntimeDownloader(
                 else {
                     Files.createDirectories(out.parent)
                     Files.copy(zis, out, StandardCopyOption.REPLACE_EXISTING)
-                    if (out.toFile().canExecute()) out.toFile().setExecutable(true)
+                    if (entry.name.contains("/bin/") || entry.name.startsWith("bin/")) out.toFile().setExecutable(true, false)
                 }
             }
         }
     }
 
     private fun extractTarGz(archive: Path, dest: Path) {
-        val pb = ProcessBuilder("tar", "-xzf", archive.toString(), "-C", dest.toString())
+        val pb = ProcessBuilder("tar", "--no-same-owner", "-xzf", archive.toString(), "-C", dest.toString())
         pb.redirectErrorStream(true)
         val p = pb.start()
         val output = p.inputStream.bufferedReader().readText()
