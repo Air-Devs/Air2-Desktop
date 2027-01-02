@@ -19,6 +19,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -272,14 +276,32 @@ private fun RuntimeSettings() {
     val (autoSelect, setAutoSelect) = rememberPersistedBoolean("runtime.autoSelect", true)
     val (maskLogs, setMaskLogs) = rememberPersistedBoolean("runtime.maskLogs", true)
     val (manualPath, setManualPath) = rememberPersistedString("java.manualPath", "")
-    val detected = remember {
+    var javaRefresh by remember { mutableStateOf(0) }
+    val detected = remember(javaRefresh) {
         JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectSystem()
     }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("Java 运行时管理") {
             A2SettingsRow("自动选择 Java", "按版本 JSON 的 javaVersion.majorVersion 匹配，缺失时回退可用版本", trailing = { A2Switch(autoSelect) { setAutoSelect(it) } })
             A2SettingsRow("手动指定 Java 路径", "填 java / javaw 可执行文件或 JAVA_HOME，留空自动探测", trailing = {
-                A2TextField(manualPath, { setManualPath(it) }, modifier = Modifier.width(240.dp), placeholder = "C:\\Program Files\\Java\\jdk-21\\bin\\javaw.exe")
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    A2TextField(manualPath, { setManualPath(it) }, modifier = Modifier.width(220.dp), placeholder = "C:\\Program Files\\Java\\jdk-21\\bin\\javaw.exe")
+                    A2OutlinedButton("选择文件", onClick = {
+                        runCatching {
+                            val chooser = javax.swing.JFileChooser()
+                            chooser.dialogTitle = "选择 java.exe 或 javaw.exe"
+                            chooser.fileSelectionMode = javax.swing.JFileChooser.FILES_ONLY
+                            chooser.fileFilter = object : javax.swing.filechooser.FileFilter() {
+                                override fun accept(f: java.io.File) = f.isDirectory || f.extension.lowercase() in setOf("exe", "")
+                                override fun getDescription() = "Java 可执行文件 (java.exe / javaw.exe)"
+                            }
+                            if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
+                                chooser.selectedFile?.absolutePath?.let { setManualPath(it); toast("已选择 Java：${chooser.selectedFile.name}") }
+                            }
+                        }.onFailure { toast("无法打开文件选择器：${it.message}") }
+                    })
+                    A2OutlinedButton("重新探测", onClick = { javaRefresh++; toast("已重新探测 Java 运行时") })
+                }
             })
             if (detected.isEmpty()) {
                 A2SettingsRow("已检测到的 Java", "未检测到 Java，请手动指定路径")

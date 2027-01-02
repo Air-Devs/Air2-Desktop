@@ -312,6 +312,7 @@ class LocalA2Repositories(
                 onInstallEvent(LocalInstallEvent(item.name, "done", 1f, "安装完成，可在版本与实例页启动"))
             }.onFailure { e ->
                 runCatching { gameRoot.resolve("versions").resolve(".staging-$versionId").toFile().deleteRecursively() }
+                runCatching { Files.writeString(gameRoot.resolve(".air2-install-error.log"), "${java.util.Date()} ${item.name}: ${e.stackTraceToString()}\n") }
                 onInstallEvent(LocalInstallEvent(item.name, "error", 0f, "安装失败：${e.message ?: e.javaClass.simpleName}"))
             }
         }.apply { isDaemon = true; name = "air2-install-$versionId" }.start()

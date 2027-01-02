@@ -228,7 +228,11 @@ fun Air2HomeScreen(
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("版本管理", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.clickable { onOpenVersions() })
-                        Text("打开文件夹", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.clickable { toast("打开实例文件夹（待接入）") })
+                        Text("打开文件夹", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.clickable {
+                            val dir = summary.currentInstance?.gameDir?.takeIf { it.isNotBlank() } ?: dev.airdevs.air2.core.paths.AppPaths.defaultMinecraftDir().toString()
+                            runCatching { java.awt.Desktop.getDesktop().open(java.io.File(dir)) }
+                                .onFailure { toast("无法打开文件夹：${it.message}") }
+                        })
                         Text("启动设置", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.clickable { onOpenSettings() })
                     }
                 }

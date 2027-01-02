@@ -53,11 +53,17 @@ fun MultiplayerScreen(repository: MultiplayerRepository, modifier: Modifier = Mo
     var pinging by remember { mutableStateOf(false) }
     fun loadServers(): List<ServerEntry> = A2SettingsStore.getString("multiplayer.servers", "")
         .split('\n').filter { it.contains('|') }.map { line ->
-            val (name, address) = line.split('|', limit = 2)
-            ServerEntry(name, address, "—", "", "unknown")
+            val p = line.split('|')
+            ServerEntry(
+                name = p.getOrElse(0) { "" },
+                address = p.getOrElse(1) { "" },
+                ping = p.getOrElse(2) { "—" },
+                online = p.getOrElse(3) { "" },
+                status = p.getOrElse(4) { "unknown" },
+            )
         }
     fun saveServers(list: List<ServerEntry>) {
-        A2SettingsStore.putString("multiplayer.servers", list.joinToString("\n") { "${it.name}|${it.address}" })
+        A2SettingsStore.putString("multiplayer.servers", list.joinToString("\n") { "${it.name}|${it.address}|${it.ping}|${it.online}|${it.status}" })
         ServersDat.write(AppPaths.defaultMinecraftDir(), list)
     }
     val servers = remember(refresh) { loadServers() }

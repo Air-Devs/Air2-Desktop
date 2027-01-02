@@ -416,11 +416,21 @@ private fun AppContent(
         A2Dialog(
             title = "关闭 Air2",
             onDismiss = { showCloseDialog = false },
-            dismissText = "取消",
-            confirmText = "最小化到托盘",
-            onConfirm = {
-                showCloseDialog = false
-                controller.hideToTray()
+            showDefaultActions = false,
+            customActions = {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                    A2TextButton("取消", onClick = { showCloseDialog = false })
+                    A2OutlinedButton("直接退出", onClick = {
+                        if (rememberCloseChoice) A2SettingsStore.putString("window.closeAction", "exit")
+                        showCloseDialog = false
+                        controller.exit()
+                    })
+                    A2PrimaryButton("最小化到托盘", onClick = {
+                        if (rememberCloseChoice) A2SettingsStore.putString("window.closeAction", "tray")
+                        showCloseDialog = false
+                        controller.hideToTray()
+                    })
+                }
             },
         ) {
             Text(
@@ -431,13 +441,6 @@ private fun AppContent(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 A2Switch(checked = rememberCloseChoice, onCheckedChange = { rememberCloseChoice = it })
                 Text("记住我的选择（以后不再询问）", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                A2OutlinedButton("直接退出", onClick = {
-                    if (rememberCloseChoice) A2SettingsStore.putString("window.closeAction", "exit")
-                    showCloseDialog = false
-                    controller.exit()
-                })
             }
         }
     }

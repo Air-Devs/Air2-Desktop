@@ -45,6 +45,8 @@ fun A2Dialog(
     confirmText: String = "确定",
     onConfirm: () -> Unit = onDismiss,
     dismissText: String = "取消",
+    showDefaultActions: Boolean = true,
+    customActions: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = A2Colors.current
@@ -66,9 +68,13 @@ fun A2Dialog(
                     Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                     content()
                     Spacer(Modifier.padding(top = 4.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                        A2TextButton(dismissText, onClick = onDismiss)
-                        A2PrimaryButton(confirmText, onClick = onConfirm)
+                    if (customActions != null) {
+                        customActions()
+                    } else if (showDefaultActions) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                            A2TextButton(dismissText, onClick = onDismiss)
+                            A2PrimaryButton(confirmText, onClick = onConfirm)
+                        }
                     }
                 }
             }
