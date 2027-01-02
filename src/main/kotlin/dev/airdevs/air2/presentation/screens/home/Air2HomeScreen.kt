@@ -270,19 +270,6 @@ fun Air2HomeScreen(
             }
         }
     }
-}
-
-@Composable
-private fun EmptyHint(title: String, desc: String) {
-    val colors = A2Colors.current
-    A2Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
-        }
-    }
-}
-
     if (showInstancePicker) {
         dev.airdevs.air2.presentation.components.A2Dialog(
             title = "选择主页实例",
@@ -317,6 +304,19 @@ private fun EmptyHint(title: String, desc: String) {
             }
         }
     }
+}
+
+@Composable
+private fun EmptyHint(title: String, desc: String) {
+    val colors = A2Colors.current
+    A2Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
 
 @Composable
 private fun RecentCard(item: Instance, modifier: Modifier = Modifier, entered: Boolean = true, order: Int = 0, onClick: () -> Unit) {
