@@ -119,6 +119,10 @@ class LocalA2Repositories(
     private fun versionDir(instanceId: String): Path = gameRootProvider().resolve("versions").resolve(instanceId)
 
     override fun mods(instanceId: String): List<ModEntry> {
+        // 原版实例不读取 Mod（避免把残留或共享目录内容误报为原版 Mod）
+        val lower = instanceId.lowercase()
+        val isVanilla = !(lower.contains("forge") || lower.contains("fabric") || lower.contains("neoforge") || lower.contains("quilt"))
+        if (isVanilla) return emptyList()
         val dir = versionDir(instanceId).resolve("mods")
         return AddonManager(dir).scan().map { entry ->
             val meta = entry.metadata
@@ -272,6 +276,7 @@ class LocalA2Repositories(
                 }
                 onInstallEvent(LocalInstallEvent(item.name, "done", 1f, "安装完成，可在版本与实例页启动"))
             }.onFailure { e ->
+                runCatching { gameRoot.resolve("versions").resolve(".staging-$versionId").toFile().deleteRecursively() }
                 onInstallEvent(LocalInstallEvent(item.name, "error", 0f, "安装失败：${e.message ?: e.javaClass.simpleName}"))
             }
         }.apply { isDaemon = true; name = "air2-install-$versionId" }.start()

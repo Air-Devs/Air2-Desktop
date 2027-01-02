@@ -367,7 +367,14 @@ private fun OverviewPanel(instance: Instance, toast: (String) -> Unit) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             InfoCard("Java 运行时", instance.javaLabel.ifBlank { "未指定" }, Modifier.weight(1f))
-            InfoCard("内存分配", "未设置", Modifier.weight(1f))
+            val instMem = A2SettingsStore.getString("instance.${instance.id}.memoryMb", "").toIntOrNull()
+            val globalMem = A2SettingsStore.getString("game.memoryMb", "").toIntOrNull()
+            val autoMem = runCatching {
+                val os = java.lang.management.ManagementFactory.getOperatingSystemMXBean() as? com.sun.management.OperatingSystemMXBean
+                val totalMb = ((os?.totalMemorySize ?: 8L * 1024 * 1024 * 1024) / (1024 * 1024)).toInt()
+                (totalMb / 4).coerceIn(1024, 8192)
+            }.getOrDefault(4096)
+            InfoCard("内存分配", (instMem ?: globalMem)?.let { "$it MB" } ?: "自动（约 $autoMem MB）", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             InfoCard("游戏目录", instance.gameDir.ifBlank { "未设置" }, Modifier.weight(1f))
