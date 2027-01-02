@@ -104,8 +104,7 @@ fun Air2HomeScreen(
                                 rowItems.forEachIndexed { colIndex, item ->
                                     val order = rowIndex * 2 + colIndex
                                     RecentCard(item, Modifier.weight(1f), entered = entered, order = order) {
-                                        toast("已选择实例：${item.name}")
-                                        onOpenVersions()
+                                        onSelectInstance(item.id)
                                     }
                                 }
                             }
