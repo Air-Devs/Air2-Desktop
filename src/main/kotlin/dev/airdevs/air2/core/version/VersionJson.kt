@@ -50,8 +50,9 @@ data class Rule(
     ): Boolean {
         if (this.osName != null && !this.osName.equals(osName, ignoreCase = true)) return false
         if (this.osArch != null && !archMatches(this.osArch, osArch)) return false
-        if (!this.osVersion.isNullOrBlank() && osVersionString.isNotBlank()) {
-            val matched = runCatching { Regex(this.osVersion).containsMatchIn(osVersionString) }.getOrDefault(true)
+        val versionPattern = this.osVersion
+        if (!versionPattern.isNullOrBlank() && osVersionString.isNotBlank()) {
+            val matched = runCatching { versionPattern!!.toRegex().containsMatchIn(osVersionString) }.getOrDefault(true)
             if (!matched) return false
         }
         return features.all { (k, v) -> (enabledFeatures[k] ?: false) == v }

@@ -279,8 +279,9 @@ class GameLauncher(
             val os = o["os"] as? JsonObject
             val osNameRule = (os?.get("name") as? JsonPrimitive)?.content
             val osArchRule = (os?.get("arch") as? JsonPrimitive)?.content
+            val osVersionRule = (os?.get("version") as? JsonPrimitive)?.content
             val features = (o["features"] as? JsonObject)?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.content?.toBooleanStrictOrNull()?.let { k to it } }?.toMap() ?: emptyMap()
-            Rule(action, osNameRule, osArchRule, features)
+            Rule(action = action, osName = osNameRule, osArch = osArchRule, osVersion = osVersionRule, features = features)
         }
     }
 
