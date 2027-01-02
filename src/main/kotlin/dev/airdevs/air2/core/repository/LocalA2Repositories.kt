@@ -118,6 +118,21 @@ class LocalA2Repositories(
 
     private fun versionDir(instanceId: String): Path = gameRootProvider().resolve("versions").resolve(instanceId)
 
+    /** 从 jar / zip 中提取 icon.png 或 pack.png 到缓存目录，返回 file: 路径；失败返回 null。 */
+    private fun extractIcon(archive: Path, entryName: String): String? = runCatching {
+        val iconDir = gameRootProvider().resolve(".air2-icons")
+        Files.createDirectories(iconDir)
+        val target = iconDir.resolve(archive.fileName.toString().replace(Regex("[^A-Za-z0-9_.-]"), "_") + "-" + entryName)
+        if (!target.exists()) {
+            java.util.zip.ZipFile(archive.toFile()).use { zip ->
+                val entry = zip.getEntry(entryName) ?: zip.entries().asSequence().firstOrNull { it.name.endsWith("/$entryName") } ?: return@use false
+                zip.getInputStream(entry).use { input -> Files.copy(input, target) }
+                true
+            }.let { if (!it) return null }
+        }
+        target.takeIf { it.exists() }?.let { "file:$it" }
+    }.getOrNull()
+
     override fun mods(instanceId: String): List<ModEntry> {
         // 原版实例不读取 Mod（避免把残留或共享目录内容误报为原版 Mod）
         val lower = instanceId.lowercase()
@@ -129,7 +144,7 @@ class LocalA2Repositories(
             ModEntry(
                 name = meta?.let { dev.airdevs.air2.core.addon.ModTranslations.translate(it.id, it.name) } ?: entry.fileName.removeSuffix(".disabled"),
                 description = listOfNotNull(meta?.version?.takeIf { it.isNotBlank() }?.let { "v$it" }, meta?.loader, meta?.description?.takeIf { it.isNotBlank() }).joinToString(" · ").ifBlank { entry.fileName },
-                icon = "mod",
+                icon = extractIcon(entry.path, "icon.png") ?: "mod",
                 enabled = entry.enabled,
             )
         }
@@ -138,7 +153,7 @@ class LocalA2Repositories(
     override fun resourcePacks(instanceId: String): List<ContentEntry> {
         val dir = versionDir(instanceId).resolve("resourcepacks")
         return AddonManager(dir).scanDir(dir, dev.airdevs.air2.core.addon.AddonKind.RESOURCE_PACK).map {
-            ContentEntry(it.fileName.removeSuffix(".disabled"), if (it.enabled) "已启用" else "已禁用", "resourcepack", it.enabled)
+            ContentEntry(it.fileName.removeSuffix(".disabled"), if (it.enabled) "已启用" else "已禁用", extractIcon(it.path, "pack.png") ?: "resourcepack", it.enabled)
         }
     }
 
@@ -152,7 +167,8 @@ class LocalA2Repositories(
     override fun worlds(instanceId: String): List<WorldEntry> {
         val saves = if (instanceId.isBlank()) gameRootProvider().resolve("saves") else versionDir(instanceId).resolve("saves").takeIf { it.exists() } ?: gameRootProvider().resolve("saves")
         return WorldManager(saves, saves.resolveSibling("backups")).list().map { w ->
-            WorldEntry(name = w.name, description = "${w.displaySize} · ${w.displayTime}" + if (w.locked) " · 使用中" else "", badge = if (w.locked) "已锁定" else null)
+            val icon = w.directory.resolve("icon.png").takeIf { it.exists() }?.let { "file:$it" } ?: "world"
+            WorldEntry(name = w.name, description = "${w.displaySize} · ${w.displayTime}" + if (w.locked) " · 使用中" else "", badge = if (w.locked) "已锁定" else null, icon = icon)
         }
     }
 

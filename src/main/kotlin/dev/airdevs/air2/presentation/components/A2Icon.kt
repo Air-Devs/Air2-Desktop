@@ -11,6 +11,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.res.loadImageBitmap
+import java.io.File
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -25,6 +29,14 @@ fun A2Icon(
     contentDescription: String? = null,
     tint: Color? = null,
 ) {
+    if (name.startsWith("file:")) {
+        val file = File(name.removePrefix("file:"))
+        val bitmap: ImageBitmap? = runCatching { org.jetbrains.skia.Image.makeFromEncoded(file.readBytes()).toComposeImageBitmap() }.getOrNull()
+        if (bitmap != null) {
+            Image(bitmap = bitmap, contentDescription = contentDescription, modifier = modifier)
+            return
+        }
+    }
     val resolvedTint = tint ?: A2Colors.current.onSurface
     Image(
         painter = painterResource("icons/$name/$name@3x.png"),

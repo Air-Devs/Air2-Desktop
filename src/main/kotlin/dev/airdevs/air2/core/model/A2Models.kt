@@ -32,6 +32,7 @@ data class WorldEntry(
     val name: String,
     val description: String,
     val badge: String? = null,
+    val icon: String = "world",
 )
 
 data class LogEntry(val line: String, val level: String = "INFO")

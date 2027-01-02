@@ -495,7 +495,7 @@ private fun WorldPanel(worlds: List<WorldEntry>, toast: (String) -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    A2IconTile("world", size = 40.dp, containerColor = colors.tertiaryContainer)
+                    A2IconTile(world.icon, size = 40.dp, containerColor = colors.tertiaryContainer)
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(world.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
