@@ -25,6 +25,8 @@ object AppPaths {
         val raw = appPath?.takeIf { it.isNotBlank() } ?: codeSource?.takeIf { it.isNotBlank() } ?: userDir
         var p = Path.of(raw).toAbsolutePath().normalize()
         if (Files.isRegularFile(p)) p = p.parent ?: p
+        // jpackage 布局：<安装目录>/app/<jar> → 取上一级安装目录
+        if (p.fileName?.toString() == "app" && p.parent != null) p = p.parent!!
         // macOS .app: Contents/app/Air2 -> 取 .app 所在目录的父目录（安装位置）
         val text = p.toString()
         val appIdx = text.indexOf(".app")
