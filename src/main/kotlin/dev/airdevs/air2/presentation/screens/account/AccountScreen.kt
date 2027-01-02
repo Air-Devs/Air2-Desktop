@@ -247,8 +247,10 @@ private fun AccountCard(account: Account, toast: (String) -> Unit, onRelogin: ()
                     A2TextButton("重新登录", onClick = onRelogin)
                     A2TextButton("登出", onClick = { toast("登出账号（待接入）") }, color = colors.error)
                 } else {
-                    if (!account.isCurrent) A2OutlinedButton("切换", onClick = onSwitch)
-                    A2TextButton("移除", onClick = onRemove, color = colors.error)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (!account.isCurrent) A2OutlinedButton("切换", onClick = onSwitch)
+                        A2TextButton("移除", onClick = onRemove, color = colors.error)
+                    }
                 }
             }
         }

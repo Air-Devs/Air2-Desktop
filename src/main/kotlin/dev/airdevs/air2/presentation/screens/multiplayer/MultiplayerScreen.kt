@@ -34,6 +34,7 @@ import dev.airdevs.air2.presentation.components.A2TextField
 import dev.airdevs.air2.presentation.components.A2TextButton
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
+import dev.airdevs.air2.presentation.settings.A2SettingsStore
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Radius
 
@@ -42,7 +43,15 @@ fun MultiplayerScreen(repository: MultiplayerRepository, modifier: Modifier = Mo
     val colors = A2Colors.current
     val toast = LocalToast.current
     var refresh by remember { mutableStateOf(0) }
-    val servers = remember(refresh) { repository.servers() }
+    fun loadServers(): List<ServerEntry> = A2SettingsStore.getString("multiplayer.servers", "")
+        .split('\n').filter { it.contains('|') }.map { line ->
+            val (name, address) = line.split('|', limit = 2)
+            ServerEntry(name, address, "—", "", "unknown")
+        }
+    fun saveServers(list: List<ServerEntry>) {
+        A2SettingsStore.putString("multiplayer.servers", list.joinToString("\n") { "${it.name}|${it.address}" })
+    }
+    val servers = remember(refresh) { loadServers() }
     var showAdd by remember { mutableStateOf(false) }
     var showDirect by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
@@ -72,7 +81,7 @@ fun MultiplayerScreen(repository: MultiplayerRepository, modifier: Modifier = Mo
                         server = server,
                         onJoin = { toast("正在加入 ${server.name}（待接入）") },
                         onFavorite = { toast("收藏服务器（待接入）") },
-                        onDelete = { repository.remove(server); refresh++; toast("已删除 ${server.name}") },
+                        onDelete = { saveServers(servers - server); refresh++; toast("已删除 ${server.name}") },
                     )
                 }
             }
@@ -93,7 +102,8 @@ fun MultiplayerScreen(repository: MultiplayerRepository, modifier: Modifier = Mo
             confirmText = "添加",
             onConfirm = {
                 if (newAddress.isNotBlank()) {
-                    repository.add(ServerEntry(newName.ifBlank { newAddress }, newAddress, "—", "", "unknown"))
+                    val entry = ServerEntry(newName.ifBlank { newAddress }, newAddress, "—", "", "unknown")
+                    saveServers(servers + entry)
                     refresh++
                     toast("已添加服务器：${newName.ifBlank { newAddress }}")
                 }

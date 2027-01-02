@@ -40,6 +40,9 @@ import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.settings.isWindowsPlatform
 import dev.airdevs.air2.presentation.settings.rememberPersistedBoolean
 import dev.airdevs.air2.presentation.settings.rememberPersistedString
+import dev.airdevs.air2.core.java.JvmPresets
+import dev.airdevs.air2.core.runtime.JavaRuntimeDetector
+import dev.airdevs.air2.core.paths.AppPaths
 import dev.airdevs.air2.presentation.settings.A2SettingsStore
 import dev.airdevs.air2.presentation.components.A2TextField
 import dev.airdevs.air2.presentation.theme.A2Colors
@@ -185,12 +188,30 @@ private fun AppearanceSettings(
 @Composable
 private fun GameSettings() {
     val toast = LocalToast.current
+    val colors = A2Colors.current
     val (hideLauncher, setHideLauncher) = rememberPersistedBoolean("game.hideLauncher", true)
     val (keepLogs, setKeepLogs) = rememberPersistedBoolean("game.keepLogs", true)
+    val (memoryText, setMemoryText) = rememberPersistedString("game.memoryMb", "")
+    val (presetId, setPresetId) = rememberPersistedString("game.jvmPreset", JvmPresets.Default.id)
+    val (jvmArgs, setJvmArgs) = rememberPersistedString("game.jvmArgs", "")
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SettingsGroup("游戏启动") {
-            A2SettingsRow("默认内存分配", "4 GB（推荐根据物理内存自动设置）", trailing = { Text("4 GB", color = A2Colors.current.onSurfaceVariant) })
-            A2SettingsRow("JVM 参数", "使用 G1GC 优化预设，可在实例中覆盖", trailing = { Text("默认（G1GC）", color = A2Colors.current.onSurfaceVariant) })
+        SettingsGroup("全局游戏启动（实例可覆盖）") {
+            A2SettingsRow("默认内存分配（MB）", "留空 = 自动按物理内存分配", trailing = {
+                A2TextField(memoryText, { input -> setMemoryText(input.filter { it.isDigit() }.take(6)) }, modifier = Modifier.width(100.dp), placeholder = "自动")
+            })
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("JVM 参数预设", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    JvmPresets.all.forEach { preset ->
+                        A2TabButton(preset.name, selected = presetId == preset.id, onClick = {
+                            setPresetId(preset.id); toast("全局 JVM 预设：${preset.name}")
+                        })
+                    }
+                }
+            }
+            A2SettingsRow("附加 JVM 参数", "例如 -Dfoo=bar（空格分隔）", trailing = {
+                A2TextField(jvmArgs, { setJvmArgs(it) }, modifier = Modifier.width(220.dp), placeholder = "留空")
+            })
             A2SettingsRow("启动后隐藏启动器", "最小化窗口，游戏退出后恢复", trailing = { A2Switch(hideLauncher) { setHideLauncher(it) } })
             A2SettingsRow("崩溃后保留日志", "自动收集 crash-report 与最新日志", trailing = { A2Switch(keepLogs) { setKeepLogs(it) } })
         }
@@ -248,21 +269,25 @@ private fun RuntimeSettings() {
     val colors = A2Colors.current
     val (autoSelect, setAutoSelect) = rememberPersistedBoolean("runtime.autoSelect", true)
     val (maskLogs, setMaskLogs) = rememberPersistedBoolean("runtime.maskLogs", true)
+    val (manualPath, setManualPath) = rememberPersistedString("java.manualPath", "")
+    val detected = remember {
+        JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectSystem()
+    }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SettingsGroup("Java 运行时管理") {
-            A2SettingsRow("自动选择 Java", "按版本 JSON 的 javaVersion.majorVersion 匹配", trailing = { A2Switch(autoSelect) { setAutoSelect(it) } })
-            A2SettingsRow("手动指定 Java 路径", "留空则使用自动探测结果", trailing = { A2OutlinedButton("浏览", onClick = { toast("待接入") }) })
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                dev.airdevs.air2.presentation.components.A2IconTile("java", size = 36.dp)
-                Column(Modifier.weight(1f)) {
-                    Text("尚未探测到 Java 运行时", style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
-                    Text("接入运行时探测后，这里会列出内置 / 系统 / 托管的 Java", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            A2SettingsRow("自动选择 Java", "按版本 JSON 的 javaVersion.majorVersion 匹配，缺失时回退可用版本", trailing = { A2Switch(autoSelect) { setAutoSelect(it) } })
+            A2SettingsRow("手动指定 Java 路径", "填 java / javaw 可执行文件或 JAVA_HOME，留空自动探测", trailing = {
+                A2TextField(manualPath, { setManualPath(it) }, modifier = Modifier.width(240.dp), placeholder = "C:\\Program Files\\Java\\jdk-21\\bin\\javaw.exe")
+            })
+            if (detected.isEmpty()) {
+                A2SettingsRow("已检测到的 Java", "未检测到 Java，请手动指定路径")
+            } else {
+                detected.forEachIndexed { index, rt ->
+                    A2SettingsRow(
+                        title = "${rt.versionLabel}${if (rt.isBuiltin) "（内置）" else ""}${if (index == 0) " · 优先" else ""}",
+                        description = "${rt.source.name.lowercase()} · ${rt.executable}",
+                    )
                 }
-                A2OutlinedButton("探测本机 Java", onClick = { toast("待接入") })
             }
         }
         SettingsGroup("账号安全") {
