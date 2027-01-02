@@ -210,7 +210,7 @@ fun VersionsScreen(
                                 A2PrimaryButton("启动", onClick = {
                                     repository.launch(selected.id)
                                         .onSuccess { toast("正在启动 ${selected.name}") }
-                                        .onFailure { toast("启动核心尚未接入") }
+                                        .onFailure { toast("启动失败：${it.message ?: "未知错误"}") }
                                 })
                                 A2TonalButton("实例设置", onClick = { selectedTab = 4 })
                                 A2OutlinedButton("打开文件夹", onClick = { toast("打开实例文件夹（待接入）") })

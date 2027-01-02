@@ -18,9 +18,22 @@ data class LibraryArtifact(
 data class Library(
     val name: String,
     val artifact: LibraryArtifact? = null,
+    val classifiers: Map<String, LibraryArtifact> = emptyMap(),
     val rules: List<Rule> = emptyList(),
     val natives: Map<String, String> = emptyMap(),
+    val extractExclude: List<String> = emptyList(),
 )
+
+fun Library.mavenPath(): String {
+    // group:artifact:version[:classifier]
+    val parts = name.split(':')
+    if (parts.size < 3) return name
+    val group = parts[0].replace('.', '/')
+    val artifact = parts[1]
+    val version = parts[2]
+    val classifier = parts.getOrNull(3)?.let { "-$it" } ?: ""
+    return "$group/$artifact/$version/$artifact-$version$classifier.jar"
+}
 
 data class Rule(
     val action: String,
@@ -115,13 +128,20 @@ object VersionJsonParser {
 
     private fun JsonObject.toLibrary(): Library? {
         val name = str("name") ?: return null
-        val artifact = obj("downloads")?.obj("artifact")?.toArtifact()
+        val downloadsObj = obj("downloads")
+        val artifact = downloadsObj?.obj("artifact")?.toArtifact()
+        val classifiers = downloadsObj?.obj("classifiers")?.mapNotNull { (k, v) ->
+            val obj = v as? JsonObject ?: return@mapNotNull null
+            val path = obj.str("path") ?: return@mapNotNull null
+            k to LibraryArtifact(path, obj.str("url"), obj.str("sha1"), obj.long("size"))
+        }?.toMap() ?: emptyMap()
         val rules = arr("rules")?.mapNotNull { el -> (el as? JsonObject)?.toRule() } ?: emptyList()
         val natives = obj("natives")?.mapNotNull { (k, v) ->
             val s = v.asStringOrNull() ?: return@mapNotNull null
             k to s
         }?.toMap() ?: emptyMap()
-        return Library(name = name, artifact = artifact, rules = rules, natives = natives)
+        val excludes = obj("extract")?.arr("exclude")?.mapNotNull { (it as? JsonPrimitive)?.content } ?: emptyList()
+        return Library(name = name, artifact = artifact, classifiers = classifiers, rules = rules, natives = natives, extractExclude = excludes)
     }
 
     private fun JsonObject.toRule(): Rule? {

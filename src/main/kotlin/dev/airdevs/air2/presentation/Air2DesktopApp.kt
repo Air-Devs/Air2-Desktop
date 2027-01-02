@@ -68,6 +68,12 @@ import dev.airdevs.air2.presentation.components.A2TextButton
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.core.repository.A2Repositories
+import dev.airdevs.air2.core.repository.LocalA2Repositories
+import dev.airdevs.air2.core.repository.LaunchPrefs
+import dev.airdevs.air2.core.repository.LocalInstallEvent
+import dev.airdevs.air2.core.paths.AppPaths
+import dev.airdevs.air2.core.paths.GameDirectoryManager
+import java.nio.file.Path
 import dev.airdevs.air2.presentation.model.DownloadTask
 import dev.airdevs.air2.presentation.settings.A2SettingsStore
 import dev.airdevs.air2.presentation.navigation.AppDestination
@@ -88,7 +94,7 @@ import kotlinx.coroutines.delay
 import java.awt.MouseInfo
 
 @Composable
-fun Air2DesktopApp(controller: A2WindowController, repositories: A2Repositories = A2Repositories()) {
+fun Air2DesktopApp(controller: A2WindowController, repositories: A2Repositories? = null) {
     var variant by remember { mutableStateOf(A2SettingsStore.themeVariant()) }
     var darkTheme by remember { mutableStateOf(A2SettingsStore.darkTheme()) }
 
@@ -111,7 +117,7 @@ private fun AppContent(
     onVariantChange: (A2ThemeVariant) -> Unit,
     onDarkThemeChange: (Boolean) -> Unit,
     controller: A2WindowController,
-    repositories: A2Repositories,
+    repositories: A2Repositories?,
 ) {
     var destination by remember { mutableStateOf(AppDestination.Home) }
     var showCloseDialog by remember { mutableStateOf(false) }
@@ -120,10 +126,47 @@ private fun AppContent(
     var shownToast by remember { mutableStateOf("") }
     var nextTaskId by remember { mutableStateOf(1) }
     val tasks = remember { mutableStateListOf<DownloadTask>() }
-    val homeSummary = remember { repositories.home.summary() }
-    val instances = remember { repositories.instances.list() }
     val colors = A2Colors.current
     val toast: (String) -> Unit = { toastMessage = it }
+
+    fun currentGameRoot(): Path = runCatching {
+        val mgr = GameDirectoryManager(
+            defaultDir = AppPaths.defaultMinecraftDir().toString(),
+            officialDir = AppPaths.detectOfficialMinecraftDir()?.toString(),
+        )
+        mgr.load(A2SettingsStore.getString("gameDirectories.state", ""))
+        Path.of(mgr.selected().path)
+    }.getOrDefault(AppPaths.defaultMinecraftDir())
+
+    val localRepos = remember {
+        val local = LocalA2Repositories(
+            gameRootProvider = { currentGameRoot() },
+            launchPrefsProvider = { instanceId ->
+                LaunchPrefs(
+                    username = A2SettingsStore.getString("account.offlineUsername", "Steve"),
+                    memoryMb = A2SettingsStore.getString("instance.$instanceId.memoryMb", "4096").toIntOrNull() ?: 4096,
+                    presetId = A2SettingsStore.getString("instance.$instanceId.jvmPreset", "default"),
+                )
+            },
+            onInstallEvent = { ev: LocalInstallEvent ->
+                val idx = tasks.indexOfFirst { it.name == ev.name || it.name.startsWith(ev.name) }
+                if (idx >= 0) {
+                    val old = tasks[idx]
+                    tasks[idx] = old.copy(progress = ev.progress, status = ev.status, desc = ev.desc)
+                }
+            },
+        )
+        repositories ?: A2Repositories(
+            home = local,
+            instances = local,
+            downloads = local,
+            multiplayer = local,
+            accounts = local,
+            runtimes = local,
+        )
+    }
+    val homeSummary = remember { localRepos.home.summary() }
+    val instances = remember { localRepos.instances.list() }
 
     DisposableEffect(controller) {
         controller.onCloseRequest = { showCloseDialog = true }
@@ -177,9 +220,13 @@ private fun AppContent(
                             AppDestination.Home -> Air2HomeScreen(
                                 summary = homeSummary,
                                 onLaunch = {
-                                    homeSummary.currentInstance?.let { inst ->
-                                        repositories.instances.launch(inst.id)
-                                            .onFailure { toast("启动核心尚未接入") }
+                                    val inst = homeSummary.currentInstance
+                                    if (inst == null) {
+                                        toast("还没有可启动的实例，请先在下载中心安装版本")
+                                    } else {
+                                        localRepos.instances.launch(inst.id)
+                                            .onSuccess { toast("正在启动 ${inst.name}") }
+                                            .onFailure { toast("启动失败：${it.message ?: "未知错误"}") }
                                     }
                                 },
                                 onOpenAccount = { destination = AppDestination.Account },
@@ -187,14 +234,14 @@ private fun AppContent(
                                 onOpenSettings = { destination = AppDestination.Settings },
                                 onOpenVersions = { destination = AppDestination.Versions },
                             )
-                            AppDestination.Versions -> VersionsScreen(repositories.instances)
+                            AppDestination.Versions -> VersionsScreen(localRepos.instances)
                             AppDestination.Download -> DownloadScreen(
-                                repository = repositories.downloads,
+                                repository = localRepos.downloads,
                                 tasks = tasks,
                                 instanceNames = instances.map { it.name },
                                 onAddTask = { name ->
-                                    tasks.add(0, DownloadTask(nextTaskId++, name, "等待下载 · 尚未接入下载器", 0f, "paused"))
-                                    toast("已加入下载队列：$name（待接入下载器）")
+                                    tasks.add(0, DownloadTask(nextTaskId++, name, "准备安装…", 0f, "running"))
+                                    toast("已开始处理：$name")
                                 },
                                 onPauseAll = {
                                     for (i in tasks.indices) {
@@ -209,8 +256,8 @@ private fun AppContent(
                                 },
                                 onOpenTasks = { taskDrawerOpen = true },
                             )
-                            AppDestination.Multiplayer -> MultiplayerScreen(repositories.multiplayer)
-                            AppDestination.Account -> AccountScreen(repositories.accounts)
+                            AppDestination.Multiplayer -> MultiplayerScreen(localRepos.multiplayer)
+                            AppDestination.Account -> AccountScreen(localRepos.accounts)
                             AppDestination.Plugins -> PluginsScreen()
                             AppDestination.Settings -> SettingsScreen(
                                 variant = variant,
