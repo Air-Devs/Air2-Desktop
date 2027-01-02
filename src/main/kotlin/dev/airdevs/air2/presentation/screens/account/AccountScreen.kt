@@ -45,6 +45,7 @@ import dev.airdevs.air2.presentation.components.A2TabButton
 import dev.airdevs.air2.presentation.components.A2TextField
 import dev.airdevs.air2.presentation.components.A2TonalButton
 import dev.airdevs.air2.presentation.components.LocalToast
+import dev.airdevs.air2.presentation.settings.A2SettingsStore
 import dev.airdevs.air2.presentation.theme.A2Colors
 import dev.airdevs.air2.presentation.theme.A2Radius
 
@@ -52,9 +53,31 @@ import dev.airdevs.air2.presentation.theme.A2Radius
 fun AccountScreen(repository: AccountRepository, modifier: Modifier = Modifier) {
     val colors = A2Colors.current
     val toast = LocalToast.current
-    val accounts = remember { repository.accounts() }
+    val repositoryAccounts = remember { repository.accounts() }
     val authServers = remember { repository.authServers() }
     var showLogin by remember { mutableStateOf(false) }
+    var showOffline by remember { mutableStateOf(false) }
+    var offlineNameInput by remember { mutableStateOf("") }
+    fun loadOfflineList(): List<String> =
+        A2SettingsStore.getString("account.offline.list", "Steve").split('|').map { it.trim() }.filter { it.isNotBlank() }.ifEmpty { listOf("Steve") }
+    var offlineList by remember { mutableStateOf(loadOfflineList()) }
+    var currentOffline by remember { mutableStateOf(A2SettingsStore.getString("account.offlineUsername", offlineList.first())) }
+    fun persistOffline(list: List<String>, current: String) {
+        val clean = list.map { it.trim() }.filter { it.isNotBlank() }.distinct().ifEmpty { listOf("Steve") }
+        offlineList = clean
+        currentOffline = if (clean.contains(current)) current else clean.first()
+        A2SettingsStore.putString("account.offline.list", clean.joinToString("|"))
+        A2SettingsStore.putString("account.offlineUsername", currentOffline)
+    }
+    val accounts: List<Account> = offlineList.map { name ->
+        Account(
+            username = name,
+            typeLabel = "离线账号",
+            detail = if (name == currentOffline) "当前使用 · 仅限单机与离线服务器" else "仅限单机与离线服务器",
+            isCurrent = name == currentOffline,
+            isOffline = true,
+        )
+    } + repositoryAccounts.filter { !it.isOffline }
     var showSkin by remember { mutableStateOf(false) }
     var showAuthlib by remember { mutableStateOf(false) }
     var authName by remember { mutableStateOf("") }
@@ -81,7 +104,28 @@ fun AccountScreen(repository: AccountRepository, modifier: Modifier = Modifier) 
             }
         } else {
             accounts.forEach { account ->
-                AccountCard(account, toast, onRelogin = { showLogin = true }, onSkin = { showSkin = true })
+                AccountCard(
+                    account,
+                    toast,
+                    onRelogin = { showLogin = true },
+                    onSkin = { showSkin = true },
+                    onSwitch = {
+                        if (account.isOffline) {
+                            persistOffline(offlineList, account.username)
+                            toast("已切换到离线账号：${account.username}")
+                        } else toast("账号切换（待接入）")
+                    },
+                    onRemove = {
+                        if (account.isOffline) {
+                            if (offlineList.size <= 1) {
+                                toast("至少保留一个离线账号")
+                            } else {
+                                persistOffline(offlineList - account.username, currentOffline)
+                                toast("已移除离线账号：${account.username}")
+                            }
+                        } else toast("移除账号（待接入）")
+                    },
+                )
             }
         }
 
@@ -97,7 +141,7 @@ fun AccountScreen(repository: AccountRepository, modifier: Modifier = Modifier) 
         A2SectionTitle("登录方式")
         LoginOption("微软正版账号", "OAuth 设备码登录 · 自动刷新令牌", Icons.Outlined.AccountCircle) { showLogin = true }
         LoginOption("第三方认证（authlib-injector）", "LittleSkin、Yggdrasil 兼容服务器", Icons.Outlined.Link) { showAuthlib = true }
-        LoginOption("离线账号", "自定义用户名 · 不联网验证 · 仅限单机与离线服", Icons.Outlined.Person) { showLogin = true }
+        LoginOption("离线账号", "自定义用户名 · 不联网验证 · 仅限单机与离线服", Icons.Outlined.Person) { showOffline = true }
         A2Card(Modifier.fillMaxWidth()) {
             Text(
                 "凭据仅保存在本机安全存储中，不会写入日志或上传；界面展示与日志输出均自动脱敏。",
@@ -111,6 +155,33 @@ fun AccountScreen(repository: AccountRepository, modifier: Modifier = Modifier) 
         A2Dialog(title = "添加账号", onDismiss = { showLogin = false }, confirmText = "开始登录", onConfirm = { showLogin = false; toast("登录流程（待接入）") }) {
             Text("选择登录方式。微软账号将打开浏览器完成设备码登录，凭据仅保存在本机。", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             Text("• 微软正版账号：浏览器输入设备码完成登录\n• 第三方认证：输入认证服务器地址与账号密码\n• 离线账号：仅输入用户名，不联网验证", style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
+        }
+    }
+    if (showOffline) {
+        A2Dialog(
+            title = "添加离线账号",
+            onDismiss = { showOffline = false },
+            confirmText = "添加并设为当前",
+            onConfirm = {
+                val name = offlineNameInput.trim()
+                if (name.isBlank()) {
+                    toast("请输入用户名")
+                } else if (name.length > 16) {
+                    toast("用户名最长 16 个字符")
+                } else if (offlineList.contains(name)) {
+                    toast("该用户名已存在")
+                    persistOffline(offlineList, name)
+                    showOffline = false
+                } else {
+                    persistOffline(offlineList + name, name)
+                    offlineNameInput = ""
+                    showOffline = false
+                    toast("已添加离线账号：$name")
+                }
+            },
+        ) {
+            Text("离线账号仅用于单机与离线服务器；用户名将用于生成离线 UUID。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            A2TextField(offlineNameInput, { input -> offlineNameInput = input.filter { it.isLetterOrDigit() || it == '_' }.take(16) }, placeholder = "例如 Steve")
         }
     }
     if (showSkin) {
@@ -139,7 +210,7 @@ fun AccountScreen(repository: AccountRepository, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun AccountCard(account: Account, toast: (String) -> Unit, onRelogin: () -> Unit, onSkin: () -> Unit) {
+private fun AccountCard(account: Account, toast: (String) -> Unit, onRelogin: () -> Unit, onSkin: () -> Unit, onSwitch: () -> Unit = {}, onRemove: () -> Unit = {}) {
     val colors = A2Colors.current
     A2Card(Modifier.fillMaxWidth(), color = if (account.isCurrent) colors.primaryContainer.copy(alpha = 0.35f) else colors.surfaceContainer) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -174,10 +245,11 @@ private fun AccountCard(account: Account, toast: (String) -> Unit, onRelogin: ()
                 if (!account.isOffline) {
                     A2TextButton("刷新令牌", onClick = { toast("刷新令牌（待接入）") })
                     A2TextButton("重新登录", onClick = onRelogin)
+                    A2TextButton("登出", onClick = { toast("登出账号（待接入）") }, color = colors.error)
                 } else {
-                    A2OutlinedButton("切换", onClick = { toast("切换账号（待接入）") })
+                    if (!account.isCurrent) A2OutlinedButton("切换", onClick = onSwitch)
+                    A2TextButton("移除", onClick = onRemove, color = colors.error)
                 }
-                A2TextButton("登出", onClick = { toast("登出账号（待接入）") }, color = colors.error)
             }
         }
     }
