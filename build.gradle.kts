@@ -1,3 +1,4 @@
+import java.io.File
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -80,7 +81,7 @@ tasks.test {
  */
 tasks.matching { it.name == "createRuntimeImage" || it.name == "createReleaseRuntimeImage" }.configureEach {
     doLast {
-        val jdkHome = java.io.File(System.getProperty("java.home"))
+        val jdkHome = File(System.getProperty("java.home"))
         val jdkBin = jdkHome.resolve("bin")
         val launcherNames = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
             listOf("java.exe", "javaw.exe")
@@ -89,19 +90,19 @@ tasks.matching { it.name == "createRuntimeImage" || it.name == "createReleaseRun
         }
         // 只处理本任务声明的输出目录，不遍历整个 build 目录
         val runtimeDirs = outputs.files.files
-            .filter { it.isDirectory && (java.io.File(it, "bin").isDirectory || java.io.File(it, "Contents/Home/bin").isDirectory) }
+            .filter { it.isDirectory && (File(it, "bin").isDirectory || File(it, "Contents/Home/bin").isDirectory) }
         if (runtimeDirs.isEmpty()) {
             logger.warn("[Air2] createRuntimeImage 未找到 runtime 输出目录，跳过 java 启动器补拷")
         }
         runtimeDirs.forEach { runtimeDir ->
-            val binDir = java.io.File(runtimeDir, "bin").takeIf { it.isDirectory }
-                ?: java.io.File(runtimeDir, "Contents/Home/bin").takeIf { it.isDirectory }
+            val binDir = File(runtimeDir, "bin").takeIf { it.isDirectory }
+                ?: File(runtimeDir, "Contents/Home/bin").takeIf { it.isDirectory }
                 ?: return@forEach
             launcherNames.forEach { name ->
                 val src = jdkBin.resolve(name)
                 if (src.isFile) {
-                    src.copyTo(java.io.File(binDir, name), overwrite = true)
-                    java.io.File(binDir, name).setExecutable(true)
+                    src.copyTo(File(binDir, name), overwrite = true)
+                    File(binDir, name).setExecutable(true)
                 }
             }
         }
