@@ -311,7 +311,7 @@ class LocalA2Repositories(
                         if (dstDir.exists()) dstDir.toFile().deleteRecursively()
                         java.nio.file.Files.move(srcDir, dstDir)
                         val oldJson = dstDir.resolve("$installedVersionId.json"); val newJson = dstDir.resolve("$wanted.json")
-                        val text = java.nio.file.Files.readString(oldJson).replaceFirst("\"id\"\s*:\s*\"$installedVersionId\"", "\"id\": \"$wanted\"")
+                        val text = java.nio.file.Files.readString(oldJson).let { raw -> Regex("\"id\"\\s*:\\s*\"${Regex.escape(installedVersionId)}\"").replaceFirst(raw, "\"id\": \"${Regex.escapeReplacement(wanted)}\"") }
                         java.nio.file.Files.writeString(newJson, text); java.nio.file.Files.deleteIfExists(oldJson)
                         val oldJar = dstDir.resolve("$installedVersionId.jar"); if (oldJar.exists()) java.nio.file.Files.move(oldJar, dstDir.resolve("$wanted.jar"))
                     }
