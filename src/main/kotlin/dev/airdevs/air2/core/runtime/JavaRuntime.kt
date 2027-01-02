@@ -40,8 +40,18 @@ object JavaRuntimeDetector {
     private val builtinRoots = listOf("runtime", "jre", "java", "runtimes")
 
     fun detectBuiltin(appHome: Path): List<JavaRuntime> {
-        if (!appHome.exists() || !appHome.isDirectory()) return emptyList()
         val result = linkedSetOf<JavaRuntime>()
+        // 首选当前进程正在使用的 Java 运行时（jpackage 的共享 runtime 在
+        // Windows/macOS/Linux 上的布局不同，但 java.home 始终指向它）
+        runCatching {
+            val currentHome = Path.of(System.getProperty("java.home", ""))
+            val exe = javaExecutable(currentHome)
+            if (exe != null) {
+                val major = detectMajor(currentHome)
+                result += JavaRuntime(major, currentHome, exe, JavaRuntime.Source.BUILTIN)
+            }
+        }
+        if (!appHome.exists() || !appHome.isDirectory()) return result.sortedWith(compareByDescending<JavaRuntime> { it.major ?: -1 }.thenBy { it.home.toString() })
         for (rootName in builtinRoots) {
             val root = appHome.resolve(rootName)
             if (!root.exists() || !root.isDirectory()) continue

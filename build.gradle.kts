@@ -78,7 +78,7 @@ tasks.test {
  * 导致启动器无法把它当作游戏 Java 使用。这里在 runtime 镜像生成后把 JDK 的
  * java / javaw 启动器复制进 runtime/bin，使启动器与游戏共用同一份 Java。
  */
-tasks.matching { it.name == "createRuntimeImage" }.configureEach {
+tasks.matching { it.name == "createRuntimeImage" || it.name == "createReleaseRuntimeImage" }.configureEach {
     doLast {
         val jdkHome = java.io.File(System.getProperty("java.home"))
         val jdkBin = jdkHome.resolve("bin")
@@ -87,16 +87,21 @@ tasks.matching { it.name == "createRuntimeImage" }.configureEach {
         } else {
             listOf("java")
         }
-        val buildRoot = layout.buildDirectory.asFile.get()
-        val runtimeDirs = buildRoot.walkTopDown()
-            .filter { it.isDirectory && it.name == "runtime" && java.io.File(it, "bin").isDirectory }
-            .toList()
+        // 只处理本任务声明的输出目录，不遍历整个 build 目录
+        val runtimeDirs = outputs.files.files
+            .filter { it.isDirectory && (java.io.File(it, "bin").isDirectory || java.io.File(it, "Contents/Home/bin").isDirectory) }
+        if (runtimeDirs.isEmpty()) {
+            logger.warn("[Air2] createRuntimeImage 未找到 runtime 输出目录，跳过 java 启动器补拷")
+        }
         runtimeDirs.forEach { runtimeDir ->
+            val binDir = java.io.File(runtimeDir, "bin").takeIf { it.isDirectory }
+                ?: java.io.File(runtimeDir, "Contents/Home/bin").takeIf { it.isDirectory }
+                ?: return@forEach
             launcherNames.forEach { name ->
                 val src = jdkBin.resolve(name)
                 if (src.isFile) {
-                    src.copyTo(java.io.File(runtimeDir, "bin/$name"), overwrite = true)
-                    java.io.File(runtimeDir, "bin/$name").setExecutable(true)
+                    src.copyTo(java.io.File(binDir, name), overwrite = true)
+                    java.io.File(binDir, name).setExecutable(true)
                 }
             }
         }
