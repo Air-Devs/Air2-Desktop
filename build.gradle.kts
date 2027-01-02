@@ -88,9 +88,16 @@ tasks.matching { it.name == "createRuntimeImage" || it.name == "createReleaseRun
         } else {
             listOf("java")
         }
-        // 只处理本任务声明的输出目录，不遍历整个 build 目录
-        val runtimeDirs = outputs.files.files
-            .filter { it.isDirectory && (File(it, "bin").isDirectory || File(it, "Contents/Home/bin").isDirectory) }
+        // 优先取任务声明的输出；不同 Compose 版本可能只暴露目录列表，兜底扫描 build/compose/tmp 下的 runtime
+        fun hasBin(dir: File) = dir.isDirectory && (File(dir, "bin").isDirectory || File(dir, "Contents/Home/bin").isDirectory)
+        val declared = outputs.files.files.filter { hasBin(it) || File(it, "runtime").let { r -> hasBin(r) } }
+            .map { if (hasBin(it)) it else File(it, "runtime") }
+        val tmpRoot = layout.buildDirectory.dir("compose/tmp").get().asFile
+        val scanned = if (tmpRoot.isDirectory) {
+            tmpRoot.walkTopDown().filter { it.isDirectory && it.name == "runtime" && hasBin(it) }.toList()
+        } else emptyList()
+        val runtimeDirs = (declared + scanned).distinctBy { it.absolutePath }
+        logger.lifecycle("[Air2] createRuntimeImage runtime 目录: " + runtimeDirs.joinToString { it.absolutePath })
         if (runtimeDirs.isEmpty()) {
             logger.warn("[Air2] createRuntimeImage 未找到 runtime 输出目录，跳过 java 启动器补拷")
         }
