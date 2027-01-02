@@ -91,6 +91,11 @@ class LocalA2Repositories(
                 val lower = id.lowercase()
                 val jsonText = if (jsonFile.exists()) runCatching { Files.readString(jsonFile) }.getOrDefault("") else ""
                 val signal = (lower + " " + jsonText.lowercase())
+                val inherit = if (jsonFile.exists()) runCatching {
+                    val root = Json.parseToJsonElement(Files.readString(jsonFile)).jsonObject
+                    root["inheritsFrom"]?.jsonPrimitive?.content.orEmpty()
+                }.getOrDefault("") else ""
+                val signal = lower + " " + inherit.lowercase() + " " + jsonText.lowercase().substringBefore("\"description\"")
                 val loader = when {
                     signal.contains("neoforge") -> "NeoForge"
                     signal.contains("fabric") || signal.contains("fabricloader") -> "Fabric"
@@ -98,13 +103,15 @@ class LocalA2Repositories(
                     signal.contains("quilt") -> "Quilt"
                     else -> "原版"
                 }
-                val icon = when (loader) {
+                val hasMods = dir.toPath().resolve("mods").toFile().listFiles()?.isNotEmpty() == true
+                val icon2 = if (loader == "原版" && hasMods) "modpack" else icon
+                val baseIcon = when (loader) {
                     "Fabric" -> "fabric"; "Forge" -> "forge"; "NeoForge" -> "neoforge"; "Quilt" -> "quilt"; else -> "minecraft"
                 }
                 Instance(
                     id = id,
                     name = id,
-                    icon = icon,
+                    icon = if (loader == "原版" && hasMods) "modpack" else baseIcon,
                     gameVersion = id.substringBefore("-").substringBefore("_"),
                     loader = loader,
                     javaLabel = meta?.second?.let { "Java $it" } ?: "",
@@ -134,12 +141,9 @@ class LocalA2Repositories(
     }.getOrNull()
 
     override fun mods(instanceId: String): List<ModEntry> {
-        // 原版实例不读取 Mod（避免把残留或共享目录内容误报为原版 Mod）
-        val lower = instanceId.lowercase()
-        val isVanilla = !(lower.contains("forge") || lower.contains("fabric") || lower.contains("neoforge") || lower.contains("quilt"))
-        if (isVanilla) return emptyList()
-        val dir = versionDir(instanceId).resolve("mods")
-        return AddonManager(dir).scan().map { entry ->
+        val dirs = listOf(versionDir(instanceId).resolve("mods"), gameRootProvider().resolve("mods")).distinct()
+        val entries = dirs.flatMap { dir -> AddonManager(dir).scan() }.distinctBy { it.fileName }
+        return entries.map { entry ->
             val meta = entry.metadata
             ModEntry(
                 name = meta?.let { dev.airdevs.air2.core.addon.ModTranslations.translate(it.id, it.name) } ?: entry.fileName.removeSuffix(".disabled"),

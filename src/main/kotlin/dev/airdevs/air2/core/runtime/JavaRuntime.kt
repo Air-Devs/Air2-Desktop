@@ -66,7 +66,9 @@ object JavaRuntimeDetector {
         val pathKey = env.keys.firstOrNull { it.equals("PATH", ignoreCase = true) }
         env[pathKey]?.split(java.io.File.pathSeparator)?.forEach { dir ->
             val p = Path.of(dir)
-            javaExecutable(p)?.let { exe -> candidates.add(exe.parent?.parent ?: p) }
+            // PATH 中的目录直接包含 java/java.exe
+            val exe = listOf("java.exe", "javaw.exe", "java").map { p.resolve(it) }.firstOrNull { Files.isRegularFile(it) }
+            if (exe != null) candidates.add(exe.parent?.parent ?: p)
         }
         return candidates.mapNotNull { home ->
             val exe = javaExecutable(home) ?: return@mapNotNull null

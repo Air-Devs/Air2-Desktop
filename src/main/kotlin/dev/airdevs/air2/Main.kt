@@ -47,7 +47,14 @@ private fun runApp() = application {
     val controllerRef = remember { mutableStateOf<A2WindowController?>(null) }
 
     Window(
-        onCloseRequest = { controllerRef.value?.requestClose() ?: exitApplication() },
+        onCloseRequest = {
+            val c = controllerRef.value
+            when (A2SettingsStore.getString("window.closeAction", "")) {
+                "tray" -> c?.hideToTray()
+                "exit" -> c?.exit()
+                else -> c?.requestClose() ?: exitApplication()
+            }
+        },
         title = "Air2",
         state = windowState,
         undecorated = true,

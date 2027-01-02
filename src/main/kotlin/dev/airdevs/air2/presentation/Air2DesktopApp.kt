@@ -62,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.airdevs.air2.presentation.components.A2Chip
+import dev.airdevs.air2.presentation.components.A2Switch
 import dev.airdevs.air2.presentation.components.A2Dialog
 import dev.airdevs.air2.presentation.components.A2OutlinedButton
 import dev.airdevs.air2.presentation.components.A2TextButton
@@ -121,6 +122,7 @@ private fun AppContent(
 ) {
     var destination by remember { mutableStateOf(AppDestination.Home) }
     var showCloseDialog by remember { mutableStateOf(false) }
+    var rememberCloseChoice by remember { mutableStateOf(false) }
     var taskDrawerOpen by remember { mutableStateOf(false) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var shownToast by remember { mutableStateOf("") }
@@ -172,7 +174,7 @@ private fun AppContent(
                     username = A2SettingsStore.getString("account.offlineUsername", "Steve"),
                     memoryMb = instMem ?: globalMem ?: autoMemory,
                     presetId = instPreset?.takeIf { it.isNotBlank() } ?: globalPreset,
-                    javaOverride = if (A2SettingsStore.getBoolean("runtime.autoSelect", true)) {
+                    javaOverride = run {
                         A2SettingsStore.getString("java.manualPath", "").takeIf { it.isNotBlank() }?.let { raw ->
                             runCatching {
                                 val p = Path.of(raw.trim())
@@ -185,7 +187,7 @@ private fun AppContent(
                                 }
                             }.getOrNull()
                         }
-                    } else null,
+                    },
                     extraJvmArgs = if (instArgs.isNotEmpty()) instArgs else globalArgs,
                 )
             },
@@ -426,8 +428,13 @@ private fun AppContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                A2Switch(checked = rememberCloseChoice, onCheckedChange = { rememberCloseChoice = it })
+                Text("记住我的选择（以后不再询问）", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 A2OutlinedButton("直接退出", onClick = {
+                    if (rememberCloseChoice) A2SettingsStore.putString("window.closeAction", "exit")
                     showCloseDialog = false
                     controller.exit()
                 })
