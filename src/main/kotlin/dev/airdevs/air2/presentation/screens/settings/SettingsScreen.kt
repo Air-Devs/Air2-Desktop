@@ -2,6 +2,7 @@ package dev.airdevs.air2.presentation.screens.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import dev.airdevs.air2.presentation.components.A2SectionTitle
 import dev.airdevs.air2.presentation.components.A2SettingsRow
 import dev.airdevs.air2.presentation.components.A2Switch
 import dev.airdevs.air2.presentation.components.A2TonalButton
+import dev.airdevs.air2.presentation.components.A2TabButton
 import dev.airdevs.air2.presentation.components.LocalToast
 import dev.airdevs.air2.presentation.settings.isWindowsPlatform
 import dev.airdevs.air2.presentation.settings.rememberPersistedBoolean

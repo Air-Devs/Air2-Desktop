@@ -14,6 +14,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.io.path.exists
 
 data class InstallProgress(val stage: String, val current: Int, val total: Int, val detail: String = "")
 

@@ -44,6 +44,7 @@ data class LaunchPrefs(
     val presetId: String = "default",
     val javaOverride: Path? = null,
     val versionType: String = "Air2",
+    val extraJvmArgs: List<String> = emptyList(),
 )
 
 private fun fmtTime(ms: Long): String = SimpleDateFormat("yyyy-MM-dd HH:mm").format(Date(ms))
@@ -198,6 +199,7 @@ class LocalA2Repositories(
                 presetId = prefs.presetId,
                 javaOverride = prefs.javaOverride,
                 versionType = prefs.versionType,
+                extraJvmArgs = prefs.extraJvmArgs,
             )
             val process = launcher.launch(request)
             val watcher = dev.airdevs.air2.core.launch.GameLogWatcher()
