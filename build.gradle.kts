@@ -75,41 +75,38 @@ tasks.test {
 
 
 /**
- * jpackage 生成的 jlink runtime 默认不带 java / java.exe 启动器，
- * 导致启动器无法把它当作游戏 Java 使用。这里在 runtime 镜像生成后把 JDK 的
- * java / javaw 启动器复制进 runtime/bin，使启动器与游戏共用同一份 Java。
+ * jpackage 生成的 jlink runtime 默认不带 java / java.exe 启动器。
+ * 使用 taskGraph.afterTask 确保在 createRuntimeImage 的 jlink 动作完成之后再补拷，
+ * 这样启动器自身与游戏可以共用同一份 runtime。
  */
-tasks.matching { it.name == "createRuntimeImage" || it.name == "createReleaseRuntimeImage" }.configureEach {
-    doLast {
-        val jdkHome = File(System.getProperty("java.home"))
-        val jdkBin = jdkHome.resolve("bin")
+val buildRootDir = layout.buildDirectory
+gradle.taskGraph.afterTask { task ->
+    if (task.name == "createRuntimeImage" || task.name == "createReleaseRuntimeImage") {
+        val jdkBin = File(System.getProperty("java.home")).resolve("bin")
         val launcherNames = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
             listOf("java.exe", "javaw.exe")
         } else {
             listOf("java")
         }
-        // 优先取任务声明的输出；不同 Compose 版本可能只暴露目录列表，兜底扫描 build/compose/tmp 下的 runtime
         fun hasBin(dir: File) = dir.isDirectory && (File(dir, "bin").isDirectory || File(dir, "Contents/Home/bin").isDirectory)
-        val declared = outputs.files.files.filter { hasBin(it) || File(it, "runtime").let { r -> hasBin(r) } }
-            .map { if (hasBin(it)) it else File(it, "runtime") }
-        val tmpRoot = layout.buildDirectory.dir("compose/tmp").get().asFile
-        val scanned = if (tmpRoot.isDirectory) {
-            tmpRoot.walkTopDown().filter { it.isDirectory && it.name == "runtime" && hasBin(it) }.toList()
+        val tmpRoot = buildRootDir.dir("compose/tmp").get().asFile
+        val runtimeDirs = if (tmpRoot.isDirectory) {
+            tmpRoot.walkTopDown().filter { it.isDirectory && it.name.equals("runtime", ignoreCase = true) && hasBin(it) }.toList()
         } else emptyList()
-        val runtimeDirs = (declared + scanned).distinctBy { it.absolutePath }
-        logger.lifecycle("[Air2] createRuntimeImage runtime 目录: " + runtimeDirs.joinToString { it.absolutePath })
+        println("[Air2] createRuntimeImage runtime 目录: " + runtimeDirs.joinToString { it.absolutePath })
         if (runtimeDirs.isEmpty()) {
-            logger.warn("[Air2] createRuntimeImage 未找到 runtime 输出目录，跳过 java 启动器补拷")
+            println("[Air2] createRuntimeImage 未找到 runtime 输出目录，跳过 java 启动器补拷")
         }
         runtimeDirs.forEach { runtimeDir ->
             val binDir = File(runtimeDir, "bin").takeIf { it.isDirectory }
                 ?: File(runtimeDir, "Contents/Home/bin").takeIf { it.isDirectory }
                 ?: return@forEach
             launcherNames.forEach { name ->
-                val src = jdkBin.resolve(name)
+                val src = File(jdkBin, name)
                 if (src.isFile) {
                     src.copyTo(File(binDir, name), overwrite = true)
                     File(binDir, name).setExecutable(true)
+                    println("[Air2] 已补拷 java 启动器: ${File(binDir, name).absolutePath}")
                 }
             }
         }
