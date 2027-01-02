@@ -40,6 +40,8 @@ compose.desktop {
         mainClass = "dev.airdevs.air2.MainKt"
 
         nativeDistributions {
+            // 完整 JDK 模块集：启动器自身与游戏共用同一份 runtime
+            includeAllModules = true
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Air2"
             packageVersion = appVersion
@@ -68,4 +70,35 @@ compose.desktop {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+
+/**
+ * jpackage 生成的 jlink runtime 默认不带 java / java.exe 启动器，
+ * 导致启动器无法把它当作游戏 Java 使用。这里在 runtime 镜像生成后把 JDK 的
+ * java / javaw 启动器复制进 runtime/bin，使启动器与游戏共用同一份 Java。
+ */
+tasks.matching { it.name == "createRuntimeImage" }.configureEach {
+    doLast {
+        val jdkHome = java.io.File(System.getProperty("java.home"))
+        val jdkBin = jdkHome.resolve("bin")
+        val launcherNames = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
+            listOf("java.exe", "javaw.exe")
+        } else {
+            listOf("java")
+        }
+        val buildRoot = layout.buildDirectory.asFile.get()
+        val runtimeDirs = buildRoot.walkTopDown()
+            .filter { it.isDirectory && it.name == "runtime" && java.io.File(it, "bin").isDirectory }
+            .toList()
+        runtimeDirs.forEach { runtimeDir ->
+            launcherNames.forEach { name ->
+                val src = jdkBin.resolve(name)
+                if (src.isFile) {
+                    src.copyTo(java.io.File(runtimeDir, "bin/$name"), overwrite = true)
+                    java.io.File(runtimeDir, "bin/$name").setExecutable(true)
+                }
+            }
+        }
+    }
 }
