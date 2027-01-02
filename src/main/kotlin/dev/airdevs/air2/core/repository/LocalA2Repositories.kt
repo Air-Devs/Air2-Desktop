@@ -300,9 +300,9 @@ class LocalA2Repositories(
                     onInstallEvent(LocalInstallEvent(item.name, "running", progress, "${p.stage}${if (p.detail.isNotBlank()) " · ${p.detail}" else ""}"))
                 }
                 val installedVersionId = when (options.loader) {
-                    "Fabric" -> dev.airdevs.air2.core.game.FabricInstaller(downloadSupport).install(gameRoot, versionId, onProgress = progressHandler).versionId
-                    "Quilt" -> dev.airdevs.air2.core.game.QuiltInstaller(downloadSupport).install(gameRoot, versionId, onProgress = progressHandler)
-                    "Forge", "NeoForge" -> dev.airdevs.air2.core.game.ForgeLikeInstaller(downloadSupport).install(gameRoot, versionId, options.loader, onProgress = progressHandler)
+                    "Fabric" -> dev.airdevs.air2.core.game.FabricInstaller(downloadSupport).install(gameRoot, versionId, options.loaderVersion.takeIf { it.isNotBlank() }, onProgress = progressHandler).versionId
+                    "Quilt" -> dev.airdevs.air2.core.game.QuiltInstaller(downloadSupport).install(gameRoot, versionId, options.loaderVersion.takeIf { it.isNotBlank() }, onProgress = progressHandler)
+                    "Forge", "NeoForge" -> dev.airdevs.air2.core.game.ForgeLikeInstaller(downloadSupport).install(gameRoot, versionId, options.loader, options.loaderVersion.takeIf { it.isNotBlank() }, onProgress = progressHandler)
                     else -> { installer.installVersion(gameRoot, versionId, progressHandler).getOrThrow(); versionId }
                 }
                 // 自定义实例名：安装完成后重命名版本目录与 json，并更新内部 id
@@ -317,6 +317,22 @@ class LocalA2Repositories(
                         val text = java.nio.file.Files.readString(oldJson).let { raw -> Regex("\"id\"\\s*:\\s*\"${Regex.escape(installedVersionId)}\"").replaceFirst(raw, "\"id\": \"${Regex.escapeReplacement(wanted)}\"") }
                         java.nio.file.Files.writeString(newJson, text); java.nio.file.Files.deleteIfExists(oldJson)
                         val oldJar = dstDir.resolve("$installedVersionId.jar"); if (oldJar.exists()) java.nio.file.Files.move(oldJar, dstDir.resolve("$wanted.jar"))
+                    }
+                }
+                if (options.withApi && options.loader in setOf("Fabric", "Quilt")) {
+                    runCatching {
+                        onInstallEvent(LocalInstallEvent(item.name, "running", 0.98f, "下载 ${options.loader} API Mod"))
+                        val loaderKey = options.loader.lowercase()
+                        val q = "loaders=%5B%22$loaderKey%22%5D&game_versions=%5B%22$versionId%22%5D"
+                        val body = downloadSupport.fetchText("https://api.modrinth.com/v2/project/fabric-api/version?$q")
+                        val fileUrl = Regex("\"url\":\"([^\"]+\\.jar)\"").find(body)?.groupValues?.get(1)
+                        val fileName = Regex("\"filename\":\"([^\"]+\\.jar)\"").find(body)?.groupValues?.get(1) ?: "fabric-api.jar"
+                        if (fileUrl == null) error("未找到适配 $versionId 的 ${options.loader} API 版本")
+                        val modsDir = if (options.isolated) gameRoot.resolve("versions").resolve(installedVersionId).resolve("mods") else gameRoot.resolve("mods")
+                        downloadSupport.download(fileUrl, modsDir.resolve(fileName)) {}
+                        onInstallEvent(LocalInstallEvent(item.name, "running", 0.99f, "已写入 API Mod：$fileName"))
+                    }.onFailure { e ->
+                        onInstallEvent(LocalInstallEvent(item.name, "error", 0f, "API Mod 下载失败：${e.message}"))
                     }
                 }
                 onInstallEvent(LocalInstallEvent(item.name, "done", 1f, "安装完成，可在版本与实例页启动"))

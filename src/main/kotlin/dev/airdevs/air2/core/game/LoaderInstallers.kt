@@ -13,11 +13,13 @@ import kotlin.io.path.exists
 /** Quilt Loader 安装（与 Fabric 类似的 profile JSON 流程）。 */
 class QuiltInstaller(private val dl: DownloadSupport = DownloadSupport()) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
-    fun install(gameRoot: Path, minecraftVersion: String, onProgress: (InstallProgress) -> Unit = {}): String {
+    fun install(gameRoot: Path, minecraftVersion: String, loaderVersion: String? = null, onProgress: (InstallProgress) -> Unit = {}): String {
         val vanilla = gameRoot.resolve("versions").resolve(minecraftVersion).resolve("$minecraftVersion.json")
         if (!vanilla.exists()) GameInstaller(dl).installVersion(gameRoot, minecraftVersion, onProgress).getOrThrow()
         val list = json.parseToJsonElement(dl.fetchText("https://meta.quiltmc.org/v3/versions/loader/$minecraftVersion")).jsonArray
-        val loaderVersion = list.first().jsonObject["loader"]!!.jsonObject["version"]!!.jsonPrimitive.content
+        val available = list.mapNotNull { it.jsonObject["loader"]?.jsonObject?.get("version")?.jsonPrimitive?.content }
+        val loaderVersion = loaderVersion?.takeIf { it.isNotBlank() }?.also { v -> if (available.isNotEmpty() && v !in available) error("Quilt 版本 $v 不适用于 Minecraft $minecraftVersion") }
+            ?: available.firstOrNull() ?: error("未找到 Minecraft $minecraftVersion 对应的 Quilt 版本")
         onProgress(InstallProgress("获取 Quilt 配置", 0, 1, "$minecraftVersion / $loaderVersion"))
         val profileText = dl.fetchText("https://meta.quiltmc.org/v3/versions/loader/$minecraftVersion/$loaderVersion/profile/json")
         val profile = json.parseToJsonElement(profileText).jsonObject
@@ -48,10 +50,11 @@ class QuiltInstaller(private val dl: DownloadSupport = DownloadSupport()) {
 class ForgeLikeInstaller(private val dl: DownloadSupport = DownloadSupport()) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    fun install(gameRoot: Path, minecraftVersion: String, kind: String, onProgress: (InstallProgress) -> Unit = {}): String {
+    fun install(gameRoot: Path, minecraftVersion: String, kind: String, versionOverride: String? = null, onProgress: (InstallProgress) -> Unit = {}): String {
         val vanilla = gameRoot.resolve("versions").resolve(minecraftVersion).resolve("$minecraftVersion.json")
         if (!vanilla.exists()) GameInstaller(dl).installVersion(gameRoot, minecraftVersion, onProgress).getOrThrow()
-        val (installerUrl, label) = if (kind.equals("NeoForge", true)) neoForgeInstallerUrl(minecraftVersion) else forgeInstallerUrl(minecraftVersion)
+        val override = versionOverride?.trim().orEmpty()
+        val (installerUrl, label) = if (kind.equals("NeoForge", true)) neoForgeInstallerUrl(minecraftVersion, override) else forgeInstallerUrl(minecraftVersion, override)
         onProgress(InstallProgress("下载 $kind 安装器", 0, 1, label))
         val installer = AppPaths.dataDir().resolve("installers").resolve("$label-installer.jar")
         dl.download(installerUrl, installer) {}
@@ -74,7 +77,11 @@ class ForgeLikeInstaller(private val dl: DownloadSupport = DownloadSupport()) {
         return if (kind.equals("NeoForge", true)) "neoforge-$minecraftVersion-$label" else "forge-$minecraftVersion-$label"
     }
 
-    private fun forgeInstallerUrl(mc: String): Pair<String, String> {
+    private fun forgeInstallerUrl(mc: String, override: String = ""): Pair<String, String> {
+        if (override.isNotBlank()) {
+            val full = if (override.startsWith(mc)) override else "$mc-$override"
+            return "https://maven.minecraftforge.net/net/minecraftforge/forge/$full/forge-$full-installer.jar" to override
+        }
         val promos = runCatching {
             json.parseToJsonElement(dl.fetchText("https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json")).jsonObject
         }.getOrNull()
@@ -88,7 +95,10 @@ class ForgeLikeInstaller(private val dl: DownloadSupport = DownloadSupport()) {
         return url to version
     }
 
-    private fun neoForgeInstallerUrl(mc: String): Pair<String, String> {
+    private fun neoForgeInstallerUrl(mc: String, override: String = ""): Pair<String, String> {
+        if (override.isNotBlank()) {
+            return "https://maven.neoforged.net/releases/net/neoforged/neoforge/$override/neoforge-$override-installer.jar" to override
+        }
         val prefix = mc.removePrefix("1.") + "."
         val xml = dl.fetchText("https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml")
         val versions = Regex("<version>([^<]+)</version>").findAll(xml).map { it.groupValues[1] }.filter { it.startsWith(prefix) }.toList()

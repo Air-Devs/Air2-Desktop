@@ -84,6 +84,8 @@ fun DownloadScreen(
     var installItem by remember { mutableStateOf<DownloadItem?>(null) }
     var installName by remember { mutableStateOf("") }
     var installLoader by remember { mutableStateOf("原版") }
+    var installLoaderVersion by remember { mutableStateOf("") }
+    var installApi by remember { mutableStateOf(true) }
     var installTarget by remember { mutableStateOf(instanceNames.firstOrNull().orEmpty()) }
     var isolate by remember { mutableStateOf(true) }
     var showIdSearch by remember { mutableStateOf(false) }
@@ -106,6 +108,8 @@ fun DownloadScreen(
         installItem = item
         installName = item.name
         installLoader = if (category == "loader") item.name.substringBefore(" ") else "原版"
+        installLoaderVersion = ""
+        installApi = true
         installTarget = instanceNames.firstOrNull().orEmpty()
     }
 
@@ -288,7 +292,7 @@ fun DownloadScreen(
             onDismiss = { installItem = null },
             confirmText = "开始安装",
             onConfirm = {
-                repository.submit(currentInstall, DownloadOptions(instanceName = if (isGame) installName else "", loader = installLoader, isolated = isolate)).onFailure { toast("下载器尚未接入：${it.message ?: ""}") }
+                repository.submit(currentInstall, DownloadOptions(instanceName = if (isGame) installName else "", loader = installLoader, isolated = isolate, loaderVersion = installLoaderVersion, withApi = installApi)).onFailure { toast("下载器尚未接入：${it.message ?: ""}") }
                 onAddTask(
                     when {
                         isGame || isModpack -> installName.ifBlank { currentInstall.name }
@@ -305,6 +309,16 @@ fun DownloadScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     loaderOptions.forEach { loader ->
                         A2TabButton(loader, selected = installLoader == loader, onClick = { installLoader = loader })
+                    }
+                }
+                if (installLoader != "原版") {
+                    Text("加载器版本（留空=最新稳定版）", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                    A2TextField(installLoaderVersion, { installLoaderVersion = it.trim() }, placeholder = "例如 0.16.5 / 52.0.2 / 21.1.72")
+                    if (installLoader == "Fabric" || installLoader == "Quilt") {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            A2Switch(checked = installApi, onCheckedChange = { installApi = it })
+                            Text("同时安装 API Mod（Modrinth fabric-api）", style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
+                        }
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

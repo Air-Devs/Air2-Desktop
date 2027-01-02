@@ -37,6 +37,8 @@ data class DownloadOptions(
     val instanceName: String = "",
     val loader: String = "原版",
     val isolated: Boolean = true,
+    val loaderVersion: String = "",
+    val withApi: Boolean = false,
 )
 
 interface DownloadRepository {
