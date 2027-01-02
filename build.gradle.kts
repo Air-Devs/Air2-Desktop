@@ -1,4 +1,6 @@
 import java.io.File
+import org.gradle.api.Action
+import org.gradle.api.Task
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -80,7 +82,7 @@ tasks.test {
  * 这样启动器自身与游戏可以共用同一份 runtime。
  */
 val buildRootDir = layout.buildDirectory
-gradle.taskGraph.afterTask { task ->
+gradle.taskGraph.afterTask(Action<Task> { task ->
     if (task.name == "createRuntimeImage" || task.name == "createReleaseRuntimeImage") {
         val jdkBin = File(System.getProperty("java.home")).resolve("bin")
         val launcherNames = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
@@ -111,4 +113,4 @@ gradle.taskGraph.afterTask { task ->
             }
         }
     }
-}
+})
