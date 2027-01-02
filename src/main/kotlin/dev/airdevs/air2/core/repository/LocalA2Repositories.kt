@@ -67,6 +67,7 @@ class LocalA2Repositories(
         val current = instances.firstOrNull { it.id == selectedId } ?: instances.firstOrNull()
         val account = Account(username = launchPrefsProvider("").username, typeLabel = "离线账号", isCurrent = true, isOffline = true)
         val java = JavaRuntimeDetector.detectBuiltin(dev.airdevs.air2.core.paths.AppPaths.installDir()) +
+            JavaRuntimeDetector.detectBuiltin(dev.airdevs.air2.core.paths.AppPaths.dataDir()) +
             JavaRuntimeDetector.detectSystem()
         val best = java.maxByOrNull { it.major ?: -1 }
         return HomeSummary(

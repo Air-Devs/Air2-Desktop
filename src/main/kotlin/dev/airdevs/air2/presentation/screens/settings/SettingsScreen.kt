@@ -22,6 +22,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +33,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -280,8 +288,10 @@ private fun RuntimeSettings() {
     val (customListRaw, setCustomListRaw) = rememberPersistedString("java.customList", "")
     val customList = customListRaw.split('|').filter { it.isNotBlank() }
     var javaRefresh by remember { mutableStateOf(0) }
+    var javaBusy by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
     val detected = remember(javaRefresh) {
-        JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectSystem()
+        (JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectBuiltin(AppPaths.dataDir()) + JavaRuntimeDetector.detectSystem()).distinctBy { it.home }
     }
     val customRuntimes = remember(javaRefresh, customListRaw) {
         customList.mapNotNull { path -> JavaRuntimeDetector.inspect(path)?.let { it to path } }
@@ -318,9 +328,27 @@ private fun RuntimeSettings() {
                         if (manualPath.isNotBlank()) A2TextButton("设为自动", onClick = { setManualPath(""); toast("已恢复自动探测") })
                         A2OutlinedButton("添加 Java", onClick = { addJavaByPicker() })
                         A2OutlinedButton("重新探测", onClick = { javaRefresh++; toast("已重新探测 Java 运行时") })
+                        listOf(8, 17, 21, 25).forEach { major ->
+                            A2OutlinedButton("下载 Java $major", enabled = javaBusy.isBlank(), onClick = {
+                                javaBusy = "Java $major"
+                                scope.launch {
+                                    val res = withContext(Dispatchers.IO) {
+                                        runCatching { dev.airdevs.air2.core.java.JavaRuntimeDownloader().install(major) }
+                                    }
+                                    javaBusy = ""
+                                    res.onSuccess { r ->
+                                        javaRefresh++
+                                        toast("已安装 Java ${r.runtime.major ?: major}：${r.runtime.versionLabel}")
+                                    }.onFailure { e -> toast("下载 Java $major 失败：${e.message}") }
+                                }
+                            })
+                        }
                     }
                 },
             )
+            if (javaBusy.isNotBlank()) {
+                A2SettingsRow("正在下载", "正在安装 Java $javaBusy…")
+            }
             if (detected.isEmpty() && customRuntimes.isEmpty()) {
                 A2SettingsRow("已检测到的 Java", "未检测到 Java，请点击「添加 Java」手动添加")
             } else {

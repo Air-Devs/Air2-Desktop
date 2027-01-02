@@ -228,7 +228,8 @@ class GameLauncher(
             return JavaRuntime(required, request.javaOverride.parent?.parent ?: request.javaOverride.parent, request.javaOverride, JavaRuntime.Source.MANAGED)
         }
         val appHome = dev.airdevs.air2.core.paths.AppPaths.installDir()
-        val builtin = JavaRuntimeDetector.detectBuiltin(appHome)
+        val builtin = (JavaRuntimeDetector.detectBuiltin(appHome) + JavaRuntimeDetector.detectBuiltin(dev.airdevs.air2.core.paths.AppPaths.dataDir()))
+            .distinctBy { it.home }
         val system = JavaRuntimeDetector.detectSystem()
         val selected = if (required != null) {
             // Minecraft 版本对 Java 主版本有严格要求（如 26.x 需要 Java 25），不能用低版本顶替

@@ -548,7 +548,7 @@ private fun InstanceSettingsPanel(instance: Instance, repository: InstanceReposi
     val (jvmArgsText, setJvmArgsText) = rememberPersistedString("instance.${instance.id}.jvmArgs", "")
     val (javaPathRaw, setJavaPath) = rememberPersistedString("instance.${instance.id}.javaPath", "")
     val javaRuntimes = remember {
-        JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectSystem()
+        (JavaRuntimeDetector.detectBuiltin(AppPaths.installDir()) + JavaRuntimeDetector.detectBuiltin(AppPaths.dataDir()) + JavaRuntimeDetector.detectSystem()).distinctBy { it.home }
     }
     val customJavaEntries = A2SettingsStore.getString("java.customList", "").split('|').filter { it.isNotBlank() }
         .mapNotNull { raw -> JavaRuntimeDetector.inspect(raw)?.let { rt -> raw to rt } }
